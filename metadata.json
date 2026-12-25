@@ -1,0 +1,5 @@
+{
+  "name": "Y-FORMS Parallel Development",
+  "description": "Parallel AI development workspace for Y-FORMS. Component development, independent testing, and controlled integration.",
+  "requestFramePermissions": []
+}

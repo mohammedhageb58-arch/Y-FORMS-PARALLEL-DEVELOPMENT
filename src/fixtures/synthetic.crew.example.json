@@ -1,0 +1,17 @@
+{
+  "_synthetic": true,
+  "_compatibility": "unverified-placeholder",
+  "_notice": "Fictional placeholder fixture only. Contains no real crew personal data, airline policies, or production schemas.",
+  "records": [
+    {
+      "syntheticId": "SYNTH-001",
+      "displayLabel": "Example Trainee A",
+      "placeholderEmail": "trainee-a@example.invalid"
+    },
+    {
+      "syntheticId": "SYNTH-002",
+      "displayLabel": "Example Trainee B",
+      "placeholderEmail": "trainee-b@example.invalid"
+    }
+  ]
+}

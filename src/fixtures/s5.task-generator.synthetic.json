@@ -1,0 +1,485 @@
+{
+  "_synthetic": true,
+  "_compatibility": "unverified-placeholder",
+  "_notice": "Fictional QA preparation fixture pack for Stage S5 only. Contains no real crew personal data, real airline policies, production schemas, or credentials. Symbolic tokens (e.g., RELATIVE_PAST, TBD_*) avoid inventing unconfirmed business rules.",
+  "scenarios": [
+    {
+      "fixtureId": "req_confirmed_single",
+      "requirementArea": "REQ-01",
+      "linkedTests": ["S5-TC-001"],
+      "data": {
+        "requirementId": "SYNTH-REQ-001",
+        "confirmationState": "CONFIRMED_PLACEHOLDER",
+        "targetType": "INDIVIDUAL_PLACEHOLDER",
+        "targetId": "SYNTH-CREW-001",
+        "titleComponents": {
+          "label": "Placeholder Training Item A",
+          "scope": "SYNTH-CREW-001"
+        }
+      }
+    },
+    {
+      "fixtureId": "req_unconfirmed_draft",
+      "requirementArea": "REQ-01",
+      "linkedTests": ["S5-TC-002"],
+      "data": {
+        "requirementId": "SYNTH-REQ-002",
+        "confirmationState": "UNCONFIRMED_DRAFT_PLACEHOLDER",
+        "targetType": "INDIVIDUAL_PLACEHOLDER",
+        "targetId": "SYNTH-CREW-001"
+      }
+    },
+    {
+      "fixtureId": "req_confirmed_empty_set",
+      "requirementArea": "REQ-01",
+      "linkedTests": ["S5-TC-003"],
+      "data": {
+        "requirements": []
+      }
+    },
+    {
+      "fixtureId": "req_mixed_confirmation",
+      "requirementArea": "REQ-01",
+      "linkedTests": ["S5-TC-004"],
+      "data": {
+        "requirements": [
+          {
+            "requirementId": "SYNTH-REQ-003",
+            "confirmationState": "CONFIRMED_PLACEHOLDER",
+            "targetId": "SYNTH-CREW-001"
+          },
+          {
+            "requirementId": "SYNTH-REQ-004",
+            "confirmationState": "UNCONFIRMED_DRAFT_PLACEHOLDER",
+            "targetId": "SYNTH-CREW-002"
+          },
+          {
+            "requirementId": "SYNTH-REQ-005",
+            "confirmationState": "CONFIRMED_PLACEHOLDER",
+            "targetId": null
+          }
+        ]
+      }
+    },
+    {
+      "fixtureId": "scope_department_only",
+      "requirementArea": "REQ-02",
+      "linkedTests": ["S5-TC-005"],
+      "data": {
+        "requirementId": "SYNTH-REQ-DEPT-001",
+        "confirmationState": "CONFIRMED_PLACEHOLDER",
+        "scope": "DEPARTMENT_PLACEHOLDER",
+        "departmentId": "SYNTH-DEPT-A",
+        "departmentOwnerPlaceholderEmail": "dept-owner-a@example.invalid"
+      }
+    },
+    {
+      "fixtureId": "scope_individual_crew",
+      "requirementArea": "REQ-02",
+      "linkedTests": ["S5-TC-006"],
+      "data": {
+        "requirementId": "SYNTH-REQ-IND-001",
+        "confirmationState": "CONFIRMED_PLACEHOLDER",
+        "scope": "INDIVIDUAL_PLACEHOLDER",
+        "crewId": "SYNTH-CREW-001",
+        "crewPlaceholderEmail": "crew-001@example.invalid"
+      }
+    },
+    {
+      "fixtureId": "scope_ambiguous_missing_owner",
+      "requirementArea": "REQ-02",
+      "linkedTests": ["S5-TC-007"],
+      "data": {
+        "requirementId": "SYNTH-REQ-AMBIG-001",
+        "confirmationState": "CONFIRMED_PLACEHOLDER",
+        "scope": null,
+        "ownerId": null
+      }
+    },
+    {
+      "fixtureId": "scope_mixed_dept_and_individual",
+      "requirementArea": "REQ-02",
+      "linkedTests": ["S5-TC-008"],
+      "data": {
+        "items": [
+          {
+            "requirementId": "SYNTH-REQ-DEPT-002",
+            "scope": "DEPARTMENT_PLACEHOLDER",
+            "targetId": "SYNTH-DEPT-B"
+          },
+          {
+            "requirementId": "SYNTH-REQ-IND-002",
+            "scope": "INDIVIDUAL_PLACEHOLDER",
+            "targetId": "SYNTH-CREW-002"
+          }
+        ]
+      }
+    },
+    {
+      "fixtureId": "title_deterministic_inputs",
+      "requirementArea": "REQ-03",
+      "linkedTests": ["S5-TC-009", "S5-TC-010"],
+      "data": {
+        "note": "Exact input contract pending MISSING-06 (formatTaskTitle signature).",
+        "runA": { "subject": "SYNTH-SUBJECT-1", "target": "SYNTH-CREW-001" },
+        "runB": { "target": "SYNTH-CREW-001", "subject": "SYNTH-SUBJECT-1" }
+      }
+    },
+    {
+      "fixtureId": "title_whitespace_and_case_normalization",
+      "requirementArea": "REQ-03",
+      "linkedTests": ["S5-TC-011"],
+      "data": {
+        "note": "Normalization expectations pending MISSING-06.",
+        "subject": "  SYNTH-SUBJECT-1   EXTRA  ",
+        "target": " SYNTH-CREW-001 "
+      }
+    },
+    {
+      "fixtureId": "title_missing_required_component",
+      "requirementArea": "REQ-03",
+      "linkedTests": ["S5-TC-012"],
+      "data": {
+        "subject": "",
+        "target": null
+      }
+    },
+    {
+      "fixtureId": "title_prohibited_wording_cases",
+      "requirementArea": "REQ-04",
+      "linkedTests": ["S5-TC-013", "S5-TC-015"],
+      "data": {
+        "note": "Do NOT assume real prohibited words; populate once MISSING-08 is confirmed.",
+        "placeholderTokenList": ["TBD_PROHIBITED_TERM_1", "tbd_prohibited_term_2"]
+      }
+    },
+    {
+      "fixtureId": "title_vague_generic_inputs",
+      "requirementArea": "REQ-04",
+      "linkedTests": ["S5-TC-014"],
+      "data": {
+        "note": "Generic placeholder strings pending confirmed vagueness criteria (MISSING-08).",
+        "candidates": ["TBD_VAGUE_PLACEHOLDER_A", "TBD_VAGUE_PLACEHOLDER_B"]
+      }
+    },
+    {
+      "fixtureId": "title_false_positive_regression",
+      "requirementArea": "REQ-04",
+      "linkedTests": ["S5-TC-016"],
+      "data": {
+        "note": "Populate valid near-match examples once MISSING-08 is confirmed.",
+        "candidates": ["TBD_VALID_SPECIFIC_PLACEHOLDER"]
+      }
+    },
+    {
+      "fixtureId": "dup_repeated_identical_run",
+      "requirementArea": "REQ-05",
+      "linkedTests": ["S5-TC-017"],
+      "data": {
+        "repeatCount": 2,
+        "requirementId": "SYNTH-REQ-DUP-001",
+        "targetId": "SYNTH-CREW-001"
+      }
+    },
+    {
+      "fixtureId": "dup_repeated_after_title_spacing",
+      "requirementArea": "REQ-05",
+      "linkedTests": ["S5-TC-018"],
+      "data": {
+        "firstRunLabel": "SYNTH-ITEM-ALPHA",
+        "secondRunLabel": "  SYNTH-ITEM-ALPHA  ",
+        "requirementId": "SYNTH-REQ-DUP-002",
+        "targetId": "SYNTH-CREW-001"
+      }
+    },
+    {
+      "fixtureId": "dup_distinct_target_or_cycle",
+      "requirementArea": "REQ-05",
+      "linkedTests": ["S5-TC-019"],
+      "data": {
+        "requirementId": "SYNTH-REQ-DUP-003",
+        "targets": ["SYNTH-CREW-001", "SYNTH-CREW-002"],
+        "cyclePlaceholders": ["CYCLE-PLACEHOLDER-A", "CYCLE-PLACEHOLDER-B"]
+      }
+    },
+    {
+      "fixtureId": "dup_concurrent_or_interrupted_retry",
+      "requirementArea": "REQ-05",
+      "linkedTests": ["S5-TC-020"],
+      "data": {
+        "requirementId": "SYNTH-REQ-DUP-004",
+        "targetId": "SYNTH-CREW-001",
+        "simulationMode": "CONCURRENT_DOUBLE_RUN_PLACEHOLDER"
+      }
+    },
+    {
+      "fixtureId": "view_overdue",
+      "requirementArea": "REQ-06",
+      "linkedTests": ["S5-TC-021"],
+      "data": {
+        "taskId": "SYNTH-TASK-VIEW-001",
+        "dueBucketMarker": "RELATIVE_PAST",
+        "holdState": false
+      }
+    },
+    {
+      "fixtureId": "view_today",
+      "requirementArea": "REQ-06",
+      "linkedTests": ["S5-TC-022"],
+      "data": {
+        "taskId": "SYNTH-TASK-VIEW-002",
+        "dueBucketMarker": "RELATIVE_TODAY",
+        "timezonePolicy": "TBD_MISSING_12",
+        "holdState": false
+      }
+    },
+    {
+      "fixtureId": "view_coming_next",
+      "requirementArea": "REQ-06",
+      "linkedTests": ["S5-TC-023"],
+      "data": {
+        "nearTaskId": "SYNTH-TASK-VIEW-003",
+        "nearDueBucketMarker": "RELATIVE_FUTURE_NEAR",
+        "farTaskId": "SYNTH-TASK-VIEW-004",
+        "farDueBucketMarker": "RELATIVE_FUTURE_FAR",
+        "windowRule": "TBD_MISSING_11"
+      }
+    },
+    {
+      "fixtureId": "view_on_hold_precedence",
+      "requirementArea": "REQ-06",
+      "linkedTests": ["S5-TC-024"],
+      "data": {
+        "tasks": [
+          {
+            "taskId": "SYNTH-TASK-HOLD-PAST",
+            "dueBucketMarker": "RELATIVE_PAST",
+            "holdState": true
+          },
+          {
+            "taskId": "SYNTH-TASK-HOLD-TODAY",
+            "dueBucketMarker": "RELATIVE_TODAY",
+            "holdState": true
+          },
+          {
+            "taskId": "SYNTH-TASK-HOLD-FUTURE",
+            "dueBucketMarker": "RELATIVE_FUTURE_NEAR",
+            "holdState": true
+          }
+        ]
+      }
+    },
+    {
+      "fixtureId": "view_missing_due_date",
+      "requirementArea": "REQ-06",
+      "linkedTests": ["S5-TC-025"],
+      "data": {
+        "taskId": "SYNTH-TASK-NODATE-001",
+        "dueDate": null
+      }
+    },
+    {
+      "fixtureId": "evidence_missing",
+      "requirementArea": "REQ-07",
+      "linkedTests": ["S5-TC-026"],
+      "data": {
+        "requirementId": "SYNTH-REQ-EV-001",
+        "targetId": "SYNTH-CREW-001",
+        "evidenceRecords": []
+      }
+    },
+    {
+      "fixtureId": "evidence_expired",
+      "requirementArea": "REQ-07",
+      "linkedTests": ["S5-TC-027"],
+      "data": {
+        "requirementId": "SYNTH-REQ-EV-002",
+        "targetId": "SYNTH-CREW-001",
+        "evidenceRecords": [
+          {
+            "evidenceId": "SYNTH-EV-EXP-001",
+            "validityMarker": "RELATIVE_PAST",
+            "verificationState": "VERIFIED_PLACEHOLDER"
+          }
+        ]
+      }
+    },
+    {
+      "fixtureId": "evidence_conflicting",
+      "requirementArea": "REQ-07",
+      "linkedTests": ["S5-TC-028"],
+      "data": {
+        "requirementId": "SYNTH-REQ-EV-003",
+        "targetId": "SYNTH-CREW-001",
+        "evidenceRecords": [
+          {
+            "evidenceId": "SYNTH-EV-CONF-A",
+            "outcomeMarker": "OUTCOME_A_PLACEHOLDER",
+            "verificationState": "VERIFIED_PLACEHOLDER"
+          },
+          {
+            "evidenceId": "SYNTH-EV-CONF-B",
+            "outcomeMarker": "OUTCOME_B_CONTRADICTORY_PLACEHOLDER",
+            "verificationState": "VERIFIED_PLACEHOLDER"
+          }
+        ]
+      }
+    },
+    {
+      "fixtureId": "evidence_unverified",
+      "requirementArea": "REQ-07",
+      "linkedTests": ["S5-TC-029"],
+      "data": {
+        "requirementId": "SYNTH-REQ-EV-004",
+        "targetId": "SYNTH-CREW-001",
+        "evidenceRecords": [
+          {
+            "evidenceId": "SYNTH-EV-UNV-001",
+            "validityMarker": "RELATIVE_FUTURE_FAR",
+            "verificationState": "UNVERIFIED_PLACEHOLDER"
+          }
+        ]
+      }
+    },
+    {
+      "fixtureId": "evidence_valid_baseline",
+      "requirementArea": "REQ-07",
+      "linkedTests": ["S5-TC-030"],
+      "data": {
+        "requirementId": "SYNTH-REQ-EV-005",
+        "targetId": "SYNTH-CREW-001",
+        "evidenceRecords": [
+          {
+            "evidenceId": "SYNTH-EV-VALID-001",
+            "validityMarker": "RELATIVE_FUTURE_FAR",
+            "verificationState": "VERIFIED_PLACEHOLDER"
+          }
+        ]
+      }
+    },
+    {
+      "fixtureId": "legacy_existing_task_overlap",
+      "requirementArea": "REQ-08",
+      "linkedTests": ["S5-TC-031"],
+      "data": {
+        "legacyTaskId": "SYNTH-LEGACY-TASK-001",
+        "sourceGenerator": "LEGACY_PLACEHOLDER",
+        "requirementId": "SYNTH-REQ-001",
+        "targetId": "SYNTH-CREW-001"
+      }
+    },
+    {
+      "fixtureId": "legacy_run_after_new",
+      "requirementArea": "REQ-08",
+      "linkedTests": ["S5-TC-032"],
+      "data": {
+        "sequence": ["NEW_GENERATOR_PLACEHOLDER", "LEGACY_GENERATOR_PLACEHOLDER"],
+        "requirementId": "SYNTH-REQ-001",
+        "targetId": "SYNTH-CREW-001"
+      }
+    },
+    {
+      "fixtureId": "legacy_different_title_format",
+      "requirementArea": "REQ-08",
+      "linkedTests": ["S5-TC-033"],
+      "data": {
+        "legacyTaskId": "SYNTH-LEGACY-TASK-002",
+        "legacyTitle": "SYNTH_LEGACY_TITLE_FORMAT_PLACEHOLDER",
+        "requirementId": "SYNTH-REQ-001",
+        "targetId": "SYNTH-CREW-001"
+      }
+    },
+    {
+      "fixtureId": "legacy_feature_flag_or_mode_isolation",
+      "requirementArea": "REQ-08",
+      "linkedTests": ["S5-TC-034"],
+      "data": {
+        "mode": "SHADOW_OR_DRY_RUN_PLACEHOLDER",
+        "expectLegacyWrites": 0
+      }
+    },
+    {
+      "fixtureId": "history_completed_task_intact",
+      "requirementArea": "REQ-09",
+      "linkedTests": ["S5-TC-035"],
+      "data": {
+        "taskId": "SYNTH-HIST-001",
+        "statusMarker": "COMPLETED_PLACEHOLDER",
+        "historicalNote": "SYNTHETIC_HISTORICAL_NOTE_MUST_NOT_CHANGE",
+        "auditEntryCount": 1
+      }
+    },
+    {
+      "fixtureId": "history_manual_notes_preserved",
+      "requirementArea": "REQ-09",
+      "linkedTests": ["S5-TC-036"],
+      "data": {
+        "taskId": "SYNTH-HIST-002",
+        "statusMarker": "OPEN_PLACEHOLDER",
+        "manualNote": "SYNTHETIC_MANUAL_ANNOTATION_KEEP"
+      }
+    },
+    {
+      "fixtureId": "history_requirement_removed_or_retired",
+      "requirementArea": "REQ-09",
+      "linkedTests": ["S5-TC-037"],
+      "data": {
+        "taskId": "SYNTH-HIST-003",
+        "requirementId": "SYNTH-REQ-RETIRED-001",
+        "requirementState": "RETIRED_OR_REMOVED_PLACEHOLDER"
+      }
+    },
+    {
+      "fixtureId": "history_audit_event_append",
+      "requirementArea": "REQ-09",
+      "linkedTests": ["S5-TC-038"],
+      "data": {
+        "taskId": "SYNTH-HIST-004",
+        "existingAuditEventId": "SYNTH-AUDIT-001",
+        "expectedBehavior": "APPEND_ONLY_PLACEHOLDER"
+      }
+    },
+    {
+      "fixtureId": "approval_no_auto_qualification_change",
+      "requirementArea": "REQ-10",
+      "linkedTests": ["S5-TC-039"],
+      "data": {
+        "crewId": "SYNTH-CREW-001",
+        "officialStatusBefore": "OFFICIAL_STATUS_BEFORE_PLACEHOLDER",
+        "humanApprovalProvided": false
+      }
+    },
+    {
+      "fixtureId": "approval_unauthorized_actor_rejected",
+      "requirementArea": "REQ-10",
+      "linkedTests": ["S5-TC-040"],
+      "data": {
+        "actorId": "SYNTH-ACTOR-NON-APPROVER",
+        "actorPlaceholderEmail": "non-approver@example.invalid",
+        "actorRole": "TBD_NON_APPROVER_ROLE_MISSING_20"
+      }
+    },
+    {
+      "fixtureId": "approval_authorized_human_transition",
+      "requirementArea": "REQ-10",
+      "linkedTests": ["S5-TC-041"],
+      "data": {
+        "actorId": "SYNTH-ACTOR-APPROVER",
+        "actorPlaceholderEmail": "approver@example.invalid",
+        "actorRole": "TBD_AUTHORIZED_APPROVER_ROLE_MISSING_20",
+        "rationalePlaceholder": "SYNTHETIC_APPROVAL_RATIONALE"
+      }
+    },
+    {
+      "fixtureId": "approval_rejection_preserves_state",
+      "requirementArea": "REQ-10",
+      "linkedTests": ["S5-TC-042"],
+      "data": {
+        "actorId": "SYNTH-ACTOR-APPROVER",
+        "actorPlaceholderEmail": "approver@example.invalid",
+        "decision": "REJECT_PLACEHOLDER",
+        "rationalePlaceholder": "SYNTHETIC_REJECTION_RATIONALE"
+      }
+    }
+  ]
+}

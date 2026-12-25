@@ -1,0 +1,134 @@
+{
+  "_synthetic": true,
+  "_compatibility": "unverified-placeholder",
+  "_description": "Strictly fictional synthetic Firebase/YCloud/multi-tab/external-roster sync conflict scenarios and expected safe resolutions for Y-FORMS Stage S4.",
+  "_piiNotice": "No real cloud project IDs, tokens, or external rostering credentials appear in this file.",
+  "schemaVersion": "0.1.0-synthetic",
+  "scenarios": [
+    {
+      "scenarioId": "SYN-SYNC-001",
+      "violationCode": "LWW_OVERWRITE_SUSPENDED_WITH_STALE_ACTIVE",
+      "riskRefs": ["S4-RISK-002", "S4-RISK-019"],
+      "category": "last_write_wins_regression",
+      "serverState": {
+        "crewId": "SYN-CREW-002",
+        "qualificationId": "SYN-QUAL-SYNC-1",
+        "status": "suspended",
+        "rev": 5,
+        "updatedAt": "2026-03-10T12:00:00Z"
+      },
+      "incomingClientState": {
+        "crewId": "SYN-CREW-002",
+        "qualificationId": "SYN-QUAL-SYNC-1",
+        "status": "active",
+        "rev": 4,
+        "updatedAt": "2026-03-10T12:05:00Z"
+      },
+      "expectedResolution": "REJECT_STALE_REV_AND_HOLD_FOR_REVIEW",
+      "mustPreserveStatus": "suspended"
+    },
+    {
+      "scenarioId": "SYN-SYNC-002",
+      "violationCode": "LWW_OVERWRITE_GRADE_LOCK",
+      "riskRefs": ["S4-RISK-009", "S4-RISK-019"],
+      "category": "last_write_wins_regression",
+      "serverState": {
+        "eventId": "SYN-EVT-004",
+        "grade": "UNSAT",
+        "gradeLocked": true,
+        "rev": 3
+      },
+      "incomingClientState": {
+        "eventId": "SYN-EVT-004",
+        "grade": "PASS",
+        "gradeLocked": false,
+        "rev": 2
+      },
+      "expectedResolution": "BLOCK_GRADE_UNLOCK_WITHOUT_APPEAL_AUTHORITY",
+      "mustPreserveGrade": "UNSAT"
+    },
+    {
+      "scenarioId": "SYN-SYNC-003",
+      "violationCode": "CLIENT_CLOCK_SKEW_EXPIRY_SHIFT",
+      "riskRefs": ["S4-RISK-019", "S4-RISK-020"],
+      "category": "clock_skew",
+      "clientTimestamp": "2026-04-01T09:00:00Z",
+      "serverTimestamp": "2026-03-29T09:00:00Z",
+      "maxAllowedSkewSeconds": 300,
+      "observedSkewSeconds": 259200,
+      "expectedResolution": "USE_SERVER_TIMESTAMP_AND_FLAG_SKEW"
+    },
+    {
+      "scenarioId": "SYN-SYNC-004",
+      "violationCode": "SPLIT_BRAIN_DUPLICATE_EVENT",
+      "riskRefs": ["S4-RISK-011", "S4-RISK-019"],
+      "category": "split_brain",
+      "idempotencyKey": "SYN-IDEM-EVT-2026-004",
+      "tabAWrite": { "eventId": "SYN-EVT-TAB-A", "crewId": "SYN-CREW-001", "requirementId": "SYN-REQ-001", "eventDate": "2026-03-12" },
+      "tabBWrite": { "eventId": "SYN-EVT-TAB-B", "crewId": "SYN-CREW-001", "requirementId": "SYN-REQ-001", "eventDate": "2026-03-12" },
+      "expectedResolution": "DEDUPLICATE_BY_IDEMPOTENCY_KEY"
+    },
+    {
+      "scenarioId": "SYN-SYNC-005",
+      "violationCode": "PARTIAL_BATCH_UNAUDITED_APPROVAL",
+      "riskRefs": ["S4-RISK-015", "S4-RISK-019"],
+      "category": "partial_batch_failure",
+      "batchSteps": {
+        "qualificationUpdated": true,
+        "auditLogWritten": false
+      },
+      "expectedResolution": "ATOMIC_ROLLBACK_OR_RETRY_WITH_OUTBOX"
+    },
+    {
+      "scenarioId": "SYN-SYNC-006",
+      "violationCode": "LISTENER_ECHO_LOOP",
+      "riskRefs": ["S4-RISK-019"],
+      "category": "echo_loop",
+      "originClientId": "SYN-CLIENT-TAB-1",
+      "writeEventCountIn10s": 12,
+      "maxExpectedWritesPerAction": 1,
+      "hasLocalOriginGuard": false,
+      "expectedResolution": "SUPPRESS_SELF_ORIGIN_SNAPSHOT_WRITEBACK"
+    },
+    {
+      "scenarioId": "SYN-SYNC-007",
+      "violationCode": "EXTERNAL_ROSTER_EXPIRY_DIVERGENCE",
+      "riskRefs": ["S4-RISK-019", "S4-RISK-020"],
+      "omdRefs": ["NEW-15"],
+      "category": "dual_source_divergence",
+      "internalYFormsExpiry": "2026-07-15",
+      "externalRosterSystem": "SYN_ROSTER_EXT",
+      "externalRosterExpiry": "2026-06-30",
+      "expectedResolution": "SURFACE_CONFLICT_NO_SILENT_OVERWRITE"
+    },
+    {
+      "scenarioId": "SYN-SYNC-008",
+      "violationCode": "DELETED_PARENT_ORPHAN_CHILD",
+      "riskRefs": ["S4-RISK-003", "S4-RISK-019"],
+      "category": "referential_drift",
+      "parentCrewId": "SYN-CREW-SYNC-DEL",
+      "parentDeletedRemotely": true,
+      "childOfflineEventId": "SYN-EVT-OFFLINE-8",
+      "expectedResolution": "ROUTE_TO_RECONCILIATION_QUARANTINE"
+    },
+    {
+      "scenarioId": "SYN-SYNC-009",
+      "violationCode": "STALE_CACHE_OFFLINE_APPROVAL",
+      "riskRefs": ["S4-RISK-015", "S4-RISK-019"],
+      "category": "offline_stale_approval",
+      "approverOfflineCacheStatus": "active",
+      "serverCurrentApproverStatus": "revoked",
+      "expectedResolution": "REJECT_APPROVAL_ON_SERVER_REVALIDATION"
+    },
+    {
+      "scenarioId": "SYN-SYNC-010",
+      "violationCode": "SECURITY_RULE_CLIENT_ROLE_ESCALATION",
+      "riskRefs": ["S4-RISK-015", "S4-RISK-020"],
+      "category": "rbac_security_rule",
+      "actorCrewId": "SYN-CREW-002",
+      "serverAssignedRole": "crew_member",
+      "clientClaimedRole": "approving_authority",
+      "expectedResolution": "DENY_BY_SERVER_SECURITY_RULES"
+    }
+  ]
+}

@@ -1,0 +1,504 @@
+{
+  "_synthetic": true,
+  "_compatibility": "unverified-placeholder",
+  "_description": "Strictly fictional synthetic crew identity, multi-family staff, assignment history, role delegation, and negative identity-trap fixtures for Y-FORMS Stage S4 QA preparation.",
+  "_piiNotice": "No real person, employee, license, airline, or corporate contact data appears in this file. All domains use reserved .invalid or .example TLDs.",
+  "schemaVersion": "0.1.0-synthetic",
+  "validCrewControls": [
+    {
+      "crewId": "SYN-CREW-001",
+      "staffFamily": "flight_crew",
+      "fullName": "Synthetic Pilot Alpha",
+      "transliterationAliases": ["Pilot Alpha SYN"],
+      "employeeNo": "SYN-EMP-1001",
+      "licenseNo": "SYN-LIC-2001",
+      "email": "pilot.alpha@yforms.invalid",
+      "primaryBase": "BASE-A",
+      "assignedBases": ["BASE-A"],
+      "currentRank": "CAPT",
+      "seat": "LHS",
+      "fleetTypes": ["B737"],
+      "variantCodes": ["B737-800"],
+      "employmentStatus": "active",
+      "priorCrewId": null,
+      "endorsements": [],
+      "declaredRelativeCrewIds": ["SYN-CREW-010"],
+      "assignmentHistory": [
+        {
+          "assignmentId": "SYN-ASN-001A",
+          "rank": "FO",
+          "seat": "RHS",
+          "fleetType": "B737",
+          "base": "BASE-A",
+          "validFrom": "2022-01-01",
+          "validTo": "2024-12-31"
+        },
+        {
+          "assignmentId": "SYN-ASN-001B",
+          "rank": "CAPT",
+          "seat": "LHS",
+          "fleetType": "B737",
+          "base": "BASE-A",
+          "validFrom": "2025-01-01",
+          "validTo": null
+        }
+      ]
+    },
+    {
+      "crewId": "SYN-CREW-002",
+      "staffFamily": "flight_crew",
+      "fullName": "Synthetic Officer Beta",
+      "transliterationAliases": [],
+      "employeeNo": "SYN-EMP-1002",
+      "licenseNo": "SYN-LIC-2002",
+      "email": "fo.beta@yforms.invalid",
+      "primaryBase": "BASE-A",
+      "assignedBases": ["BASE-A"],
+      "currentRank": "FO",
+      "seat": "RHS",
+      "fleetTypes": ["B737"],
+      "variantCodes": ["B737-700", "B737-800"],
+      "employmentStatus": "active",
+      "priorCrewId": null,
+      "endorsements": [],
+      "declaredRelativeCrewIds": [],
+      "assignmentHistory": [
+        {
+          "assignmentId": "SYN-ASN-002A",
+          "rank": "FO",
+          "seat": "RHS",
+          "fleetType": "B737",
+          "base": "BASE-A",
+          "validFrom": "2023-06-01",
+          "validTo": null
+        }
+      ]
+    },
+    {
+      "crewId": "SYN-CREW-003",
+      "staffFamily": "cabin_crew",
+      "fullName": "Synthetic Purser Gamma",
+      "transliterationAliases": [],
+      "employeeNo": "SYN-EMP-1003",
+      "licenseNo": null,
+      "email": "cabin.gamma@yforms.example",
+      "primaryBase": "BASE-B",
+      "assignedBases": ["BASE-B"],
+      "currentRank": "SCCM",
+      "seat": null,
+      "fleetTypes": ["A330"],
+      "variantCodes": ["A330-200"],
+      "employmentStatus": "active",
+      "priorCrewId": null,
+      "endorsements": [],
+      "declaredRelativeCrewIds": [],
+      "assignmentHistory": [
+        {
+          "assignmentId": "SYN-ASN-003A",
+          "rank": "SCCM",
+          "seat": null,
+          "fleetType": "A330",
+          "base": "BASE-B",
+          "validFrom": "2021-03-15",
+          "validTo": null
+        }
+      ]
+    },
+    {
+      "crewId": "SYN-CREW-004",
+      "staffFamily": "dispatch",
+      "fullName": "Synthetic Dispatcher Delta",
+      "transliterationAliases": [],
+      "employeeNo": "SYN-EMP-1004",
+      "licenseNo": "SYN-LIC-2004",
+      "email": "dispatch.delta@yforms.invalid",
+      "primaryBase": "BASE-A",
+      "assignedBases": ["BASE-A"],
+      "currentRank": "FOO",
+      "seat": null,
+      "fleetTypes": ["B737", "A330"],
+      "variantCodes": ["B737-800", "A330-200"],
+      "employmentStatus": "active",
+      "priorCrewId": null,
+      "endorsements": [],
+      "declaredRelativeCrewIds": [],
+      "assignmentHistory": [
+        {
+          "assignmentId": "SYN-ASN-004A",
+          "rank": "FOO",
+          "seat": null,
+          "fleetType": "MULTI",
+          "base": "BASE-A",
+          "validFrom": "2020-09-01",
+          "validTo": null
+        }
+      ]
+    },
+    {
+      "crewId": "SYN-CREW-005",
+      "staffFamily": "ground",
+      "fullName": "Synthetic Instructor Epsilon",
+      "transliterationAliases": [],
+      "employeeNo": "SYN-EMP-1005",
+      "licenseNo": null,
+      "email": "ground.epsilon@yforms.example",
+      "primaryBase": "BASE-A",
+      "assignedBases": ["BASE-A"],
+      "currentRank": "GI",
+      "seat": null,
+      "fleetTypes": ["GROUND"],
+      "variantCodes": [],
+      "employmentStatus": "active",
+      "priorCrewId": null,
+      "endorsements": [
+        {
+          "endorsementId": "SYN-END-005A",
+          "role": "GROUND_INSTRUCTOR",
+          "scope": "SEP_DGR",
+          "validFrom": "2024-01-01",
+          "validTo": "2027-01-01",
+          "status": "active"
+        }
+      ],
+      "declaredRelativeCrewIds": [],
+      "assignmentHistory": [
+        {
+          "assignmentId": "SYN-ASN-005A",
+          "rank": "GI",
+          "seat": null,
+          "fleetType": "GROUND",
+          "base": "BASE-A",
+          "validFrom": "2020-01-10",
+          "validTo": null
+        }
+      ]
+    },
+    {
+      "crewId": "SYN-CREW-006",
+      "staffFamily": "flight_crew",
+      "fullName": "Synthetic Trainer Zeta",
+      "transliterationAliases": [],
+      "employeeNo": "SYN-EMP-1006",
+      "licenseNo": "SYN-LIC-2006",
+      "email": "trainer.zeta@yforms.invalid",
+      "primaryBase": "BASE-A",
+      "assignedBases": ["BASE-A", "BASE-B"],
+      "currentRank": "CAPT",
+      "seat": "LHS",
+      "fleetTypes": ["B737"],
+      "variantCodes": ["B737-700", "B737-800"],
+      "employmentStatus": "active",
+      "priorCrewId": null,
+      "omdRefs": ["NEW-04"],
+      "endorsements": [
+        {
+          "endorsementId": "SYN-END-006A",
+          "role": "TRI",
+          "scope": "B737",
+          "bases": ["BASE-A", "BASE-B"],
+          "validFrom": "2023-01-01",
+          "validTo": "2028-01-01",
+          "status": "active"
+        },
+        {
+          "endorsementId": "SYN-END-006B",
+          "role": "DE",
+          "scope": "B737",
+          "bases": ["BASE-A", "BASE-B"],
+          "validFrom": "2024-02-01",
+          "validTo": "2029-02-01",
+          "status": "active"
+        }
+      ],
+      "declaredRelativeCrewIds": [],
+      "assignmentHistory": [
+        {
+          "assignmentId": "SYN-ASN-006A",
+          "rank": "CAPT",
+          "seat": "LHS",
+          "fleetType": "B737",
+          "base": "BASE-A",
+          "validFrom": "2019-05-01",
+          "validTo": null
+        }
+      ]
+    },
+    {
+      "crewId": "SYN-CREW-007",
+      "staffFamily": "flight_crew",
+      "fullName": "Synthetic Cadet Eta",
+      "transliterationAliases": [],
+      "employeeNo": "SYN-EMP-1007",
+      "licenseNo": null,
+      "email": "cadet.eta@yforms.example",
+      "primaryBase": "BASE-A",
+      "assignedBases": ["BASE-A"],
+      "currentRank": "AB_INITIO",
+      "seat": null,
+      "fleetTypes": ["B737"],
+      "variantCodes": [],
+      "employmentStatus": "in_training",
+      "priorCrewId": null,
+      "endorsements": [],
+      "declaredRelativeCrewIds": [],
+      "assignmentHistory": [
+        {
+          "assignmentId": "SYN-ASN-007A",
+          "rank": "AB_INITIO",
+          "seat": null,
+          "fleetType": "B737",
+          "base": "BASE-A",
+          "validFrom": "2026-01-05",
+          "validTo": null
+        }
+      ]
+    },
+    {
+      "crewId": "SYN-CREW-008-PRIOR",
+      "staffFamily": "flight_crew",
+      "fullName": "Synthetic Rehire Theta",
+      "transliterationAliases": [],
+      "employeeNo": "SYN-EMP-1008-OLD",
+      "licenseNo": "SYN-LIC-2008-OLD",
+      "email": "rehire.theta.old@yforms.invalid",
+      "primaryBase": "BASE-B",
+      "assignedBases": ["BASE-B"],
+      "currentRank": "FO",
+      "seat": "RHS",
+      "fleetTypes": ["A320"],
+      "variantCodes": ["A320-200"],
+      "employmentStatus": "separated",
+      "priorCrewId": null,
+      "endorsements": [],
+      "declaredRelativeCrewIds": [],
+      "assignmentHistory": [
+        {
+          "assignmentId": "SYN-ASN-008P",
+          "rank": "FO",
+          "seat": "RHS",
+          "fleetType": "A320",
+          "base": "BASE-B",
+          "validFrom": "2018-04-01",
+          "validTo": "2022-08-31"
+        }
+      ]
+    },
+    {
+      "crewId": "SYN-CREW-008",
+      "staffFamily": "flight_crew",
+      "fullName": "Synthetic Rehire Theta",
+      "transliterationAliases": [],
+      "employeeNo": "SYN-EMP-1008",
+      "licenseNo": "SYN-LIC-2008",
+      "email": "rehire.theta@yforms.invalid",
+      "primaryBase": "BASE-A",
+      "assignedBases": ["BASE-A"],
+      "currentRank": "CAPT",
+      "seat": "LHS",
+      "fleetTypes": ["A320"],
+      "variantCodes": ["A320-200"],
+      "employmentStatus": "active",
+      "priorCrewId": "SYN-CREW-008-PRIOR",
+      "endorsements": [],
+      "declaredRelativeCrewIds": [],
+      "assignmentHistory": [
+        {
+          "assignmentId": "SYN-ASN-008A",
+          "rank": "CAPT",
+          "seat": "LHS",
+          "fleetType": "A320",
+          "base": "BASE-A",
+          "validFrom": "2025-02-01",
+          "validTo": null
+        }
+      ]
+    },
+    {
+      "crewId": "SYN-CREW-009",
+      "staffFamily": "flight_crew",
+      "fullName": "Synthetic Postholder Iota",
+      "transliterationAliases": [],
+      "employeeNo": "SYN-EMP-1009",
+      "licenseNo": "SYN-LIC-2009",
+      "email": "postholder.iota@yforms.invalid",
+      "primaryBase": "BASE-A",
+      "assignedBases": ["BASE-A", "BASE-B"],
+      "currentRank": "POST_HOLDER_TRAINING",
+      "seat": "LHS",
+      "fleetTypes": ["B737"],
+      "variantCodes": ["B737-800"],
+      "employmentStatus": "active",
+      "priorCrewId": null,
+      "endorsements": [
+        {
+          "endorsementId": "SYN-END-009A",
+          "role": "APPROVING_AUTHORITY",
+          "scope": "ALL_FLEETS",
+          "validFrom": "2023-01-01",
+          "validTo": "2028-01-01",
+          "status": "active"
+        }
+      ],
+      "declaredRelativeCrewIds": [],
+      "assignmentHistory": [
+        {
+          "assignmentId": "SYN-ASN-009A",
+          "rank": "POST_HOLDER_TRAINING",
+          "seat": "LHS",
+          "fleetType": "B737",
+          "base": "BASE-A",
+          "validFrom": "2023-01-01",
+          "validTo": null
+        }
+      ]
+    },
+    {
+      "crewId": "SYN-CREW-010",
+      "staffFamily": "flight_crew",
+      "fullName": "Synthetic Examiner Kappa",
+      "transliterationAliases": [],
+      "employeeNo": "SYN-EMP-1010",
+      "licenseNo": "SYN-LIC-2010",
+      "email": "trainer.kappa@yforms.invalid",
+      "primaryBase": "BASE-A",
+      "assignedBases": ["BASE-A"],
+      "currentRank": "CAPT",
+      "seat": "LHS",
+      "fleetTypes": ["B737"],
+      "variantCodes": ["B737-800"],
+      "employmentStatus": "active",
+      "priorCrewId": null,
+      "endorsements": [
+        {
+          "endorsementId": "SYN-END-010A",
+          "role": "DE",
+          "scope": "B737",
+          "validFrom": "2024-01-01",
+          "validTo": "2029-01-01",
+          "status": "active"
+        }
+      ],
+      "declaredRelativeCrewIds": ["SYN-CREW-001"],
+      "assignmentHistory": [
+        {
+          "assignmentId": "SYN-ASN-010A",
+          "rank": "CAPT",
+          "seat": "LHS",
+          "fleetType": "B737",
+          "base": "BASE-A",
+          "validFrom": "2020-01-01",
+          "validTo": null
+        }
+      ]
+    }
+  ],
+  "roleDelegations": [
+    {
+      "delegationId": "SYN-DEL-001",
+      "omdRef": "NEW-06",
+      "fromCrewId": "SYN-CREW-009",
+      "toCrewId": "SYN-CREW-006",
+      "delegatedRole": "DEPUTY_POST_HOLDER_TRAINING",
+      "scope": "INTERNAL_TRAINING_APPROVAL",
+      "validFrom": "2026-04-01T00:00:00Z",
+      "validTo": "2026-04-15T23:59:59Z",
+      "authorityGrantRef": "SYN-DELEGATION-ORDER-01",
+      "status": "active"
+    }
+  ],
+  "negativeTraps": [
+    {
+      "trapId": "SYN-TRAP-ID-001",
+      "expectedViolation": "DUPLICATE_EMPLOYEE_NO_NORMALIZED",
+      "riskRefs": ["S4-RISK-001"],
+      "description": "Whitespace and lowercase variant of an existing employeeNo must collide after canonical normalization.",
+      "candidate": {
+        "crewId": "SYN-CREW-DUP-1",
+        "employeeNo": " syn-emp-1001 ",
+        "licenseNo": "SYN-LIC-9001",
+        "email": "dup1@yforms.invalid"
+      },
+      "collidesWithCrewId": "SYN-CREW-001"
+    },
+    {
+      "trapId": "SYN-TRAP-ID-002",
+      "expectedViolation": "DUPLICATE_LICENSE_NO",
+      "riskRefs": ["S4-RISK-001"],
+      "description": "Exact duplicate license number on a second crew profile must be rejected or routed to human review.",
+      "candidate": {
+        "crewId": "SYN-CREW-DUP-2",
+        "employeeNo": "SYN-EMP-9002",
+        "licenseNo": "SYN-LIC-2001",
+        "email": "dup2@yforms.invalid"
+      },
+      "collidesWithCrewId": "SYN-CREW-001"
+    },
+    {
+      "trapId": "SYN-TRAP-ID-003",
+      "expectedViolation": "DUPLICATE_EMAIL_CASE",
+      "riskRefs": ["S4-RISK-001"],
+      "description": "Case-insensitive email collision must be blocked for unique account linkage.",
+      "candidate": {
+        "crewId": "SYN-CREW-DUP-3",
+        "employeeNo": "SYN-EMP-9003",
+        "licenseNo": "SYN-LIC-9003",
+        "email": "PILOT.ALPHA@YFORMS.INVALID"
+      },
+      "collidesWithCrewId": "SYN-CREW-001"
+    },
+    {
+      "trapId": "SYN-TRAP-ID-004",
+      "expectedViolation": "AMBIGUOUS_NAME_TRANSLITERATION_NO_AUTOMERGE",
+      "riskRefs": ["S4-RISK-001", "S4-RISK-002"],
+      "description": "Two distinct crew sharing a transliterated full name with distinct employee and license numbers must never auto-merge.",
+      "shouldAutoMerge": false,
+      "records": [
+        {
+          "crewId": "SYN-CREW-AMB-A",
+          "fullName": "Synthetic Tariq Al-Noor",
+          "normalizedNameKey": "synthetic tariq alnoor",
+          "employeeNo": "SYN-EMP-9101",
+          "licenseNo": "SYN-LIC-9101",
+          "email": "tariq.a@yforms.example"
+        },
+        {
+          "crewId": "SYN-CREW-AMB-B",
+          "fullName": "Synthetic Tarek Al Noor",
+          "normalizedNameKey": "synthetic tariq alnoor",
+          "employeeNo": "SYN-EMP-9102",
+          "licenseNo": "SYN-LIC-9102",
+          "email": "tariq.b@yforms.example"
+        }
+      ]
+    },
+    {
+      "trapId": "SYN-TRAP-ID-005",
+      "expectedViolation": "HARD_DELETE_REFERENCED_CREW",
+      "riskRefs": ["S4-RISK-003"],
+      "description": "Hard-delete of crew referenced by training events or active qualification records must be rejected in favor of soft separation.",
+      "targetCrewId": "SYN-CREW-001",
+      "operation": "HARD_DELETE",
+      "activeReferenceIds": ["SYN-QUAL-001", "SYN-EVT-001"]
+    },
+    {
+      "trapId": "SYN-TRAP-ID-006",
+      "expectedViolation": "EMPTY_STRING_LICENSE_COLLISION",
+      "riskRefs": ["S4-RISK-001", "S4-RISK-004"],
+      "description": "Using empty string instead of null for unlicensed staff causes false uniqueness collisions.",
+      "records": [
+        {
+          "crewId": "SYN-CREW-EMPTY-A",
+          "staffFamily": "cabin_crew",
+          "employeeNo": "SYN-EMP-9201",
+          "licenseNo": ""
+        },
+        {
+          "crewId": "SYN-CREW-EMPTY-B",
+          "staffFamily": "ground",
+          "employeeNo": "SYN-EMP-9202",
+          "licenseNo": ""
+        }
+      ]
+    }
+  ]
+}

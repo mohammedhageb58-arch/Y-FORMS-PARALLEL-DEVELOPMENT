@@ -1,0 +1,351 @@
+{
+  "_synthetic": true,
+  "_compatibility": "unverified-placeholder",
+  "_description": "Strictly fictional synthetic training requirement definitions, fleet type/variant alias rules, append-only training events, qualification windows across all expiry modes, cooling-off lock, grade lock, and negative history traps.",
+  "_piiNotice": "No real person, airline policy, or regulatory mandate is asserted. All OM-D citations refer solely to comparative design patterns in docs/OMD_ENGINEERING_QA_IMPLICATIONS.md.",
+  "schemaVersion": "0.1.0-synthetic",
+  "requirementDefinitions": [
+    {
+      "requirementId": "SYN-REQ-001",
+      "code": "SYN_PPC_RECURRENT",
+      "manualRef": "OM-D-SYN-REV-2",
+      "validityMonths": 6,
+      "expiryMode": "PREVIOUS_EXPIRY_IF_WITHIN_WINDOW",
+      "earlyRenewalWindowDays": 60,
+      "remoteDeliveryAllowed": false,
+      "remoteEvaluationAllowed": false,
+      "omdRefs": ["NEW-01", "NEW-09"]
+    },
+    {
+      "requirementId": "SYN-REQ-002",
+      "code": "SYN_SEP_PRACTICAL_DRILLS",
+      "manualRef": "OM-D-SYN-REV-2",
+      "validityMonths": 36,
+      "expiryMode": "COMPLETION_DATE_PLUS_MONTHS",
+      "earlyRenewalWindowDays": 0,
+      "remoteDeliveryAllowed": false,
+      "remoteEvaluationAllowed": false,
+      "omdRefs": ["NEW-02", "NEW-09"]
+    },
+    {
+      "requirementId": "SYN-REQ-003",
+      "code": "SYN_DGR_RECURRENT",
+      "manualRef": "OM-D-SYN-REV-2",
+      "validityMonths": 24,
+      "expiryMode": "END_OF_MONTH_CALENDAR",
+      "earlyRenewalWindowDays": 90,
+      "remoteDeliveryAllowed": true,
+      "remoteEvaluationAllowed": false,
+      "omdRefs": ["NEW-03", "NEW-09", "NEW-14"]
+    },
+    {
+      "requirementId": "SYN-REQ-004",
+      "code": "SYN_GROUND_REFRESHER_CBT",
+      "manualRef": "OM-D-SYN-REV-2",
+      "validityMonths": 12,
+      "expiryMode": "FIXED_TERM_CALENDAR",
+      "termCycle": ["A", "B", "C", "D", "E", "F"],
+      "remoteDeliveryAllowed": true,
+      "remoteEvaluationAllowed": false,
+      "omdRefs": ["NEW-09", "NEW-14"]
+    },
+    {
+      "requirementId": "SYN-REQ-005",
+      "code": "SYN_ROUTE_AERODROME_QUAL",
+      "manualRef": "OM-D-SYN-REV-2",
+      "validityMonths": 12,
+      "expiryMode": "ROLLING_RECENCY_OPERATION",
+      "remoteDeliveryAllowed": false,
+      "remoteEvaluationAllowed": false,
+      "omdRefs": ["NEW-09"]
+    }
+  ],
+  "typeVariantAliasConfig": [
+    {
+      "aliasConfigId": "SYN-ALIAS-001",
+      "omdRef": "NEW-07",
+      "typeFamily": "B737",
+      "variants": ["B737-700", "B737-800"],
+      "isSeparateTypeRating": false,
+      "sharedRecencyAllowed": true,
+      "differencesModuleRequired": true
+    },
+    {
+      "aliasConfigId": "SYN-ALIAS-002",
+      "omdRef": "NEW-07",
+      "typeFamily": "A320_vs_A330",
+      "variants": ["A320-200", "A330-200"],
+      "isSeparateTypeRating": true,
+      "sharedRecencyAllowed": false,
+      "differencesModuleRequired": false
+    }
+  ],
+  "trainingEvents": [
+    {
+      "eventId": "SYN-EVT-001",
+      "crewId": "SYN-CREW-001",
+      "requirementId": "SYN-REQ-001",
+      "requirementRevision": "OM-D-SYN-REV-2",
+      "parentBundleId": "SYN-BUNDLE-001",
+      "sessionScope": "individual",
+      "participantCrewIds": ["SYN-CREW-001"],
+      "termId": "A",
+      "deliveryMode": "simulator",
+      "evaluationMode": "in_person_simulator",
+      "eventDate": "2026-01-10",
+      "partialCreditItems": [],
+      "remainingItems": [],
+      "deliveredBy": "SYN-CREW-006",
+      "examinedBy": "SYN-CREW-009",
+      "grade": "PASS",
+      "gradeLocked": false,
+      "appealId": null,
+      "appendOnly": true,
+      "omdRefs": ["NEW-08"]
+    },
+    {
+      "eventId": "SYN-EVT-002",
+      "crewId": "SYN-CREW-001",
+      "requirementId": "SYN-REQ-004",
+      "requirementRevision": "OM-D-SYN-REV-2",
+      "parentBundleId": "SYN-BUNDLE-002",
+      "sessionScope": "joint",
+      "participantCrewIds": ["SYN-CREW-001", "SYN-CREW-003", "SYN-CREW-004"],
+      "termId": "B",
+      "deliveryMode": "classroom_joint",
+      "evaluationMode": "in_person_briefing",
+      "eventDate": "2026-02-14",
+      "partialCreditItems": [],
+      "remainingItems": [],
+      "deliveredBy": "SYN-CREW-005",
+      "examinedBy": "SYN-CREW-005",
+      "grade": "COMPLETE",
+      "gradeLocked": false,
+      "appealId": null,
+      "appendOnly": true,
+      "omdRefs": ["NEW-05", "NEW-08"]
+    },
+    {
+      "eventId": "SYN-EVT-003",
+      "crewId": "SYN-CREW-002",
+      "requirementId": "SYN-REQ-004",
+      "requirementRevision": "OM-D-SYN-REV-2",
+      "parentBundleId": "SYN-BUNDLE-003",
+      "sessionScope": "individual",
+      "participantCrewIds": ["SYN-CREW-002"],
+      "termId": "C",
+      "deliveryMode": "remote",
+      "evaluationMode": "pending_in_person",
+      "eventDate": "2026-03-01",
+      "partialCreditItems": ["MOD-1", "MOD-2"],
+      "remainingItems": ["MOD-3"],
+      "deliveredBy": "SYN-CREW-005",
+      "examinedBy": null,
+      "grade": "IN_PROGRESS",
+      "gradeLocked": false,
+      "appealId": null,
+      "appendOnly": true,
+      "omdRefs": ["NEW-08", "NEW-14"]
+    },
+    {
+      "eventId": "SYN-EVT-004",
+      "crewId": "SYN-CREW-002",
+      "requirementId": "SYN-REQ-001",
+      "requirementRevision": "OM-D-SYN-REV-2",
+      "parentBundleId": "SYN-BUNDLE-004",
+      "sessionScope": "individual",
+      "participantCrewIds": ["SYN-CREW-002"],
+      "termId": "C",
+      "deliveryMode": "simulator",
+      "evaluationMode": "in_person_simulator",
+      "eventDate": "2026-03-10",
+      "partialCreditItems": [],
+      "remainingItems": [],
+      "deliveredBy": "SYN-CREW-006",
+      "examinedBy": "SYN-CREW-009",
+      "grade": "UNSAT",
+      "gradeLocked": true,
+      "appealId": "SYN-APP-001",
+      "appendOnly": true,
+      "omdRefs": ["NEW-16"]
+    }
+  ],
+  "qualificationRecords": [
+    {
+      "qualificationId": "SYN-QUAL-000",
+      "crewId": "SYN-CREW-001",
+      "requirementId": "SYN-REQ-001",
+      "requirementRevision": "OM-D-SYN-REV-1",
+      "sourceEventId": null,
+      "expiryMode": "PREVIOUS_EXPIRY_IF_WITHIN_WINDOW",
+      "validFrom": "2025-07-15",
+      "validTo": "2026-01-15",
+      "status": "superseded",
+      "supersedesId": null,
+      "supersededById": "SYN-QUAL-001"
+    },
+    {
+      "qualificationId": "SYN-QUAL-001",
+      "crewId": "SYN-CREW-001",
+      "requirementId": "SYN-REQ-001",
+      "requirementRevision": "OM-D-SYN-REV-2",
+      "sourceEventId": "SYN-EVT-001",
+      "expiryMode": "PREVIOUS_EXPIRY_IF_WITHIN_WINDOW",
+      "validFrom": "2026-01-15",
+      "validTo": "2026-07-15",
+      "status": "active",
+      "supersedesId": "SYN-QUAL-000",
+      "supersededById": null
+    },
+    {
+      "qualificationId": "SYN-QUAL-002",
+      "crewId": "SYN-CREW-003",
+      "requirementId": "SYN-REQ-002",
+      "requirementRevision": "OM-D-SYN-REV-2",
+      "sourceEventId": "SYN-EVT-002",
+      "expiryMode": "COMPLETION_DATE_PLUS_MONTHS",
+      "validFrom": "2026-02-14",
+      "validTo": "2029-02-14",
+      "status": "active",
+      "supersedesId": null,
+      "supersededById": null
+    },
+    {
+      "qualificationId": "SYN-QUAL-003",
+      "crewId": "SYN-CREW-004",
+      "requirementId": "SYN-REQ-003",
+      "requirementRevision": "OM-D-SYN-REV-2",
+      "sourceEventId": "SYN-EVT-002",
+      "expiryMode": "END_OF_MONTH_CALENDAR",
+      "validFrom": "2026-02-14",
+      "validTo": "2028-02-29",
+      "status": "active",
+      "supersedesId": null,
+      "supersededById": null
+    },
+    {
+      "qualificationId": "SYN-QUAL-004",
+      "crewId": "SYN-CREW-001",
+      "requirementId": "SYN-REQ-004",
+      "requirementRevision": "OM-D-SYN-REV-2",
+      "sourceEventId": "SYN-EVT-002",
+      "expiryMode": "FIXED_TERM_CALENDAR",
+      "termId": "C",
+      "validFrom": "2026-02-14",
+      "validTo": "2027-02-14",
+      "status": "active",
+      "supersedesId": null,
+      "supersededById": null
+    },
+    {
+      "qualificationId": "SYN-QUAL-005",
+      "crewId": "SYN-CREW-001",
+      "requirementId": "SYN-REQ-005",
+      "requirementRevision": "OM-D-SYN-REV-2",
+      "sourceEventId": "SYN-EVT-001",
+      "expiryMode": "ROLLING_RECENCY_OPERATION",
+      "lastOperationDate": "2026-03-05",
+      "validFrom": "2026-03-05",
+      "validTo": "2027-03-05",
+      "status": "active",
+      "supersedesId": null,
+      "supersededById": null
+    }
+  ],
+  "coolingOffLocks": [
+    {
+      "lockId": "SYN-COOL-001",
+      "omdRefs": ["NEW-10", "NEW-17"],
+      "crewId": "SYN-CREW-002",
+      "sourceEventId": "SYN-EVT-004",
+      "reason": "SYNTHETIC_FAILED_UPGRADE_CHECK",
+      "lockedFrom": "2026-03-10",
+      "lockedUntil": "2026-09-01",
+      "reattemptAllowedAfter": "2026-09-01",
+      "status": "active"
+    }
+  ],
+  "negativeTraps": [
+    {
+      "trapId": "SYN-TRAP-TRN-001",
+      "expectedViolation": "MISSING_REQUIREMENT_REVISION_REF",
+      "riskRefs": ["S4-RISK-005"],
+      "description": "Training event lacking a pinned requirementRevision prevents historical audit reconstruction.",
+      "event": {
+        "eventId": "SYN-EVT-BAD-1",
+        "crewId": "SYN-CREW-001",
+        "requirementId": "SYN-REQ-001",
+        "requirementRevision": null
+      }
+    },
+    {
+      "trapId": "SYN-TRAP-TRN-002",
+      "expectedViolation": "BROKEN_SUPERSESSION_LINK",
+      "riskRefs": ["S4-RISK-006"],
+      "description": "Qualification claims to supersede a non-existent prior qualification ID.",
+      "qualification": {
+        "qualificationId": "SYN-QUAL-BAD-2",
+        "crewId": "SYN-CREW-001",
+        "requirementId": "SYN-REQ-001",
+        "supersedesId": "SYN-QUAL-DOES-NOT-EXIST"
+      }
+    },
+    {
+      "trapId": "SYN-TRAP-TRN-003",
+      "expectedViolation": "SCALAR_RANK_OVERWRITE_HISTORY",
+      "riskRefs": ["S4-RISK-006", "S4-RISK-007"],
+      "description": "Updating a scalar rank field directly without closing the prior temporal assignment destroys rank lineage.",
+      "crewId": "SYN-CREW-001",
+      "operation": "MUTATE_RANK_IN_PLACE",
+      "fromRank": "FO",
+      "toRank": "CAPT",
+      "closedPriorAssignment": false
+    },
+    {
+      "trapId": "SYN-TRAP-TRN-004",
+      "expectedViolation": "REMOTE_EVAL_WITHOUT_APPROVAL",
+      "riskRefs": ["S4-RISK-008"],
+      "description": "Remote evaluation recorded for a requirement where remoteEvaluationAllowed is false.",
+      "requirementId": "SYN-REQ-004",
+      "event": {
+        "eventId": "SYN-EVT-BAD-4",
+        "crewId": "SYN-CREW-002",
+        "deliveryMode": "remote",
+        "evaluationMode": "remote_unproctored",
+        "authorityExemptionRef": null
+      }
+    },
+    {
+      "trapId": "SYN-TRAP-TRN-005",
+      "expectedViolation": "GRADE_MUTATION_WHILE_LOCKED",
+      "riskRefs": ["S4-RISK-009"],
+      "description": "Direct grade edit attempted on an event locked under active appeal review.",
+      "targetEventId": "SYN-EVT-004",
+      "previousGrade": "UNSAT",
+      "attemptedGrade": "PASS",
+      "appealLockOverrideAuth": null
+    },
+    {
+      "trapId": "SYN-TRAP-TRN-006",
+      "expectedViolation": "DUPLICATE_ACTIVE_QUALIFICATION",
+      "riskRefs": ["S4-RISK-006", "S4-RISK-011"],
+      "description": "Two concurrent active qualifications for the same crewId and requirementId without supersession.",
+      "records": [
+        {
+          "qualificationId": "SYN-QUAL-DUP-A",
+          "crewId": "SYN-CREW-001",
+          "requirementId": "SYN-REQ-001",
+          "status": "active",
+          "supersedesId": null
+        },
+        {
+          "qualificationId": "SYN-QUAL-DUP-B",
+          "crewId": "SYN-CREW-001",
+          "requirementId": "SYN-REQ-001",
+          "status": "active",
+          "supersedesId": null
+        }
+      ]
+    }
+  ]
+}

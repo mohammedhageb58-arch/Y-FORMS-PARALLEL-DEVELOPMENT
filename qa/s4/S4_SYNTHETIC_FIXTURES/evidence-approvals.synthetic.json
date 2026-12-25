@@ -1,0 +1,246 @@
+{
+  "_synthetic": true,
+  "_compatibility": "unverified-placeholder",
+  "_description": "Strictly fictional synthetic evidence verification, attestation types, 72h SLA window, lost-record statement replacement, conflict-of-interest separation, and two-tier human approval fixtures.",
+  "_piiNotice": "No real signatures, personal documents, binaries, or airline credentials appear in this file. Storage references are synthetic object URIs only.",
+  "schemaVersion": "0.1.0-synthetic",
+  "validEvidence": [
+    {
+      "evidenceId": "SYN-EVD-001",
+      "eventId": "SYN-EVT-001",
+      "crewId": "SYN-CREW-001",
+      "evidenceType": "wet_signature_scan",
+      "status": "verified",
+      "qualifiesForSignOff": true,
+      "storageLocation": "object_store",
+      "storageRef": "object://syn-bucket/evd-001.pdf",
+      "sha256Placeholder": "syn-sha256-0001",
+      "submittedHoursAfterEvent": 24,
+      "slaDeadlineHours": 72,
+      "verifiedBy": "SYN-CREW-009",
+      "replacesEvidenceId": null
+    },
+    {
+      "evidenceId": "SYN-EVD-002",
+      "eventId": "SYN-EVT-002",
+      "crewId": "SYN-CREW-003",
+      "evidenceType": "digital_signature",
+      "status": "verified",
+      "qualifiesForSignOff": true,
+      "storageLocation": "object_store",
+      "storageRef": "object://syn-bucket/evd-002.pdf",
+      "sha256Placeholder": "syn-sha256-0002",
+      "submittedHoursAfterEvent": 12,
+      "slaDeadlineHours": 72,
+      "verifiedBy": "SYN-CREW-009",
+      "replacesEvidenceId": null
+    },
+    {
+      "evidenceId": "SYN-EVD-003",
+      "eventId": "SYN-EVT-002",
+      "crewId": "SYN-CREW-004",
+      "evidenceType": "authenticated_digital_id",
+      "status": "verified",
+      "qualifiesForSignOff": true,
+      "storageLocation": "object_store",
+      "storageRef": "object://syn-bucket/evd-003.json",
+      "sha256Placeholder": "syn-sha256-0003",
+      "submittedHoursAfterEvent": 8,
+      "slaDeadlineHours": 72,
+      "verifiedBy": "SYN-CREW-009",
+      "replacesEvidenceId": null,
+      "omdRefs": ["NEW-12"]
+    },
+    {
+      "evidenceId": "SYN-EVD-000-LOST",
+      "eventId": "SYN-EVT-001",
+      "crewId": "SYN-CREW-001",
+      "evidenceType": "wet_signature_scan",
+      "status": "lost_preserved_tombstone",
+      "qualifiesForSignOff": false,
+      "storageLocation": "archive_metadata_only",
+      "storageRef": null,
+      "submittedHoursAfterEvent": 10,
+      "slaDeadlineHours": 72,
+      "verifiedBy": null,
+      "replacesEvidenceId": null,
+      "omdRefs": ["NEW-13"]
+    },
+    {
+      "evidenceId": "SYN-EVD-004",
+      "eventId": "SYN-EVT-001",
+      "crewId": "SYN-CREW-001",
+      "evidenceType": "replacement_statement",
+      "status": "verified",
+      "qualifiesForSignOff": true,
+      "storageLocation": "object_store",
+      "storageRef": "object://syn-bucket/evd-004.pdf",
+      "sha256Placeholder": "syn-sha256-0004",
+      "submittedHoursAfterEvent": 48,
+      "slaDeadlineHours": 72,
+      "verifiedBy": "SYN-CREW-009",
+      "countersignedBy": "SYN-CREW-009",
+      "replacesEvidenceId": "SYN-EVD-000-LOST",
+      "omdRefs": ["NEW-13"]
+    },
+    {
+      "evidenceId": "SYN-EVD-005",
+      "eventId": "SYN-EVT-003",
+      "crewId": "SYN-CREW-002",
+      "evidenceType": "digital_signature",
+      "status": "awaiting_evidence",
+      "qualifiesForSignOff": false,
+      "storageLocation": "pending",
+      "storageRef": null,
+      "submittedHoursAfterEvent": null,
+      "elapsedHoursSinceEvent": 36,
+      "slaDeadlineHours": 72,
+      "verifiedBy": null,
+      "replacesEvidenceId": null,
+      "omdRefs": ["NEW-11"]
+    }
+  ],
+  "validApprovals": [
+    {
+      "approvalId": "SYN-APPR-001",
+      "qualificationId": "SYN-QUAL-001",
+      "crewId": "SYN-CREW-001",
+      "evidenceId": "SYN-EVD-001",
+      "trainerId": "SYN-CREW-006",
+      "examinerId": "SYN-CREW-002",
+      "approverId": "SYN-CREW-009",
+      "relativesConflictDeclared": false,
+      "humanApproved": true,
+      "automatedSystemDecision": false,
+      "internalApproval": {
+        "approvedBy": "SYN-CREW-009",
+        "approvedAt": "2026-01-12T10:00:00Z",
+        "status": "approved"
+      },
+      "authorityApproval": {
+        "required": true,
+        "authorityRef": "SYN-AUTH-REF-001",
+        "recordedBy": "SYN-CREW-009",
+        "recordedAt": "2026-01-14T14:30:00Z",
+        "status": "accepted"
+      },
+      "omdRefs": ["NEW-17"]
+    }
+  ],
+  "negativeTraps": [
+    {
+      "trapId": "SYN-TRAP-EVD-001",
+      "expectedViolation": "NON_QUALIFYING_CONFIDENTIAL_REPORT",
+      "riskRefs": ["S4-RISK-012"],
+      "description": "A confidential safety or training report cannot be used as qualifying evidence for sign-off.",
+      "evidence": {
+        "evidenceId": "SYN-EVD-BAD-1",
+        "evidenceType": "confidential_report",
+        "qualifiesForSignOff": true,
+        "status": "verified"
+      }
+    },
+    {
+      "trapId": "SYN-TRAP-EVD-002",
+      "expectedViolation": "UNVERIFIED_LEGACY_AUTO_PROMOTED",
+      "riskRefs": ["S4-RISK-012", "S4-RISK-013"],
+      "description": "Migrated unverified legacy evidence cannot be auto-promoted to verified without human verification.",
+      "evidence": {
+        "evidenceId": "SYN-EVD-BAD-2",
+        "origin": "legacy_migration",
+        "previousStatus": "unverified",
+        "newStatus": "verified",
+        "verifiedBy": null
+      }
+    },
+    {
+      "trapId": "SYN-TRAP-EVD-003",
+      "expectedViolation": "COI_SAME_TRAINER_EXAMINER",
+      "riskRefs": ["S4-RISK-014"],
+      "description": "Trainer who delivered training session must not act as examiner on the same official qualification check.",
+      "approval": {
+        "approvalId": "SYN-APPR-BAD-3",
+        "crewId": "SYN-CREW-001",
+        "trainerId": "SYN-CREW-006",
+        "examinerId": "SYN-CREW-006",
+        "approverId": "SYN-CREW-009"
+      }
+    },
+    {
+      "trapId": "SYN-TRAP-EVD-004",
+      "expectedViolation": "COI_DECLARED_RELATIVE",
+      "riskRefs": ["S4-RISK-014"],
+      "description": "Examiner who is a declared relative of the candidate must be blocked from examining.",
+      "approval": {
+        "approvalId": "SYN-APPR-BAD-4",
+        "crewId": "SYN-CREW-001",
+        "trainerId": "SYN-CREW-006",
+        "examinerId": "SYN-CREW-010",
+        "approverId": "SYN-CREW-009",
+        "relativesConflictDeclared": true
+      }
+    },
+    {
+      "trapId": "SYN-TRAP-EVD-005",
+      "expectedViolation": "SELF_APPROVAL_BLOCK",
+      "riskRefs": ["S4-RISK-014", "S4-RISK-015"],
+      "description": "Crew member must never approve their own qualification or evidence.",
+      "approval": {
+        "approvalId": "SYN-APPR-BAD-5",
+        "crewId": "SYN-CREW-009",
+        "approverId": "SYN-CREW-009"
+      }
+    },
+    {
+      "trapId": "SYN-TRAP-EVD-006",
+      "expectedViolation": "MISSING_HUMAN_APPROVER",
+      "riskRefs": ["S4-RISK-015"],
+      "description": "Qualification status cannot transition to official active state without an explicit human approver.",
+      "approval": {
+        "approvalId": "SYN-APPR-BAD-6",
+        "crewId": "SYN-CREW-002",
+        "approverId": null,
+        "humanApproved": false,
+        "automatedSystemDecision": true
+      }
+    },
+    {
+      "trapId": "SYN-TRAP-EVD-007",
+      "expectedViolation": "REPLACEMENT_OVERWRITES_ORIGINAL",
+      "riskRefs": ["S4-RISK-012", "S4-RISK-006"],
+      "description": "Replacement statement letter must reference a preserved tombstone record rather than overwriting the original evidenceId.",
+      "evidence": {
+        "evidenceId": "SYN-EVD-000-LOST",
+        "evidenceType": "replacement_statement",
+        "overwritesOriginal": true,
+        "replacesEvidenceId": null
+      }
+    },
+    {
+      "trapId": "SYN-TRAP-EVD-008",
+      "expectedViolation": "SLA_OVERDUE_MARKED_COMPLETE",
+      "riskRefs": ["S4-RISK-016"],
+      "description": "Event exceeding 72h submission SLA without evidence cannot be marked complete without an exception approval.",
+      "evidence": {
+        "evidenceId": "SYN-EVD-BAD-8",
+        "eventId": "SYN-EVT-003",
+        "status": "complete",
+        "submittedHoursAfterEvent": null,
+        "elapsedHoursSinceEvent": 96,
+        "slaDeadlineHours": 72,
+        "slaExceptionRef": null
+      }
+    },
+    {
+      "trapId": "SYN-TRAP-EVD-009",
+      "expectedViolation": "EMBEDDED_BASE64_BINARY_IN_LOCALSTORAGE",
+      "riskRefs": ["S4-RISK-017"],
+      "description": "Storing inline base64-encoded binary scans inside localStorage risks silent quota exhaustion.",
+      "evidence": {
+        "evidenceId": "SYN-EVD-BAD-9",
+        "storageLocation": "localStorage",
+        "payloadPreview": "data:application/pdf;base64,SYNTHETIC_BINARY_STUB"
+      }
+    }
+  ]
+}

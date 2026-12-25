@@ -1,0 +1,157 @@
+{
+  "_synthetic": true,
+  "_compatibility": "unverified-placeholder",
+  "_description": "Strictly fictional synthetic legacy localStorage payloads (v0 unversioned array and v1 wrapped object), deterministic legacyIdMap, legacyRawExtra preservation, reconciliation counts, and migration negative traps.",
+  "_piiNotice": "No real localStorage dumps, production schemas, or personal data appear in this file.",
+  "schemaVersion": "0.1.0-synthetic",
+  "validLegacyFixtures": {
+    "v0UnversionedArray": {
+      "fixtureId": "SYN-MIG-V0-RAW",
+      "storageKey": "yforms_syn_legacy_crew_v0",
+      "records": [
+        {
+          "id": "legacy-row-01",
+          "empNo": "SYN-EMP-1001",
+          "name": "Synthetic Pilot Alpha",
+          "fleet": "B737-800",
+          "expiry": "2026-07-15",
+          "legacyNote": "Retain in legacyRawExtra"
+        },
+        {
+          "id": "legacy-row-02",
+          "empNo": "SYN-EMP-1002",
+          "name": "Synthetic Officer Beta",
+          "fleet": "B737-700",
+          "expiry": "2026-08-20",
+          "customLegacyTag": "LEGACY-TAG-X"
+        }
+      ]
+    },
+    "v1WrappedPayload": {
+      "fixtureId": "SYN-MIG-V1-RAW",
+      "storageKey": "yforms_syn_legacy_store_v1",
+      "schemaVer": 1,
+      "exportedAt": "2026-03-15T08:00:00Z",
+      "crew": [
+        {
+          "legacyId": "v1-c-1",
+          "emp": "SYN-EMP-1003",
+          "role": "SCCM",
+          "base": "BASE-B",
+          "unmappedHrCode": "SYN-HR-77"
+        }
+      ]
+    },
+    "deterministicIdMap": {
+      "fixtureId": "SYN-MIG-IDMAP-001",
+      "algorithm": "deterministic-namespace-key-v1",
+      "mappings": [
+        {
+          "legacySource": "yforms_syn_legacy_crew_v0",
+          "legacyId": "legacy-row-01",
+          "targetCrewId": "SYN-CREW-001",
+          "legacyRawExtra": { "legacyNote": "Retain in legacyRawExtra" }
+        },
+        {
+          "legacySource": "yforms_syn_legacy_crew_v0",
+          "legacyId": "legacy-row-02",
+          "targetCrewId": "SYN-CREW-002",
+          "legacyRawExtra": { "customLegacyTag": "LEGACY-TAG-X" }
+        },
+        {
+          "legacySource": "yforms_syn_legacy_store_v1",
+          "legacyId": "v1-c-1",
+          "targetCrewId": "SYN-CREW-003",
+          "legacyRawExtra": { "unmappedHrCode": "SYN-HR-77" }
+        }
+      ]
+    },
+    "reconciliationRecord": {
+      "fixtureId": "SYN-MIG-RECON-001",
+      "preImportTotalRows": 3,
+      "postImportMigratedRows": 3,
+      "postImportQuarantinedRows": 0,
+      "postImportDroppedRows": 0,
+      "checksumVerified": true,
+      "rollbackSnapshotRef": "snapshot://syn-mig-pre-001"
+    }
+  },
+  "negativeTraps": [
+    {
+      "trapId": "SYN-TRAP-MIG-001",
+      "expectedViolation": "CORRUPT_JSON_TRUNCATED_STRING",
+      "riskRefs": ["S4-RISK-004", "S4-RISK-017"],
+      "description": "Truncated JSON payload in localStorage must be quarantined intact rather than overwritten with an empty array.",
+      "rawString": "[{\"id\":\"legacy-row-99\",\"name\":\"Synthetic Truncated"
+    },
+    {
+      "trapId": "SYN-TRAP-MIG-002",
+      "expectedViolation": "INVALID_CALENDAR_DATE",
+      "riskRefs": ["S4-RISK-004", "S4-RISK-018"],
+      "description": "Non-existent calendar date must be rejected/quarantined instead of rolling over silently.",
+      "record": { "id": "legacy-date-bad-1", "expiry": "2026-02-30" }
+    },
+    {
+      "trapId": "SYN-TRAP-MIG-003",
+      "expectedViolation": "AMBIGUOUS_DMY_MDY_DATE",
+      "riskRefs": ["S4-RISK-018"],
+      "description": "Slash-formatted date where both day and month are <= 12 cannot be parsed without an explicit locale policy.",
+      "record": { "id": "legacy-date-bad-2", "expiry": "04/07/2026" }
+    },
+    {
+      "trapId": "SYN-TRAP-MIG-004",
+      "expectedViolation": "MISSING_CREW_FK_ORPHAN",
+      "riskRefs": ["S4-RISK-003"],
+      "description": "Training record references a legacy crew ID absent from the master crew map.",
+      "record": {
+        "recordId": "legacy-evt-orphan-1",
+        "legacyCrewId": "legacy-ghost-404",
+        "requirementCode": "SYN_PPC_RECURRENT"
+      }
+    },
+    {
+      "trapId": "SYN-TRAP-MIG-005",
+      "expectedViolation": "DUPLICATE_LEGACY_ROWS",
+      "riskRefs": ["S4-RISK-001", "S4-RISK-004"],
+      "description": "Two identical legacy records in the same export batch must be deduplicated deterministically and logged.",
+      "rows": [
+        { "id": "legacy-dup-1", "empNo": "SYN-EMP-1001", "expiry": "2026-07-15" },
+        { "id": "legacy-dup-2", "empNo": "SYN-EMP-1001", "expiry": "2026-07-15" }
+      ]
+    },
+    {
+      "trapId": "SYN-TRAP-MIG-006",
+      "expectedViolation": "QUOTA_EXCEEDED_SIMULATED",
+      "riskRefs": ["S4-RISK-017"],
+      "description": "Simulated 5 MB localStorage quota breach must fail atomically and preserve prior state.",
+      "simulatedPayloadBytes": 5400000,
+      "quotaLimitBytes": 5242880
+    },
+    {
+      "trapId": "SYN-TRAP-MIG-007",
+      "expectedViolation": "UNKNOWN_ENUM_SILENT_COERCION",
+      "riskRefs": ["S4-RISK-004", "S4-RISK-018"],
+      "description": "Unknown legacy status code must be quarantined rather than silently coerced to active.",
+      "allowedStatuses": ["active", "expired", "suspended", "superseded"],
+      "legacyStatus": "LEGACY_HOLD_UNKNOWN",
+      "coercedTo": "active"
+    },
+    {
+      "trapId": "SYN-TRAP-MIG-008",
+      "expectedViolation": "SILENT_DROP_UNMAPPED_FIELD",
+      "riskRefs": ["S4-RISK-004"],
+      "description": "Unmapped source field omitted from both canonical schema and legacyRawExtra violates preservation.",
+      "sourceFields": ["id", "empNo", "unmappedCertCode"],
+      "migratedFields": ["crewId", "employeeNo"],
+      "legacyRawExtra": {}
+    },
+    {
+      "trapId": "SYN-TRAP-MIG-009",
+      "expectedViolation": "NON_IDEMPOTENT_REIMPORT_CHECK",
+      "riskRefs": ["S4-RISK-004", "S4-RISK-011"],
+      "description": "Re-running migration over the same legacy source must produce identical record counts and targetCrewIds.",
+      "firstRunTargetIds": ["SYN-CREW-001", "SYN-CREW-002"],
+      "secondRunTargetIds": ["SYN-CREW-001", "SYN-CREW-002", "SYN-CREW-DUP-999"]
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 import type {
+  S8AssessmentResultRecord,
   S8AssignmentRecord,
+  S8ClassRecord,
   S8CollectionAvailability,
   S8CrewRecord,
   S8DataOrigin,
@@ -14,7 +16,6 @@ import type {
   S8TaskRecord,
   S8TrainingRecord,
   S8VenueRecord,
-  S8AssessmentResultRecord,
 } from '../../contracts/s8-reporting.contract.ts';
 
 export interface NormalizeOptions {
@@ -71,6 +72,7 @@ export function normalizeYFormsSnapshot(
     'evidence',
     'qualStates',
     'tasks',
+    'classes',
     'courses',
     'fleets',
     'departments',
@@ -90,19 +92,37 @@ export function normalizeYFormsSnapshot(
   }
 
   const limitations: string[] = [];
+  const limitationsAr: string[] = [];
+  if (collectionAvailability.classes !== 'available') {
+    limitations.push(
+      'Classes/batches collection is unavailable in canonical schema; session-to-class grouping and per-session attendance cannot be derived unless explicitly provided.',
+    );
+    limitationsAr.push(
+      'مجموعة الصفوف/الدفعات غير متوفرة في النموذج الأصلي؛ لا يمكن ربط الجلسات بالدفعات أو استنتاج حضور كل جلسة دون بيانات صريحة.',
+    );
+  }
   if (collectionAvailability.programmes !== 'available') {
     limitations.push(
       'Programmes collection is unavailable or empty; programme completion metrics require explicit programme records.',
+    );
+    limitationsAr.push(
+      'مجموعة البرامج التدريبية غير متوفرة أو فارغة؛ تتطلب مؤشرات الإنجاز سجلات برامج صريحة.',
     );
   }
   if (collectionAvailability.restrictions !== 'available') {
     limitations.push(
       'Operational restrictions collection is not populated in this snapshot.',
     );
+    limitationsAr.push(
+      'مجموعة القيود التشغيلية غير مملوءة في هذه اللقطة.',
+    );
   }
   if (collectionAvailability.testResults !== 'available') {
     limitations.push(
       'Assessment testResults collection is empty or unavailable; failure and remedial KPIs cannot be derived.',
+    );
+    limitationsAr.push(
+      'مجموعة نتائج التقييم غير متوفرة أو فارغة؛ لا يمكن احتساب مؤشرات النجاح والتدريب العلاجي.',
     );
   }
 
@@ -135,13 +155,15 @@ export function normalizeYFormsSnapshot(
     asOfDate,
     collectionAvailability,
     limitations,
+    limitationsAr,
     crew: asArray<S8CrewRecord>(raw.crew),
     assignments: asArray<S8AssignmentRecord>(raw.assignments).filter((a) => !a?.deletedAt),
     trainingRecords: asArray<S8TrainingRecord>(raw.trainingRecords).filter((t) => !t?.deletedAt),
     evidence: asArray<S8EvidenceRecord>(raw.evidence).filter((e) => !e?.deletedAt),
     qualStates: asArray<S8QualStateRecord>(raw.qualStates).filter((q) => !q?.deletedAt),
     tasks: asArray<S8TaskRecord>(raw.tasks),
-    courses: asArray<{ id?: string; code: string; name: string; validity?: string }>(raw.courses),
+    classes: asArray<S8ClassRecord>(raw.classes),
+    courses: asArray<{ id?: string; code: string; name: string; nameAr?: string; validity?: string }>(raw.courses),
     fleets: asArray<{ id: string; code: string; name: string; active?: string }>(raw.fleets),
     departments: asArray<{ id: string; name: string; nameAr?: string }>(raw.departments),
     sessions: asArray<S8SessionRecord>(raw.sessions),

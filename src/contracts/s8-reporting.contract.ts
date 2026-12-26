@@ -22,11 +22,26 @@ export type S8QualificationStatus = 'ELIGIBLE' | 'EXPIRING_SOON' | 'EXPIRED' | '
 
 export type S8ExpiryWindowBucket = 'EXPIRED' | 'D1_30' | 'D31_60' | 'D61_90' | 'VALID_90_PLUS' | 'NO_EXPIRY';
 
+export type S8TaskScopeType =
+  | 'CLASS_SESSION'
+  | 'CLASS'
+  | 'CREW_REQUIREMENT'
+  | 'COURSE_UNSCHEDULED'
+  | 'DEPARTMENTAL';
+
+export type S8DateFilterScope =
+  | 'ALL_RELEVANT'
+  | 'TASK_DEADLINE'
+  | 'SESSION_DATE'
+  | 'ASSESSMENT_DATE'
+  | 'EXPIRY_DATE';
+
 export type S8ReportDomainId =
   | 'overview'
   | 'crew_compliance'
   | 'expirations'
   | 'tasks_bottlenecks'
+  | 'sessions_attendance'
   | 'programmes'
   | 'instructors'
   | 'resources'
@@ -98,14 +113,49 @@ export interface S8QualStateRecord {
   readonly deletedAt?: string;
 }
 
+export interface S8ClassRecord {
+  readonly id: string;
+  readonly code: string;
+  readonly title: string;
+  readonly titleAr?: string;
+  readonly courseId?: string;
+  readonly courseName: string;
+  readonly fleet?: string;
+  readonly category?: 'Flight' | 'Cabin' | 'Ground' | string;
+  readonly location?: string;
+  readonly defaultRoom?: string;
+  readonly leadInstructor?: string;
+  readonly enrolledCrewIds?: readonly string[];
+  readonly status: 'Planned' | 'In Progress' | 'Completed' | 'Cancelled' | string;
+}
+
+export interface S8SessionRescheduleEntry {
+  readonly fromDate: string;
+  readonly toDate: string;
+  readonly fromTime?: string;
+  readonly toTime?: string;
+  readonly reason?: string;
+  readonly recordedAt?: string;
+}
+
 export interface S8TaskRecord {
   readonly id: string;
   readonly title: string;
   readonly titleAr?: string;
   readonly kind?: string;
+  readonly scopeType?: S8TaskScopeType | string;
   readonly department: string;
   readonly crewId?: string;
   readonly crewDisplay?: string;
+  readonly courseId?: string;
+  readonly classId?: string;
+  readonly sessionId?: string;
+  readonly evidenceId?: string;
+  readonly fssReqId?: string;
+  readonly assessmentId?: string;
+  readonly sourceRecordRef?: string;
+  readonly classAssignmentNote?: string;
+  readonly classAssignmentNoteAr?: string;
   readonly actionVerb?: string;
   readonly deliverable?: string;
   readonly deliverableAr?: string;
@@ -125,21 +175,36 @@ export interface S8TaskRecord {
 
 export interface S8SessionRecord {
   readonly id: string;
+  readonly classId?: string;
+  readonly sessionNumber?: number;
   readonly date: string;
+  readonly endDate?: string;
   readonly start: string;
   readonly end: string;
-  readonly room: string;
+  readonly room?: string | null;
+  readonly location?: string | null;
   readonly course: string;
-  readonly instructor: string;
-  readonly trainees: number;
+  readonly courseId?: string;
+  readonly instructor?: string | null;
+  readonly trainees?: number | null;
+  readonly traineeIds?: readonly string[];
+  readonly attendedCrewIds?: readonly string[];
+  readonly absentCrewIds?: readonly string[];
   readonly fleet?: string;
-  readonly status?: 'Scheduled' | 'Completed' | 'Cancelled' | string;
+  readonly category?: 'Flight' | 'Cabin' | 'Ground' | string;
+  readonly status?: 'Scheduled' | 'Completed' | 'Cancelled' | 'Rescheduled' | 'Requested' | string;
+  readonly originalDate?: string;
+  readonly rescheduledFrom?: string;
+  readonly rescheduleReason?: string;
+  readonly rescheduleHistory?: readonly S8SessionRescheduleEntry[];
+  readonly cancellationReason?: string;
   readonly resourceType?: 'Classroom' | 'FSS_Simulator' | 'VACBI' | string;
 }
 
 export interface S8RoomRecord {
   readonly id: string;
   readonly name: string;
+  readonly location?: string;
   readonly capacity: number;
   readonly resourceType?: 'Classroom' | 'FSS_Simulator' | 'VACBI' | string;
   readonly dailyAvailableHours?: number;
@@ -177,6 +242,8 @@ export interface S8AssessmentResultRecord {
   readonly attempt: number;
   readonly retake: boolean;
   readonly fleet?: string;
+  readonly classId?: string;
+  readonly sessionId?: string;
   readonly remedialScheduled?: boolean;
 }
 
@@ -209,13 +276,15 @@ export interface S8InputDataset {
   readonly asOfDate: string;
   readonly collectionAvailability: Readonly<Record<string, S8CollectionAvailability>>;
   readonly limitations: readonly string[];
+  readonly limitationsAr?: readonly string[];
   readonly crew: readonly S8CrewRecord[];
   readonly assignments: readonly S8AssignmentRecord[];
   readonly trainingRecords: readonly S8TrainingRecord[];
   readonly evidence: readonly S8EvidenceRecord[];
   readonly qualStates: readonly S8QualStateRecord[];
   readonly tasks: readonly S8TaskRecord[];
-  readonly courses: ReadonlyArray<{ id?: string; code: string; name: string; validity?: string }>;
+  readonly classes: readonly S8ClassRecord[];
+  readonly courses: ReadonlyArray<{ id?: string; code: string; name: string; nameAr?: string; validity?: string }>;
   readonly fleets: ReadonlyArray<{ id: string; code: string; name: string; active?: string }>;
   readonly departments: ReadonlyArray<{ id: string; name: string; nameAr?: string }>;
   readonly sessions: readonly S8SessionRecord[];
@@ -230,8 +299,11 @@ export interface S8InputDataset {
 export interface S8FilterState {
   readonly dateFrom: string;
   readonly dateTo: string;
+  readonly dateScope: S8DateFilterScope;
   readonly fleet: string;
   readonly department: string;
+  readonly course: string;
+  readonly classId: string;
   readonly category: S8CrewCategory;
   readonly status: string;
   readonly searchQuery: string;
@@ -274,11 +346,110 @@ export interface S8ExpiryRow {
   readonly verificationState: string;
 }
 
+export type S8TaskClassLinkStatus =
+  | 'LINKED_SESSION'
+  | 'LINKED_CLASS'
+  | 'UNASSIGNED_CLASS'
+  | 'NOT_APPLICABLE';
+
+export interface S8TaskOperationalContext {
+  readonly taskId: string;
+  readonly scopeType: S8TaskScopeType;
+  readonly scopeLabelEn: string;
+  readonly scopeLabelAr: string;
+  readonly classLinkStatus: S8TaskClassLinkStatus;
+  readonly courseName: string | null;
+  readonly classCode: string | null;
+  readonly classTitle: string | null;
+  readonly classTitleAr: string | null;
+  readonly classStatus: string | null;
+  readonly sessionId: string | null;
+  readonly sessionNumber: number | null;
+  readonly sessionDate: string | null;
+  readonly sessionTimeRange: string | null;
+  readonly sessionStatus: string | null;
+  readonly originalSessionDate: string | null;
+  readonly locationAndRoom: string | null;
+  readonly instructor: string | null;
+  readonly crewDisplay: string | null;
+  readonly rosterSummaryEn: string | null;
+  readonly rosterSummaryAr: string | null;
+  readonly attendanceSummaryEn: string | null;
+  readonly attendanceSummaryAr: string | null;
+  readonly linkedEvidenceRef: string | null;
+  readonly linkedAssessmentRef: string | null;
+  readonly linkedFssReqRef: string | null;
+  readonly sourceOrigin: string;
+  readonly sourceRecordRef: string | null;
+  readonly unassignedReasonEn: string | null;
+  readonly unassignedReasonAr: string | null;
+  readonly canonicalRouteNoteEn: string;
+  readonly canonicalRouteNoteAr: string;
+}
+
+export interface S8TaskViewRow {
+  readonly task: S8TaskRecord;
+  readonly dueDate: string;
+  readonly dueState: 'DONE' | 'OVERDUE' | 'ON_HOLD' | 'OPEN';
+  readonly context: S8TaskOperationalContext;
+}
+
+export interface S8SessionAttendanceRow {
+  readonly sessionId: string;
+  readonly classId: string | null;
+  readonly classCode: string | null;
+  readonly classTitle: string | null;
+  readonly classTitleAr: string | null;
+  readonly sessionNumber: number | null;
+  readonly course: string;
+  readonly fleet: string;
+  readonly date: string;
+  readonly start: string;
+  readonly end: string;
+  readonly originalDate: string | null;
+  readonly rescheduleReason: string | null;
+  readonly cancellationReason: string | null;
+  readonly status: string;
+  readonly room: string | null;
+  readonly location: string | null;
+  readonly instructor: string | null;
+  readonly enrolledCount: number | null;
+  readonly attendedCount: number | null;
+  readonly absentCount: number | null;
+  readonly rosterStatus: 'NAMED_ROSTER' | 'HEADCOUNT_ONLY' | 'MISSING';
+  readonly attendanceRatePct: number | null;
+  readonly missingFields: readonly ('instructor' | 'location' | 'room' | 'roster')[];
+}
+
+export interface S8ClassProgressRow {
+  readonly classId: string;
+  readonly code: string;
+  readonly title: string;
+  readonly titleAr: string;
+  readonly courseName: string;
+  readonly fleet: string;
+  readonly category: string;
+  readonly location: string | null;
+  readonly leadInstructor: string | null;
+  readonly status: string;
+  readonly totalSessions: number;
+  readonly completedSessions: number;
+  readonly scheduledSessions: number;
+  readonly cancelledSessions: number;
+  readonly rescheduledSessions: number;
+  readonly enrolledCrewCount: number;
+  readonly fullAttendanceCrewCount: number;
+  readonly partialAttendanceCrewCount: number;
+  readonly zeroAttendanceCrewCount: number;
+  readonly sessionDateSpan: string;
+}
+
 export interface S8InstructorWorkloadRow {
   readonly instructorName: string;
   readonly sessionsCount: number;
   readonly scheduledHours: number;
   readonly totalTrainees: number;
+  readonly distinctCrewCount: number | null;
   readonly evaluationsCount: number;
   readonly failedEvaluationsCount: number;
   readonly workloadLevel: 'Normal' | 'High' | 'Overloaded';
@@ -289,11 +460,12 @@ export interface S8ResourceUtilisationRow {
   readonly resourceName: string;
   readonly resourceType: 'Classroom' | 'FSS_Simulator' | 'VACBI';
   readonly sessionsCount: number;
+  readonly cancelledSessionsCount: number;
   readonly bookedHours: number;
   readonly capacityHours: number | null;
   readonly utilisationPct: number | null;
   readonly avgSeatFillPct: number | null;
-  readonly traineesHosted: number;
+  readonly traineesHosted: number | null;
   readonly missingReason: string | null;
 }
 
@@ -338,7 +510,14 @@ export interface S8DepartmentBottleneckRow {
 }
 
 export interface S8MetricDependencyNotice {
-  readonly metricKey: 'qualifications' | 'programmes' | 'resources' | 'bottlenecks' | 'assessments' | 'evidence';
+  readonly metricKey:
+    | 'qualifications'
+    | 'programmes'
+    | 'resources'
+    | 'bottlenecks'
+    | 'assessments'
+    | 'evidence'
+    | 'classes_attendance';
   readonly available: boolean;
   readonly missingDependency: string | null;
   readonly missingDependencyAr: string | null;
@@ -351,6 +530,8 @@ export interface S8ReportSnapshot {
   readonly availableCollectionsCount: number;
   readonly unavailableCollections: readonly string[];
   readonly metricDependencies: readonly S8MetricDependencyNotice[];
+  readonly dataQualityWarnings: readonly string[];
+  readonly dataQualityWarningsAr: readonly string[];
   readonly kpis: {
     readonly totalCrewFiltered: number;
     readonly activeCrewCount: number;
@@ -369,11 +550,18 @@ export interface S8ReportSnapshot {
     readonly assessmentPassRatePct: number | null;
     readonly remedialRequiredCount: number | null;
     readonly evidenceGapCount: number | null;
+    readonly activeSessionsCount: number;
+    readonly cancelledSessionsCount: number;
+    readonly rescheduledSessionsCount: number;
+    readonly incompleteSessionsCount: number;
   };
   readonly crewComplianceRows: readonly S8CrewComplianceRow[];
   readonly expiryRows: readonly S8ExpiryRow[];
   readonly expiryBuckets: Readonly<Record<S8ExpiryWindowBucket, number>>;
   readonly taskRows: readonly S8TaskRecord[];
+  readonly taskViewRows: readonly S8TaskViewRow[];
+  readonly classRows: readonly S8ClassProgressRow[];
+  readonly sessionRows: readonly S8SessionAttendanceRow[];
   readonly departmentBottlenecks: readonly S8DepartmentBottleneckRow[];
   readonly programmeRows: readonly S8ProgrammeProgressRow[];
   readonly instructorRows: readonly S8InstructorWorkloadRow[];

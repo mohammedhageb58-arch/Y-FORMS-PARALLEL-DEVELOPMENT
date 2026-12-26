@@ -3,13 +3,13 @@
 - **Module ID**: `s8-operational-intelligence-reporting` (`src/modules/s8-reporting/`)
 - **Contract File**: `src/contracts/s8-reporting.contract.ts`
 - **Contract Status**: `draft-unverified` (Awaiting Claude's integration review & S4/S5 remediation)
-- **Boundary Guarantee**: Read-only consumer. Never modifies canonical DB collections, migrations, permissions, or `qa/s4/`.
+- **Boundary Guarantee**: Strictly read-only consumer. Never modifies canonical DB collections, migrations, permissions, or `qa/s4/`.
 
 ---
 
 ## 1. Read-Only Integration Entry Point for Claude
 
-When canonical Y-FORMS S4 and S5 contracts reach green status, Claude can wire S8 with zero schema mutations via the read-only adapter:
+When canonical Y-FORMS S4 and S5 contracts reach green status, Claude can wire S8 with zero schema mutations via the read-only adapter and optional host navigation callback:
 
 ```tsx
 import {
@@ -17,41 +17,64 @@ import {
   S8ReportingWorkspace,
 } from './modules/s8-reporting';
 
-// Pass a read-only copy of Store._db() without synthetic fallbacks:
+// Pass a read-only snapshot of Store._db() without synthetic fallbacks:
 const liveDataset = normalizeYFormsSnapshot(window.Store?._db?.() ?? {}, {
   dataOrigin: 'live_adapter',
   asOfDate: window.YDate?.today?.(),
   datasetLabel: 'Y-FORMS Operational Snapshot',
 });
 
-// Render inside authorized Reports tab:
-<S8ReportingWorkspace initialDataset={liveDataset} initialLocale="en" />
+// Render inside authorized Reports tab; provide optional onNavigateToSource if host tab switching is supported:
+<S8ReportingWorkspace
+  initialDataset={liveDataset}
+  initialLocale="en"
+  onNavigateToSource={(target) => {
+    // Example canonical jump: Y-FORMS manages tasks in #tab-dashboard (YTasks)
+    // Switch tab cleanly inside host shell rather than assuming standalone URL routes.
+    console.info('Host requested navigation to source:', target);
+  }}
+/>
 ```
 
 ---
 
-## 2. Documented KPI Formulas, Required Source Fields & Metric Integrity Guards
+## 2. Operational Hierarchy & Data Contracts (`classes`, `sessions`, `tasks`)
 
-Per **Condition 3 (Metric Integrity)**, S8 strictly refuses to compute live figures from incomplete or unverified records:
+S8 models the airline training hierarchy cleanly without flattening tasks into sessions:
 
-| Reporting Domain | Metric | Formula | Required Canonical Fields | Unmet Dependency Behavior |
-| :--- | :--- | :--- | :--- | :--- |
-| **1. Crew Qualifications** | `complianceRatePct` | `(Eligible + ExpiringSoon Active Crew / Active Crew) × 100` where verified expiry ≥ 0d & zero unverified/rejected items | `crew[].status`, `trainingRecords[]`, linked `evidence[].status === 'VERIFIED'` | Returns `null` (`"Data unavailable"`). Unverified `crew.creds[]` & `RECORDED` evidence never count as qualified. |
-| **2. Expiring & Expired** | `expiredItemsCount`, `D1_30`, `D31_60`, `D61_90` | Calendar-day delta (`expiryDate - asOfDate`) on `VERIFIED` `trainingRecords` | `trainingRecords[].expiry` (ISO `YYYY-MM-DD`), linked `evidence[].status` | Returns `null` if `trainingRecords` or `evidence` is unavailable. Legacy unverified rows appear separately flagged `LEGACY_UNVERIFIED`. |
-| **3. Tasks & Overdue** | `openTasksCount`, `overdueTasksCount`, `onHoldTasksCount` | Open tasks (`!done && status !== 'Done'/'Superseded'`); overdue where `dueDate < asOfDate` | `tasks[].department`, `tasks[].status`, `tasks[].dueDate \| due`, `tasks[].done` | Returns `null` if `tasks` collection is empty/unavailable or lacks explicit `department` attribution. |
-| **4. Training Programmes** | `programmeAvgCompletionPct` | Mean of `(completedCrewIds.length / enrolledCrewIds.length) × 100` across valid programmes | `programmes[].enrolledCrewIds` (non-empty), `completedCrewIds`, `inProgressCrewIds` | Returns `null` (`"Data unavailable"`). **Currently unpopulated in canonical HTML (`2` mentions).** |
-| **5. Instructor Workload** | `scheduledHours`, `workloadLevel` | Sum of `(end - start)` session hours + `testResults` evaluator counts (`≥20h` or `≥5` sessions = `Overloaded`) | `sessions[].start`, `sessions[].end`, `sessions[].instructor`, `testResults[].evaluator` | Cancelled sessions excluded; invalid times count `0h`. |
-| **6. Resources & Simulators** | `utilisationPct`, `avgSeatFillPct` | `min(100, (bookedHours / (dailyAvailableHours × activeDays)) × 100)` | `rooms[].dailyAvailableHours > 0`, `rooms[].capacity`, `sessions[].start/end` | Returns `null` (`"Data unavailable"`) whenever `dailyAvailableHours` is missing (`never guesses 8h/12h`). |
-| **7. Assessments & Remedial** | `assessmentPassRatePct`, `remedialRequiredCount` | `(PASS count / total assessments) × 100`; remedial where `FAIL \| REMEDIAL_REQUIRED \| retake` | `testResults[].outcome`, `score`, `attempt`, `retake`, `crewId` | Returns `null` when `testResults` collection is unavailable/empty. |
-| **8. Evidence Gaps** | `evidenceGapCount` | Count of `MISSING_EVIDENCE`, `UNVERIFIED_EVIDENCE`, `REJECTED_EVIDENCE`, pending `qualStates`, & orphaned `crew_id` links | `trainingRecords[]`, `evidence[]`, `qualStates[]` | Returns `null` when all three S4 collections are unavailable. |
-| **9. Dept Bottlenecks** | `departmentBottlenecks` | Grouped per `tasks[].department`, ordered by `overdueTasks` desc then `openTasks` desc (`≥2` overdue/hold = `Critical`) | `tasks[].department`, `createdAt`, `dueDate`, `status` | Returns empty list + `bottlenecks` unavailable notice when tasks lack `department`. |
+1. **Courses** (`courses[]`): Curriculum definitions (e.g., `crs-101` `A320 Recurrent Ground`).
+2. **Classes / Batches** (`classes[]` — `S8ClassRecord`): Distinct scheduled cohorts per course (`A320-RG-26B1` Dec 2026 vs. `A320-RG-27B1` Jan 2027), carrying `courseId`, `courseName`, `location`, `defaultRoom`, `leadInstructor`, `enrolledCrewIds[]`, and `status`.
+3. **Training Sessions** (`sessions[]` — `S8SessionRecord`): Individual classroom or simulator blocks belonging to a class via `classId` + `sessionNumber`, tracking `traineeIds[]`, `attendedCrewIds[]`, `absentCrewIds[]`, `originalDate`/`rescheduleHistory[]`, and `cancellationReason`.
+4. **Tasks** (`tasks[]` — `S8TaskRecord`): Explicit `scopeType` (`CLASS_SESSION`, `CLASS`, `CREW_REQUIREMENT`, `COURSE_UNSCHEDULED`, `DEPARTMENTAL`), foreign links (`courseId`, `classId`, `sessionId`, `evidenceId`, `fssReqId`, `assessmentId`), and explicit `classAssignmentNote` explaining why a task has `UNASSIGNED_CLASS` or `NOT_APPLICABLE` rather than fabricating a fake class.
+   - **Critical Date Distinction**: `task.dueDate` (`Task Deadline`) is strictly separated from `session.date` (`Linked Training Session Date`).
 
 ---
 
-## 3. Prerequisite S4 / S5 Remediations Before Activating Live Mode
+## 3. Documented KPI Formulas, Required Source Fields & Metric Integrity Guards
 
-1. **Populate `programmes` Schema**: Wire `db.programmes[]` with `enrolledCrewIds`, `completedCrewIds`, `inProgressCrewIds`, and `targetDate`.
-2. **Bridge `YCrew.addTrainingEvidence` to `YRules`**: Stop hardcoding `rule_id: ""` (`L10151`) or support mapping verified `trainingRecords` directly to official compliance evaluations.
-3. **Remediate Blocking S4 Defects (`S4-DEF-001`–`006`)**: Fix `YData.mergeRemote` equal-revision overwrite (`L9617–9621`), fix `currentRule` dead `||true` filter (`L9800`), replace `delCrew` hard-delete (`L1148`) with soft archival so orphan gaps do not accumulate, and enforce `separate_proposer: true` + server-side RTDB rules.
-4. **Extend Room/Venue Metadata**: Populate `dailyAvailableHours` on `rooms` and real seat/bay capacity on `venues` (`L870` currently seeds `capacity: null`).
-5. **Fix `YS4.refresh&&0` (`L10245`) & Complete S5 Verification (`0/42` -> `42/42`)**: Ensure verified evidence triggers task refresh and department task attribution (`department`, `dueDate`).
+Per **Condition 3 (Metric Integrity)**, S8 strictly refuses to compute live figures from incomplete or unverified records:
+
+| Reporting Domain | Metric | Formula & Denominator Rule | Required Canonical Fields | Unmet Dependency Behavior |
+| :--- | :--- | :--- | :--- | :--- |
+| **1. Crew Qualifications** | `complianceRatePct` | `(Eligible + ExpiringSoon Active Crew / Active Crew) × 100` across `allCrewExpiryItems` (unaffected by non-expiry date filters) | `crew[].status`, `trainingRecords[]`, linked `evidence[].status === 'VERIFIED'` | Returns `null` (`"Data unavailable"`). Unverified `crew.creds[]` never count as qualified. |
+| **2. Expiring & Expired** | `expiredItemsCount`, `D1_30`, `D31_60`, `D61_90` | Calendar-day delta (`expiryDate - asOfDate`) on deduplicated `VERIFIED` `trainingRecords` (date range applied only under `EXPIRY_DATE` scope) | `trainingRecords[].expiry` (`YYYY-MM-DD`), `evidence[].status` | Returns `null` if `trainingRecords` or `evidence` is unavailable. Legacy rows carry `LEGACY_UNVERIFIED`. |
+| **3. Tasks & Overdue** | `openTasksCount`, `overdueTasksCount`, `onHoldTasksCount` | Mutually consistent partition over filtered attributed tasks: `OVERDUE` (`!done && status !== 'On Hold' && due < asOf`) + `ON_HOLD` + active `OPEN` = `openTasksCount` | `tasks[].department`, `tasks[].status`, `tasks[].dueDate \| due`, `tasks[].done` | Returns `null` if `tasks` is unavailable or lacks explicit `department` attribution. |
+| **4. Classes & Attendance** | `sessionRows`, `classRows`, `cancelledSessionsCount`, `rescheduledSessionsCount` | Tracks `Scheduled`, `Completed`, `Rescheduled` (preserving `originalDate`), `Cancelled` (excluded from bay hours), plus full/partial/zero multi-session crew attendance and `missingFields` flags | `classes[]` and/or `sessions[].classId`, `traineeIds[]`, `attendedCrewIds[]` | Displays honest `classes_attendance` unavailable notice when live `classes` and `classId` links are absent; flags missing room/location/instructor/roster honestly. |
+| **5. Training Programmes** | `programmeAvgCompletionPct` | Mean of `( |completed ∩ enrolled| / |enrolled| ) × 100` with deduplicated cohort sets (`inProgress` excludes `completed`) | `programmes[].enrolledCrewIds` (non-empty), `completedCrewIds`, `inProgressCrewIds` | Returns `null` (`"Data unavailable"`). **Currently unpopulated in canonical HTML (`2` mentions).** |
+| **6. Instructor Workload** | `scheduledHours`, `workloadLevel` | Sum of active `(end - start)` hours (excluding `Cancelled`, skipping blank instructor names) + evaluator counts | `sessions[].start`, `sessions[].end`, `sessions[].instructor`, `testResults[].evaluator` | Cancelled sessions excluded; missing instructor omitted cleanly rather than inventing an `"Unassigned"` person. |
+| **7. Resources & Simulators** | `utilisationPct`, `avgSeatFillPct` | `min(100, (activeBookedHours / (dailyAvailableHours × activeDays)) × 100)`; skipped for blank room names & cancelled sessions | `rooms[].dailyAvailableHours > 0`, `rooms[].capacity`, `sessions[].start/end` | Returns `null` (`"Data unavailable"`) whenever `dailyAvailableHours` is missing (`never guesses 8h/12h`). |
+| **8. Assessments & Remedial** | `assessmentPassRatePct`, `remedialRequiredCount` | `(PASS count / total assessments) × 100`; remedial where `FAIL \| REMEDIAL_REQUIRED \| retake` | `testResults[].outcome`, `score`, `attempt`, `retake`, `crewId` | Returns `null` when `testResults` collection is unavailable/empty. |
+| **9. Evidence Gaps** | `evidenceGapCount` | Count of `MISSING_EVIDENCE`, `UNVERIFIED_EVIDENCE`, `REJECTED_EVIDENCE`, pending `qualStates`, & orphaned `crew_id` links | `trainingRecords[]`, `evidence[]`, `qualStates[]` | Returns `null` when all three S4 collections are unavailable. |
+| **10. Dept Bottlenecks** | `departmentBottlenecks` | Grouped per `tasks[].department`, ordered by `overdueTasks` desc then `openTasks` desc (`≥2` overdue/hold = `Critical`) | `tasks[].department`, `createdAt`, `dueDate`, `status` | Returns empty list + `bottlenecks` unavailable notice when tasks lack `department`. |
+
+---
+
+## 4. Prerequisite S4 / S5 & Canonical Model Limitations for Live Mode
+
+Read-only inspection of canonical `/qa/s4/production/yforms_crew_ui_build.html` confirmed the following gaps that Claude must bridge before enabling live production metrics in S8:
+
+1. **No Native `classes` / Batch Collection (`db.classes`)**: Canonical HTML schedules `db.sessions[]` directly by `course` + `date`, without a cohort/batch record grouping multi-day classes.
+2. **Session Attendance & Reschedule Provenance**: Canonical `db.sessions[]` carries `trainees` (count/metadata) and references external `db.rosters[]` (`L872`), lacking inline `traineeIds[]`, per-session `attendedCrewIds[]`, `absentCrewIds[]`, `originalDate`, and `rescheduleHistory[]`.
+3. **Tasks Lack Foreign Links & URL Routing**: Canonical `db.tasks[]` lives inside `#tab-dashboard` (`YTasks`, single-file hashless UI with no standalone `/tasks/:id` route) and does not populate `department`, `classId`, `sessionId`, or `scopeType` consistently.
+4. **Unpopulated `programmes` & Room Capacity**: `db.programmes` (`2` mentions) is unpopulated, and `venues` (`L870`) seeds `capacity: null` without `dailyAvailableHours`.
+5. **Unresolved S4 Defects (`S4-DEF-001`–`006`)**: `YCrew.addTrainingEvidence` hardcodes `rule_id: ""` (`L10151`), `YData.mergeRemote` allows equal-revision overwrite (`L9617–9621`), `delCrew` (`L1148`) hard-deletes crew (causing orphan references), and `YS4.refresh&&0` (`L10245`) short-circuits refresh.

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type {
   S8AssessmentResultRecord,
+  S8ClassProgressRow,
   S8CrewComplianceRow,
   S8DepartmentBottleneckRow,
   S8EvidenceGapRow,
@@ -12,32 +13,39 @@ import type {
   S8ProgrammeProgressRow,
   S8ReportDomainId,
   S8ResourceUtilisationRow,
-  S8TaskRecord,
+  S8SessionAttendanceRow,
+  S8TaskViewRow,
 } from '../../contracts/s8-reporting.contract.ts';
 import syntheticRaw from '../../fixtures/s8.reporting.synthetic.json';
 import { normalizeYFormsSnapshot } from './adapter.ts';
 import {
-  buildCsvDocument,
   computeS8Report,
   DEFAULT_S8_FILTERS,
+  exportS8DomainCsv,
   formatS8TaskWorkspaceHeadline,
-  getTaskDueState,
 } from './engine.ts';
 import { S8_I18N } from './i18n.ts';
 import { S8BarChart } from './components/S8BarChart.tsx';
 import { S8DataTable, type S8Column } from './components/S8DataTable.tsx';
 import { S8DrillDownDrawer, type S8DrillDownDetail } from './components/S8DrillDownDrawer.tsx';
-import { S8FilterBar } from './components/S8FilterBar.tsx';
+import { S8FilterBar, type S8ClassOption, type S8DeptOption } from './components/S8FilterBar.tsx';
 import { S8KpiStrip, type S8KpiItem } from './components/S8KpiStrip.tsx';
 import { S8StateNotice } from './components/S8StateNotice.tsx';
 
 export type S8ViewportPreview = 'desktop' | 'tablet' | 'mobile';
 export type S8WorkspaceMode = 'synthetic_demo' | 'live_partial' | 'loading' | 'empty' | 'error';
 
+export interface S8SourceNavigationRef {
+  readonly kind: 'task' | 'session' | 'crew' | 'assessment';
+  readonly id: string;
+}
+
 export interface S8ReportingWorkspaceProps {
   /** Optional external dataset provided by host adapter (defaults to explicit synthetic demo). */
   readonly initialDataset?: S8InputDataset;
   readonly initialLocale?: S8Locale;
+  /** Optional host integration callback for read-only jump to canonical tabs (never edits inside S8). */
+  readonly onNavigateToSource?: (ref: S8SourceNavigationRef) => void;
 }
 
 const DOMAIN_ORDER: readonly S8ReportDomainId[] = [
@@ -45,6 +53,7 @@ const DOMAIN_ORDER: readonly S8ReportDomainId[] = [
   'crew_compliance',
   'expirations',
   'tasks_bottlenecks',
+  'sessions_attendance',
   'programmes',
   'instructors',
   'resources',
@@ -55,8 +64,8 @@ const DOMAIN_ORDER: readonly S8ReportDomainId[] = [
 
 /**
  * Simulated partial canonical Y-FORMS snapshot matching the schema gaps observed
- * in qa/s4/production/yforms_crew_ui_build.html (no programmes, unverified creds,
- * null room dailyAvailableHours, missing S5 department/SLA attribution).
+ * in qa/s4/production/yforms_crew_ui_build.html (no classes, no programmes,
+ * unverified creds, null room dailyAvailableHours, missing S5 department attribution).
  * Strictly contains zero synthetic fallback numbers in live KPI calculations.
  */
 function buildSimulatedLivePartialInput(): Record<string, unknown> {
@@ -97,6 +106,7 @@ function buildSimulatedLivePartialInput(): Record<string, unknown> {
         fleet: 'A320',
       },
     ],
+    classes: [],
     programmes: [],
     trainingRecords: [],
     evidence: [],
@@ -109,6 +119,7 @@ function buildSimulatedLivePartialInput(): Record<string, unknown> {
 export function S8ReportingWorkspace({
   initialDataset,
   initialLocale = 'en',
+  onNavigateToSource,
 }: S8ReportingWorkspaceProps) {
   const [locale, setLocale] = useState<S8Locale>(initialLocale);
   const [activeDomain, setActiveDomain] = useState<S8ReportDomainId>('overview');
@@ -139,6 +150,7 @@ export function S8ReportingWorkspace({
           datasetLabel: 'Empty Operational Snapshot',
           asOfDate: '2026-12-26',
           crew: [],
+          classes: [],
           trainingRecords: [],
           evidence: [],
           qualStates: [],
@@ -169,14 +181,61 @@ export function S8ReportingWorkspace({
     () => (activeDataset ? activeDataset.fleets.map((f) => f.code) : []),
     [activeDataset],
   );
-  const departments = useMemo(() => {
+
+  const departmentOptions = useMemo<S8DeptOption[]>(() => {
     if (!activeDataset) return [];
-    const set = new Set<string>(activeDataset.departments.map((d) => d.name));
+    const map = new Map<string, string | undefined>();
+    activeDataset.departments.forEach((d) => map.set(d.name, d.nameAr));
     activeDataset.tasks.forEach((tk) => {
-      if (tk.department) set.add(tk.department);
+      if (tk.department && !map.has(tk.department)) map.set(tk.department, undefined);
+    });
+    return [...map.entries()].map(([name, nameAr]) => ({ name, nameAr }));
+  }, [activeDataset]);
+
+  const deptLabel = (dept: string): string => {
+    if (!isRtl) return dept;
+    const found = departmentOptions.find((d) => d.name === dept);
+    return found?.nameAr || dept;
+  };
+
+  const courseOptions = useMemo<string[]>(() => {
+    if (!activeDataset) return [];
+    const set = new Set<string>();
+    activeDataset.courses.forEach((c) => {
+      if (c.name) set.add(c.name);
+    });
+    activeDataset.classes.forEach((cl) => {
+      if (cl.courseName) set.add(cl.courseName);
+    });
+    activeDataset.sessions.forEach((s) => {
+      if (s.course) set.add(s.course);
     });
     return [...set];
   }, [activeDataset]);
+
+  const classOptions = useMemo<S8ClassOption[]>(() => {
+    if (!activeDataset) return [];
+    return activeDataset.classes.map((c) => ({
+      id: c.id,
+      code: c.code,
+      title: c.title,
+      titleAr: c.titleAr,
+    }));
+  }, [activeDataset]);
+
+  const hasActiveFilters = useMemo(
+    () =>
+      filters.fleet !== 'ALL' ||
+      filters.department !== 'ALL' ||
+      filters.course !== 'ALL' ||
+      filters.classId !== 'ALL' ||
+      filters.category !== 'All' ||
+      filters.status !== 'ALL' ||
+      Boolean(filters.dateFrom) ||
+      Boolean(filters.dateTo) ||
+      Boolean(filters.searchQuery.trim()),
+    [filters],
+  );
 
   const handlePatchFilters = (patch: Partial<S8FilterState>) => {
     setFilters((prev) => ({ ...prev, ...patch }));
@@ -188,52 +247,7 @@ export function S8ReportingWorkspace({
 
   const triggerCsvExport = () => {
     if (!report) return;
-    let csv = '';
-    if (activeDomain === 'expirations') {
-      csv = buildCsvDocument(
-        ['Record ID', 'Staff ID', 'Crew Name', 'Rank', 'Fleet', 'Requirement', 'Expiry Date', 'Days Remaining', 'Verification'],
-        report.expiryRows.map((r) => [
-          r.recordId,
-          r.staffId,
-          isRtl ? r.crewNameAr : r.crewName,
-          r.rank,
-          r.fleet,
-          r.requirementName,
-          r.expiryDate,
-          r.daysRemaining ?? '',
-          r.verificationState,
-        ]),
-      );
-    } else if (activeDomain === 'tasks_bottlenecks' || activeDomain === 'departments') {
-      csv = buildCsvDocument(
-        ['Task ID', 'Department', 'Title', 'Status', 'Priority', 'Due Date', 'Done'],
-        report.taskRows.map((tk) => [
-          tk.id,
-          tk.department,
-          isRtl && tk.titleAr ? tk.titleAr : tk.title,
-          t.taskWorkflowStatuses[tk.status as keyof typeof t.taskWorkflowStatuses] ?? tk.status,
-          t.taskPriorities[(tk.priority || tk.pri || 'normal').toLowerCase() as keyof typeof t.taskPriorities] ?? (tk.priority || tk.pri || ''),
-          tk.dueDate || tk.due || '',
-          tk.done ? 'Yes' : 'No',
-        ]),
-      );
-    } else {
-      csv = buildCsvDocument(
-        ['Staff ID', 'Name', 'Rank', 'Category', 'Fleet', 'Status', 'Readiness', 'Valid', 'Expiring Soon', 'Expired'],
-        report.crewComplianceRows.map((r) => [
-          r.staffId,
-          isRtl ? r.nameAr : r.name,
-          r.rank,
-          r.group,
-          r.fleet,
-          r.crewStatus,
-          r.readinessStatus,
-          r.validItems,
-          r.expiringSoonItems,
-          r.expiredItems,
-        ]),
-      );
-    }
+    const csv = exportS8DomainCsv(activeDomain, report, locale);
     const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -251,20 +265,56 @@ export function S8ReportingWorkspace({
         : 'max-w-[390px]';
 
   const statusTextClass = (code: string) => {
-    if (code === 'ELIGIBLE' || code === 'PASS' || code === 'Normal' || code === 'Balanced' || code === 'VERIFIED' || code === 'DONE') {
+    if (
+      code === 'ELIGIBLE' ||
+      code === 'PASS' ||
+      code === 'Normal' ||
+      code === 'Balanced' ||
+      code === 'VERIFIED' ||
+      code === 'DONE' ||
+      code === 'Completed'
+    ) {
       return 'text-emerald-700 font-medium';
     }
-    if (code === 'EXPIRING_SOON' || code === 'AWAITING_EVIDENCE' || code === 'High' || code === 'Elevated' || code === 'PENDING_VERIFICATION' || code === 'UNVERIFIED_EVIDENCE' || code === 'PENDING_APPROVAL') {
+    if (
+      code === 'EXPIRING_SOON' ||
+      code === 'AWAITING_EVIDENCE' ||
+      code === 'High' ||
+      code === 'Elevated' ||
+      code === 'PENDING_VERIFICATION' ||
+      code === 'UNVERIFIED_EVIDENCE' ||
+      code === 'PENDING_APPROVAL' ||
+      code === 'Rescheduled' ||
+      code === 'ON_HOLD' ||
+      code === 'In Progress'
+    ) {
       return 'text-amber-700 font-medium';
     }
-    if (code === 'EXPIRED' || code === 'INELIGIBLE' || code === 'FAIL' || code === 'REMEDIAL_REQUIRED' || code === 'Overloaded' || code === 'Critical' || code === 'OVERDUE' || code === 'MISSING_EVIDENCE' || code === 'REJECTED_EVIDENCE' || code === 'ORPHAN_REFERENCE') {
+    if (
+      code === 'EXPIRED' ||
+      code === 'INELIGIBLE' ||
+      code === 'FAIL' ||
+      code === 'REMEDIAL_REQUIRED' ||
+      code === 'Overloaded' ||
+      code === 'Critical' ||
+      code === 'OVERDUE' ||
+      code === 'MISSING_EVIDENCE' ||
+      code === 'REJECTED_EVIDENCE' ||
+      code === 'ORPHAN_REFERENCE' ||
+      code === 'Cancelled'
+    ) {
       return 'text-[#D71920] font-semibold';
     }
     return 'text-slate-600';
   };
 
+  const localizeOrigin = (origin: string): string => {
+    const key = origin as keyof typeof t.taskOrigins;
+    return t.taskOrigins[key] ?? origin;
+  };
+
   const crewColumns: readonly S8Column<S8CrewComplianceRow>[] = [
-    { key: 'staffId', header: 'ID', render: (r) => <span className="font-mono-num font-medium text-slate-900">{r.staffId}</span> },
+    { key: 'staffId', header: isRtl ? 'الرقم' : 'ID', render: (r) => <span className="font-mono-num font-medium text-slate-900">{r.staffId}</span> },
     { key: 'name', header: isRtl ? 'الاسم' : 'Crew Member', render: (r) => isRtl ? r.nameAr : r.name },
     { key: 'rankFleet', header: isRtl ? 'الرتبة / الأسطول' : 'Rank · Fleet', render: (r) => `${r.rank} · ${r.fleet}` },
     { key: 'verified', header: isRtl ? 'مؤهل موثق' : 'Verified', align: 'end', render: (r) => r.validItems },
@@ -280,7 +330,12 @@ export function S8ReportingWorkspace({
   const expiryColumns: readonly S8Column<S8ExpiryRow>[] = [
     { key: 'crew', header: isRtl ? 'الطاقم' : 'Crew', render: (r) => `${r.staffId} · ${isRtl ? r.crewNameAr : r.crewName}` },
     { key: 'req', header: isRtl ? 'المتطلب' : 'Requirement', render: (r) => r.requirementName },
-    { key: 'source', header: isRtl ? 'المصدر' : 'Verification', render: (r) => r.verificationState },
+    {
+      key: 'source',
+      header: isRtl ? 'حالة التوثيق' : 'Verification',
+      render: (r) =>
+        t.verificationStates[r.verificationState as keyof typeof t.verificationStates] ?? r.verificationState,
+    },
     { key: 'expiry', header: isRtl ? 'تاريخ الانتهاء' : 'Expiry Date', render: (r) => <span className="font-mono-num">{r.expiryDate || '—'}</span> },
     {
       key: 'days',
@@ -294,25 +349,304 @@ export function S8ReportingWorkspace({
     },
   ];
 
-  const taskColumns: readonly S8Column<S8TaskRecord>[] = [
-    { key: 'dept', header: isRtl ? 'الإدارة' : 'Department', render: (r) => r.department },
+  const openTaskWorkspace = (row: S8TaskViewRow) => {
+    const { task: r, dueDate, dueState, context: ctx } = row;
+    const priKey = (r.priority || r.pri || 'normal').toLowerCase() as keyof typeof t.taskPriorities;
+
+    const classFallback =
+      ctx.classLinkStatus === 'NOT_APPLICABLE'
+        ? (isRtl ? ctx.unassignedReasonAr : ctx.unassignedReasonEn) || t.taskWorkspace.notApplicableLabel
+        : (isRtl ? ctx.unassignedReasonAr : ctx.unassignedReasonEn) || t.taskWorkspace.unassignedLabel;
+
+    const classDisplay = ctx.classCode
+      ? `${ctx.classCode} · ${(isRtl ? ctx.classTitleAr : ctx.classTitle) || ''}`
+      : classFallback;
+
+    const sessionDisplay = ctx.sessionId
+      ? `${ctx.sessionId}${ctx.sessionNumber ? ` (#${ctx.sessionNumber})` : ''}`
+      : classFallback;
+
+    const sessionDateDisplay = ctx.sessionDate
+      ? `${ctx.sessionDate}${ctx.sessionTimeRange ? ` · ${ctx.sessionTimeRange}` : ''}`
+      : classFallback;
+
+    const fieldsWorkspace = [
+      {
+        label: t.taskWorkspace.deliverableLabel,
+        value: (isRtl ? r.deliverableAr : r.deliverable) || (isRtl && r.titleAr ? r.titleAr : r.title),
+      },
+      {
+        label: t.taskWorkspace.subjectLabel,
+        value: isRtl ? r.subjectAr || r.subject || '—' : r.subject || '—',
+      },
+      {
+        label: t.taskWorkspace.scopeLabel,
+        value: isRtl ? ctx.scopeLabelAr : ctx.scopeLabelEn,
+      },
+      {
+        label: t.taskWorkspace.crewLabel,
+        value: ctx.crewDisplay
+          ? (isRtl
+              ? activeDataset?.crew.find((c) => c.id === r.crewId)?.nameAr || ctx.crewDisplay
+              : ctx.crewDisplay)
+          : t.taskWorkspace.departmentalScope,
+      },
+      { label: t.taskWorkspace.departmentLabel, value: deptLabel(r.department) },
+      { label: t.taskWorkspace.dueDateLabel, value: dueDate || '—', mono: true },
+      ...(r.doneAt ? [{ label: t.taskWorkspace.completedAtLabel, value: r.doneAt.slice(0, 10), mono: true }] : []),
+      {
+        label: t.taskWorkspace.workflowStatusLabel,
+        value: t.taskWorkflowStatuses[r.status as keyof typeof t.taskWorkflowStatuses] ?? r.status,
+      },
+      {
+        label: t.taskWorkspace.scheduleStateLabel,
+        value: t.taskStates[dueState],
+        tone: (dueState === 'OVERDUE' ? 'err' : dueState === 'ON_HOLD' ? 'warn' : dueState === 'DONE' ? 'ok' : 'neutral') as 'err' | 'warn' | 'ok' | 'neutral',
+      },
+      {
+        label: t.taskWorkspace.priorityLabel,
+        value: t.taskPriorities[priKey] ?? (r.priority || r.pri || 'normal'),
+      },
+    ];
+
+    const fieldsOperationalContext = [
+      {
+        label: t.taskWorkspace.courseLabel,
+        value: ctx.courseName || t.taskWorkspace.notApplicableLabel,
+      },
+      {
+        label: t.taskWorkspace.classBatchLabel,
+        value: classDisplay,
+        tone: ctx.classCode ? ('neutral' as const) : ('warn' as const),
+      },
+      ...(ctx.classStatus
+        ? [
+            {
+              label: t.taskWorkspace.classStatusLabel,
+              value: ctx.classStatus,
+            },
+          ]
+        : []),
+      {
+        label: t.taskWorkspace.sessionLabel,
+        value: sessionDisplay,
+        mono: Boolean(ctx.sessionId),
+      },
+      {
+        label: t.taskWorkspace.sessionDateLabel,
+        value: sessionDateDisplay,
+        mono: Boolean(ctx.sessionDate),
+      },
+      ...(ctx.originalSessionDate
+        ? [
+            {
+              label: t.taskWorkspace.originalSessionDateLabel,
+              value: ctx.originalSessionDate,
+              mono: true,
+              tone: 'warn' as const,
+            },
+          ]
+        : []),
+      {
+        label: t.taskWorkspace.locationRoomLabel,
+        value:
+          ctx.locationAndRoom ||
+          (ctx.sessionId || ctx.classCode ? t.taskWorkspace.missingInSourceLabel : t.taskWorkspace.notApplicableLabel),
+      },
+      {
+        label: t.taskWorkspace.instructorLabel,
+        value:
+          ctx.instructor ||
+          (ctx.sessionId || ctx.classCode ? t.taskWorkspace.missingInSourceLabel : t.taskWorkspace.notApplicableLabel),
+      },
+      {
+        label: t.taskWorkspace.rosterLabel,
+        value:
+          (isRtl ? ctx.rosterSummaryAr : ctx.rosterSummaryEn) || t.taskWorkspace.notApplicableLabel,
+      },
+      {
+        label: t.taskWorkspace.attendanceLabel,
+        value:
+          (isRtl ? ctx.attendanceSummaryAr : ctx.attendanceSummaryEn) || t.taskWorkspace.notApplicableLabel,
+      },
+    ];
+
+    const fieldsTraceability = [
+      { label: t.taskWorkspace.originLabel, value: localizeOrigin(ctx.sourceOrigin) },
+      { label: t.taskWorkspace.sourceRefLabel, value: ctx.sourceRecordRef || r.id, mono: true },
+      ...(ctx.linkedEvidenceRef
+        ? [{ label: t.taskWorkspace.linkedEvidenceLabel, value: ctx.linkedEvidenceRef, mono: true }]
+        : []),
+      ...(ctx.linkedAssessmentRef
+        ? [{ label: t.taskWorkspace.linkedAssessmentLabel, value: ctx.linkedAssessmentRef, mono: true }]
+        : []),
+      ...(ctx.linkedFssReqRef
+        ? [{ label: t.taskWorkspace.linkedFssLabel, value: ctx.linkedFssReqRef, mono: true }]
+        : []),
+      {
+        label: t.taskWorkspace.canonicalRouteLabel,
+        value: isRtl ? ctx.canonicalRouteNoteAr : ctx.canonicalRouteNoteEn,
+      },
+    ];
+
+    setDrillDown({
+      title: formatS8TaskWorkspaceHeadline(r, locale),
+      subtitle: `${r.id} · ${deptLabel(r.department)} · ${t.taskWorkspace.dueDateLabel}: ${dueDate || '—'}`,
+      sections: [
+        { heading: t.taskWorkspace.workspaceHeading, fields: fieldsWorkspace },
+        { heading: t.taskWorkspace.operationalContextHeading, fields: fieldsOperationalContext },
+        { heading: t.taskWorkspace.traceabilityHeading, fields: fieldsTraceability },
+      ],
+      actionLabel: onNavigateToSource
+        ? isRtl
+          ? 'فتح في تبويب المهام الأصلي (قراءة فقط)'
+          : 'Open in Canonical Task Tab'
+        : undefined,
+      onAction: onNavigateToSource
+        ? () => onNavigateToSource({ kind: 'task', id: r.id })
+        : undefined,
+    });
+  };
+
+  const taskColumns: readonly S8Column<S8TaskViewRow>[] = [
+    { key: 'dept', header: isRtl ? 'الإدارة' : 'Department', render: (row) => deptLabel(row.task.department) },
     {
       key: 'title',
-      header: isRtl ? 'المهمة' : 'Task',
-      render: (r) => (
-        <span className="block max-w-xl font-medium text-slate-900">
-          {isRtl && r.titleAr ? r.titleAr : r.title}
-        </span>
-      ),
+      header: isRtl ? 'المهمة والسياق التشغيلي' : 'Task & Operational Context',
+      render: (row) => {
+        const ctx = row.context;
+        const scopeTag = row.task.crewId ? t.taskWorkspace.crewTag : t.taskWorkspace.deptTag;
+        const batchHint = ctx.classCode
+          ? `${ctx.classCode}${ctx.sessionDate ? ` · ${isRtl ? 'جلسة' : 'Session'} ${ctx.sessionDate}` : ''}`
+          : ctx.classLinkStatus === 'UNASSIGNED_CLASS'
+            ? (isRtl ? 'دون صف مجدول' : 'No class assigned')
+            : (isRtl ? 'إجراء سجل' : 'Record action');
+        return (
+          <div className="max-w-xl">
+            <span className="block font-medium text-slate-900">
+              {isRtl && row.task.titleAr ? row.task.titleAr : row.task.title}
+            </span>
+            <span className="mt-0.5 block text-[11px] text-slate-500">
+              {scopeTag}
+              {' · '}
+              {ctx.courseName || (isRtl ? row.task.subjectAr || row.task.subject : row.task.subject)}
+              {' · '}
+              <span className="font-mono-num">{batchHint}</span>
+            </span>
+          </div>
+        );
+      },
     },
-    { key: 'due', header: isRtl ? 'الاستحقاق' : 'Due Date', render: (r) => <span className="font-mono-num">{r.dueDate || r.due || '—'}</span> },
+    {
+      key: 'due',
+      header: isRtl ? 'الموعد النهائي للمهمة' : 'Task Deadline',
+      render: (row) => <span className="font-mono-num">{row.dueDate || '—'}</span>,
+    },
     {
       key: 'state',
       header: isRtl ? 'الحالة' : 'State',
+      render: (row) => (
+        <span className={statusTextClass(row.dueState)}>{t.taskStates[row.dueState]}</span>
+      ),
+    },
+  ];
+
+  const classColumns: readonly S8Column<S8ClassProgressRow>[] = [
+    { key: 'code', header: isRtl ? 'رمز الصف' : 'Class Code', render: (r) => <span className="font-mono-num font-medium text-slate-900">{r.code}</span> },
+    {
+      key: 'title',
+      header: isRtl ? 'الصف / الدفعة التدريبية' : 'Class / Batch',
+      render: (r) => (
+        <div>
+          <span className="block font-medium text-slate-900">{isRtl ? r.titleAr : r.title}</span>
+          <span className="block text-[11px] text-slate-500 font-mono-num">{r.sessionDateSpan}</span>
+        </div>
+      ),
+    },
+    {
+      key: 'sessions',
+      header: isRtl ? 'الجلسات (منعقدة / إجمالي)' : 'Sessions (Done / Total)',
+      align: 'end',
+      render: (r) => `${r.completedSessions}/${r.totalSessions}${r.cancelledSessions ? ` (${r.cancelledSessions} ${isRtl ? 'ملغاة' : 'canc.'})` : ''}`,
+    },
+    { key: 'enrolled', header: isRtl ? 'المسجلون' : 'Enrolled', align: 'end', render: (r) => r.enrolledCrewCount },
+    {
+      key: 'attendance',
+      header: isRtl ? 'حضور كامل / جزئي' : 'Full / Partial Attend.',
+      align: 'end',
+      render: (r) => `${r.fullAttendanceCrewCount} / ${r.partialAttendanceCrewCount}`,
+    },
+    {
+      key: 'status',
+      header: isRtl ? 'الحالة' : 'Status',
+      render: (r) => <span className={statusTextClass(r.status)}>{r.status}</span>,
+    },
+  ];
+
+  const sessionColumns: readonly S8Column<S8SessionAttendanceRow>[] = [
+    { key: 'id', header: isRtl ? 'الجلسة' : 'Session', render: (r) => <span className="font-mono-num font-medium">{r.sessionId}</span> },
+    {
+      key: 'courseClass',
+      header: isRtl ? 'الدورة والصف' : 'Course · Class',
+      render: (r) => (
+        <div>
+          <span className="block font-medium text-slate-900">{r.course}</span>
+          <span className="block text-[11px] text-slate-500 font-mono-num">
+            {r.classCode || (isRtl ? 'غير مرتبط بصف' : 'Unlinked class')}
+          </span>
+        </div>
+      ),
+    },
+    {
+      key: 'when',
+      header: isRtl ? 'تاريخ ووقت الجلسة' : 'Session Date & Time',
+      render: (r) => (
+        <div>
+          <span className="block font-mono-num text-slate-900">{r.date} · {r.start}–{r.end}</span>
+          {r.originalDate ? (
+            <span className="block text-[11px] text-amber-700 font-mono-num">
+              {isRtl ? `الموعد الأصلي: ${r.originalDate}` : `Original date: ${r.originalDate}`}
+            </span>
+          ) : null}
+        </div>
+      ),
+    },
+    {
+      key: 'whereWho',
+      header: isRtl ? 'القاعة والمدرب' : 'Room & Instructor',
+      render: (r) => (
+        <div className="text-[11px]">
+          <span className="block text-slate-800">
+            {r.room || (isRtl ? 'قاعة مفقودة' : 'Missing room')}
+            {r.location ? ` · ${r.location}` : ` · ${isRtl ? 'موقع مفقود' : 'Missing location'}`}
+          </span>
+          <span className={r.instructor ? 'text-slate-500' : 'text-[#D71920] font-medium'}>
+            {r.instructor || (isRtl ? 'مدرب غير محدد (ناقص)' : 'Missing instructor')}
+          </span>
+        </div>
+      ),
+    },
+    {
+      key: 'attend',
+      header: isRtl ? 'الحضور' : 'Attendance',
+      align: 'end',
       render: (r) => {
-        const dueState = report ? getTaskDueState(r, report.generatedForDate) : 'OPEN';
-        return <span className={statusTextClass(dueState)}>{t.taskStates[dueState]}</span>;
+        if (r.status === 'Cancelled') return isRtl ? 'ملغاة' : 'Cancelled';
+        if (r.rosterStatus === 'MISSING') return isRtl ? 'كشف مفقود' : 'Roster missing';
+        if (r.attendedCount !== null && r.enrolledCount !== null) {
+          return `${r.attendedCount}/${r.enrolledCount} (${r.attendanceRatePct ?? 0}%)`;
+        }
+        return `${r.enrolledCount ?? '—'} ${isRtl ? 'مسجلين' : 'enrolled'}`;
       },
+    },
+    {
+      key: 'status',
+      header: isRtl ? 'حالة الجلسة' : 'Status',
+      render: (r) => (
+        <span className={statusTextClass(r.status)}>
+          {t.sessionStatuses[r.status as keyof typeof t.sessionStatuses] ?? r.status}
+        </span>
+      ),
     },
   ];
 
@@ -329,8 +663,8 @@ export function S8ReportingWorkspace({
     { key: 'name', header: isRtl ? 'المدرب / الممتحن' : 'Instructor / Examiner', render: (r) => r.instructorName },
     { key: 'sessions', header: isRtl ? 'الجلسات' : 'Sessions', align: 'end', render: (r) => r.sessionsCount },
     { key: 'hours', header: isRtl ? 'الساعات' : 'Hours', align: 'end', render: (r) => r.scheduledHours },
-    { key: 'trainees', header: isRtl ? 'المتدربون' : 'Trainees', align: 'end', render: (r) => r.totalTrainees },
-    { key: 'evals', header: isRtl ? 'التقييمات' : 'Evals (Fail)', align: 'end', render: (r) => `${r.evaluationsCount} (${r.failedEvaluationsCount})` },
+    { key: 'trainees', header: isRtl ? 'مقاعد التدريب' : 'Seat Enrollments', align: 'end', render: (r) => r.totalTrainees },
+    { key: 'evals', header: isRtl ? 'التقييمات (رسوب)' : 'Evals (Fail)', align: 'end', render: (r) => `${r.evaluationsCount} (${r.failedEvaluationsCount})` },
     {
       key: 'level',
       header: isRtl ? 'العبء' : 'Load',
@@ -340,8 +674,12 @@ export function S8ReportingWorkspace({
 
   const resourceColumns: readonly S8Column<S8ResourceUtilisationRow>[] = [
     { key: 'name', header: isRtl ? 'المرفق / المحاكي' : 'Resource', render: (r) => r.resourceName },
-    { key: 'type', header: isRtl ? 'النوع' : 'Type', render: (r) => r.resourceType },
-    { key: 'sessions', header: isRtl ? 'الجلسات' : 'Sessions', align: 'end', render: (r) => r.sessionsCount },
+    {
+      key: 'type',
+      header: isRtl ? 'النوع' : 'Type',
+      render: (r) => t.resourceTypes[r.resourceType] ?? r.resourceType,
+    },
+    { key: 'sessions', header: isRtl ? 'الجلسات النشطة' : 'Active Sessions', align: 'end', render: (r) => r.sessionsCount },
     { key: 'booked', header: isRtl ? 'الساعات المحجوزة' : 'Booked Hrs', align: 'end', render: (r) => r.bookedHours },
     {
       key: 'util',
@@ -353,17 +691,32 @@ export function S8ReportingWorkspace({
       key: 'seat',
       header: isRtl ? 'إشغال المقاعد' : 'Seat Fill',
       align: 'end',
-      render: (r) => (r.avgSeatFillPct !== null ? `${r.avgSeatFillPct}%` : '—'),
+      render: (r) => (r.avgSeatFillPct !== null ? `${r.avgSeatFillPct}%` : t.states.dataUnavailableValue),
     },
   ];
 
   const assessmentColumns: readonly S8Column<S8AssessmentResultRecord>[] = [
-    { key: 'date', header: isRtl ? 'التاريخ' : 'Date', render: (r) => <span className="font-mono-num">{r.date}</span> },
+    { key: 'date', header: isRtl ? 'تاريخ التقييم' : 'Assessment Date', render: (r) => <span className="font-mono-num">{r.date}</span> },
     { key: 'test', header: isRtl ? 'الاختبار' : 'Assessment', render: (r) => `${r.testCode} · ${r.testName}` },
-    { key: 'crew', header: isRtl ? 'الطاقم' : 'Crew ID', render: (r) => <span className="font-mono-num">{r.crewId}</span> },
+    {
+      key: 'crew',
+      header: isRtl ? 'الطاقم' : 'Crew',
+      render: (r) => {
+        const crew = activeDataset?.crew.find((c) => c.id === r.crewId);
+        return crew ? `${crew.staffId} · ${isRtl ? crew.nameAr || crew.name : crew.name}` : r.crewId;
+      },
+    },
     { key: 'score', header: isRtl ? 'الدرجة' : 'Score', align: 'end', render: (r) => `${r.score}%` },
     { key: 'attempt', header: isRtl ? 'المحاولة' : 'Attempt', align: 'end', render: (r) => r.attempt },
-    { key: 'outcome', header: isRtl ? 'النتيجة' : 'Outcome', render: (r) => <span className={statusTextClass(r.outcome)}>{r.outcome}</span> },
+    {
+      key: 'outcome',
+      header: isRtl ? 'النتيجة' : 'Outcome',
+      render: (r) => (
+        <span className={statusTextClass(r.outcome)}>
+          {t.assessmentOutcomes[r.outcome as keyof typeof t.assessmentOutcomes] ?? r.outcome}
+        </span>
+      ),
+    },
   ];
 
   const evidenceGapColumns: readonly S8Column<S8EvidenceGapRow>[] = [
@@ -374,7 +727,7 @@ export function S8ReportingWorkspace({
   ];
 
   const deptColumns: readonly S8Column<S8DepartmentBottleneckRow>[] = [
-    { key: 'dept', header: isRtl ? 'الإدارة' : 'Department', render: (r) => r.department },
+    { key: 'dept', header: isRtl ? 'الإدارة' : 'Department', render: (r) => deptLabel(r.department) },
     { key: 'open', header: isRtl ? 'مفتوحة' : 'Open', align: 'end', render: (r) => r.openTasks },
     { key: 'overdue', header: isRtl ? 'متأخرة' : 'Overdue', align: 'end', render: (r) => r.overdueTasks },
     { key: 'hold', header: isRtl ? 'معلقة' : 'On Hold', align: 'end', render: (r) => r.onHoldTasks },
@@ -386,8 +739,18 @@ export function S8ReportingWorkspace({
     },
   ];
 
-  const findDep = (key: 'qualifications' | 'programmes' | 'resources' | 'bottlenecks' | 'assessments' | 'evidence') =>
-    report?.metricDependencies.find((d) => d.metricKey === key);
+  const findDep = (
+    key:
+      | 'qualifications'
+      | 'programmes'
+      | 'resources'
+      | 'bottlenecks'
+      | 'assessments'
+      | 'evidence'
+      | 'classes_attendance',
+  ) => report?.metricDependencies.find((d) => d.metricKey === key);
+
+  const emptyHintText = hasActiveFilters ? t.filters.activeFiltersEmptyHint : undefined;
 
   const renderMainBody = () => {
     if (workspaceMode === 'loading') {
@@ -448,10 +811,13 @@ export function S8ReportingWorkspace({
         unavailableText: t.states.dataUnavailableValue,
         detail:
           report.kpis.overdueTasksCount !== null
-            ? `${report.kpis.openTasksCount} ${t.kpis.openTasks} · ${report.kpis.onHoldTasksCount} On Hold`
+            ? `${report.kpis.openTasksCount} ${t.kpis.openTasks} · ${report.kpis.onHoldTasksCount} ${t.kpis.onHoldLabel}`
             : (isRtl ? findDep('bottlenecks')?.missingDependencyAr : findDep('bottlenecks')?.missingDependency) ?? '',
         tone: (report.kpis.overdueTasksCount ?? 0) > 0 ? 'err' : 'ok',
-        onSelect: () => setActiveDomain('tasks_bottlenecks'),
+        onSelect: () => {
+          handlePatchFilters({ status: 'OVERDUE' });
+          setActiveDomain('tasks_bottlenecks');
+        },
       },
       {
         id: 'programmes',
@@ -460,7 +826,7 @@ export function S8ReportingWorkspace({
         unavailableText: t.states.dataUnavailableValue,
         detail:
           report.kpis.programmeAvgCompletionPct !== null
-            ? `${report.programmeRows.length} active programmes`
+            ? `${report.programmeRows.length} ${t.kpis.activeProgrammesSuffix}`
             : (isRtl ? findDep('programmes')?.missingDependencyAr : findDep('programmes')?.missingDependency) ?? '',
         tone: 'neutral',
         onSelect: () => setActiveDomain('programmes'),
@@ -472,7 +838,7 @@ export function S8ReportingWorkspace({
         id: 'instructors',
         label: t.kpis.instructorHours,
         value: `${report.kpis.instructorTotalHours} h`,
-        detail: `${report.instructorRows.length} active instructors`,
+        detail: `${report.instructorRows.length} ${t.kpis.activeInstructorsSuffix}`,
         onSelect: () => setActiveDomain('instructors'),
       },
       {
@@ -482,7 +848,7 @@ export function S8ReportingWorkspace({
         unavailableText: t.states.dataUnavailableValue,
         detail:
           report.kpis.resourceAvgUtilisationPct !== null
-            ? `${report.resourceRows.length} facilities / simulators`
+            ? `${report.resourceRows.length} ${t.kpis.facilitiesSuffix}`
             : (isRtl ? findDep('resources')?.missingDependencyAr : findDep('resources')?.missingDependency) ?? '',
         onSelect: () => setActiveDomain('resources'),
       },
@@ -505,7 +871,7 @@ export function S8ReportingWorkspace({
         unavailableText: t.states.dataUnavailableValue,
         detail:
           report.kpis.evidenceGapCount !== null
-            ? 'Missing, unverified, rejected, or orphan items'
+            ? t.kpis.evidenceGapsDetail
             : (isRtl ? findDep('evidence')?.missingDependencyAr : findDep('evidence')?.missingDependency) ?? '',
         tone: (report.kpis.evidenceGapCount ?? 0) > 0 ? 'warn' : 'ok',
         onSelect: () => setActiveDomain('evidence_gaps'),
@@ -536,13 +902,17 @@ export function S8ReportingWorkspace({
             />
             <S8BarChart
               title={t.sections.bottleneckSummaryTitle}
-              subtitle={findDep('bottlenecks')?.available ? `${report.departmentBottlenecks.length} departments` : t.states.dataUnavailableValue}
+              subtitle={
+                findDep('bottlenecks')?.available
+                  ? `${report.departmentBottlenecks.length} ${t.sections.departmentsCountSuffix}`
+                  : t.states.dataUnavailableValue
+              }
               emptyLabel={t.sections.noRecords}
               data={report.departmentBottlenecks.map((d) => ({
                 id: d.department,
-                label: d.department,
+                label: deptLabel(d.department),
                 value: d.openTasks,
-                meta: `${d.overdueTasks} overdue`,
+                meta: `${d.overdueTasks} ${t.sections.overdueMetaSuffix}`,
                 tone: d.bottleneckSeverity === 'Critical' ? 'err' : d.bottleneckSeverity === 'Elevated' ? 'warn' : 'navy',
                 onClick: () => setActiveDomain('departments'),
               }))}
@@ -565,12 +935,15 @@ export function S8ReportingWorkspace({
           ) : null}
           <S8DataTable
             title={t.nav.crew_compliance}
-            subtitle={`${report.crewComplianceRows.length} crew records · ${t.asOfLabel} ${report.generatedForDate}`}
+            subtitle={`${report.crewComplianceRows.length} ${t.sections.crewRecordsCountSuffix} · ${t.asOfLabel} ${report.generatedForDate}`}
             columns={crewColumns}
             rows={report.crewComplianceRows}
             getRowKey={(r) => r.crewId}
             isMobilePreview={isCompactFrame}
             emptyLabel={t.sections.noRecords}
+            emptyHint={emptyHintText}
+            onResetFilters={hasActiveFilters ? handleResetFilters : undefined}
+            resetLabel={t.resetFilters}
             onRowClick={(r) =>
               setDrillDown({
                 title: isRtl ? r.nameAr : r.name,
@@ -578,11 +951,11 @@ export function S8ReportingWorkspace({
                 fields: [
                   { label: isRtl ? 'الحالة الوظيفية' : 'Crew Status', value: r.crewStatus },
                   { label: isRtl ? 'حالة التأهيل' : 'Qualification Status', value: t.statuses[r.readinessStatus] },
-                  { label: isRtl ? 'موثق ساري' : 'Verified Valid Items', value: String(r.validItems) },
-                  { label: isRtl ? 'قريب الانتهاء' : 'Verified Expiring Soon', value: String(r.expiringSoonItems) },
-                  { label: isRtl ? 'منتهي موثق' : 'Verified Expired', value: String(r.expiredItems) },
-                  { label: isRtl ? 'بنود بانتظار التوثيق' : 'Unverified / Pending Items', value: String(r.pendingEvidenceCount) },
-                  { label: isRtl ? 'أقرب انتهاء' : 'Next Verified Expiry', value: r.nextExpiryDate ?? '—' },
+                  { label: isRtl ? 'موثق ساري' : 'Verified Valid Items', value: String(r.validItems), mono: true },
+                  { label: isRtl ? 'قريب الانتهاء' : 'Verified Expiring Soon', value: String(r.expiringSoonItems), mono: true },
+                  { label: isRtl ? 'منتهي موثق' : 'Verified Expired', value: String(r.expiredItems), mono: true },
+                  { label: isRtl ? 'بنود بانتظار التوثيق' : 'Unverified / Pending Items', value: String(r.pendingEvidenceCount), mono: true },
+                  { label: isRtl ? 'أقرب انتهاء موثق' : 'Next Verified Expiry', value: r.nextExpiryDate ?? '—', mono: true },
                 ],
               })
             }
@@ -595,22 +968,28 @@ export function S8ReportingWorkspace({
       return (
         <S8DataTable
           title={t.nav.expirations}
-          subtitle={`${report.expiryRows.length} records sorted by days remaining`}
+          subtitle={`${report.expiryRows.length} ${t.sections.sortedByDaysSuffix}`}
           columns={expiryColumns}
           rows={report.expiryRows}
           getRowKey={(r) => r.recordId}
           isMobilePreview={isCompactFrame}
           emptyLabel={t.sections.noRecords}
+          emptyHint={emptyHintText}
+          onResetFilters={hasActiveFilters ? handleResetFilters : undefined}
+          resetLabel={t.resetFilters}
           onRowClick={(r) =>
             setDrillDown({
               title: r.requirementName,
               subtitle: `${r.staffId} · ${isRtl ? r.crewNameAr : r.crewName}`,
               fields: [
                 { label: isRtl ? 'مصدر السجل' : 'Record Source', value: r.source },
-                { label: isRtl ? 'حالة الدليل' : 'Verification State', value: r.verificationState },
-                { label: isRtl ? 'تاريخ الإتمام' : 'Completed Date', value: r.completedDate || '—' },
-                { label: isRtl ? 'تاريخ الانتهاء' : 'Expiry Date', value: r.expiryDate || '—' },
-                { label: isRtl ? 'الأيام المتبقية' : 'Days Remaining', value: String(r.daysRemaining ?? '—') },
+                {
+                  label: isRtl ? 'حالة الدليل' : 'Verification State',
+                  value: t.verificationStates[r.verificationState as keyof typeof t.verificationStates] ?? r.verificationState,
+                },
+                { label: isRtl ? 'تاريخ الإتمام' : 'Completion Date', value: r.completedDate || '—', mono: true },
+                { label: isRtl ? 'تاريخ الانتهاء' : 'Qualification Expiry Date', value: r.expiryDate || '—', mono: true },
+                { label: isRtl ? 'الأيام المتبقية' : 'Days Remaining', value: String(r.daysRemaining ?? '—'), mono: true },
               ],
             })
           }
@@ -632,52 +1011,96 @@ export function S8ReportingWorkspace({
       return (
         <S8DataTable
           title={t.nav.tasks_bottlenecks}
-          subtitle={`${report.kpis.openTasksCount} open · ${report.kpis.overdueTasksCount} overdue · ${report.kpis.onHoldTasksCount} on hold`}
+          subtitle={`${report.kpis.openTasksCount ?? 0} ${t.kpis.openTasks} · ${report.kpis.overdueTasksCount ?? 0} ${t.kpis.overdueTasks} · ${report.kpis.onHoldTasksCount ?? 0} ${t.kpis.onHoldLabel}`}
           columns={taskColumns}
-          rows={report.taskRows}
-          getRowKey={(r) => r.id}
+          rows={report.taskViewRows}
+          getRowKey={(row) => row.task.id}
           isMobilePreview={isCompactFrame}
           emptyLabel={t.sections.noRecords}
-          onRowClick={(r) => {
-            const linkedCrew = r.crewId
-              ? activeDataset.crew.find((c) => c.id === r.crewId)
-              : undefined;
-            const crewDisplayValue = linkedCrew
-              ? isRtl
-                ? linkedCrew.nameAr || linkedCrew.name
-                : linkedCrew.name
-              : r.crewDisplay || t.taskWorkspace.departmentalScope;
-            const dueState = getTaskDueState(r, report.generatedForDate);
-            const priKey = (r.priority || r.pri || 'normal').toLowerCase() as keyof typeof t.taskPriorities;
-            setDrillDown({
-              title: formatS8TaskWorkspaceHeadline(r, locale),
-              subtitle: `${t.taskWorkspace.workspaceHeading} · ${r.department}`,
-              fields: [
-                {
-                  label: t.taskWorkspace.deliverableLabel,
-                  value: (isRtl ? r.deliverableAr : r.deliverable) || (isRtl && r.titleAr ? r.titleAr : r.title),
-                },
-                {
-                  label: t.taskWorkspace.subjectLabel,
-                  value: isRtl ? r.subjectAr || r.subject || '—' : r.subject || '—',
-                },
-                {
-                  label: t.taskWorkspace.crewLabel,
-                  value: crewDisplayValue,
-                },
-                { label: t.taskWorkspace.departmentLabel, value: r.department },
-                { label: t.taskWorkspace.dueDateLabel, value: r.dueDate || r.due || '—' },
-                {
-                  label: t.taskWorkspace.workflowStatusLabel,
-                  value: t.taskWorkflowStatuses[r.status as keyof typeof t.taskWorkflowStatuses] ?? r.status,
-                },
-                { label: t.taskWorkspace.scheduleStateLabel, value: t.taskStates[dueState] },
-                { label: t.taskWorkspace.priorityLabel, value: t.taskPriorities[priKey] ?? (r.priority || r.pri || 'normal') },
-                { label: t.taskWorkspace.originLabel, value: r.origin || '—' },
-              ],
-            });
-          }}
+          emptyHint={emptyHintText}
+          onResetFilters={hasActiveFilters ? handleResetFilters : undefined}
+          resetLabel={t.resetFilters}
+          onRowClick={openTaskWorkspace}
         />
+      );
+    }
+
+    if (activeDomain === 'sessions_attendance') {
+      const classDep = findDep('classes_attendance');
+      return (
+        <div className="space-y-4">
+          {!classDep?.available ? (
+            <S8StateNotice
+              variant="unavailable"
+              title={t.states.unavailableTitle}
+              body={(isRtl ? classDep?.missingDependencyAr : classDep?.missingDependency) ?? t.states.unavailableBody}
+            />
+          ) : null}
+          <S8DataTable
+            title={t.sections.classesSummaryTitle}
+            subtitle={`${report.classRows.length} ${isRtl ? 'صفاً / دفعة' : 'classes / batches'}`}
+            columns={classColumns}
+            rows={report.classRows}
+            getRowKey={(r) => r.classId}
+            isMobilePreview={isCompactFrame}
+            emptyLabel={t.sections.noRecords}
+            emptyHint={emptyHintText}
+            onResetFilters={hasActiveFilters ? handleResetFilters : undefined}
+            resetLabel={t.resetFilters}
+            onRowClick={(r) =>
+              setDrillDown({
+                title: `${r.code} · ${isRtl ? r.titleAr : r.title}`,
+                subtitle: `${r.courseName} · ${r.fleet} · ${r.sessionDateSpan}`,
+                fields: [
+                  { label: t.taskWorkspace.courseLabel, value: r.courseName },
+                  { label: t.taskWorkspace.classStatusLabel, value: r.status },
+                  { label: t.taskWorkspace.locationRoomLabel, value: r.location || t.taskWorkspace.missingInSourceLabel },
+                  { label: t.taskWorkspace.instructorLabel, value: r.leadInstructor || t.taskWorkspace.missingInSourceLabel },
+                  { label: isRtl ? 'الجلسات المكتملة / المجدولة / الملغاة / المؤجلة' : 'Sessions (Done / Sched / Canc / Resched)', value: `${r.completedSessions} / ${r.scheduledSessions} / ${r.cancelledSessions} / ${r.rescheduledSessions}`, mono: true },
+                  { label: isRtl ? 'المتدربون المسجلون' : 'Enrolled Crew', value: String(r.enrolledCrewCount), mono: true },
+                  { label: isRtl ? 'حضور كامل جميع الجلسات' : 'Full Session Attendance', value: String(r.fullAttendanceCrewCount), mono: true },
+                  { label: isRtl ? 'حضور جزئي (بعض الجلسات فقط)' : 'Partial Attendance (Subset of Sessions)', value: String(r.partialAttendanceCrewCount), mono: true, tone: r.partialAttendanceCrewCount > 0 ? 'warn' : 'neutral' },
+                ],
+              })
+            }
+          />
+
+          <S8DataTable
+            title={t.sections.sessionsAttendanceTitle}
+            subtitle={`${report.kpis.activeSessionsCount} ${isRtl ? 'نشطة' : 'active'} · ${report.kpis.rescheduledSessionsCount} ${isRtl ? 'مؤجلة' : 'rescheduled'} · ${report.kpis.cancelledSessionsCount} ${isRtl ? 'ملغاة' : 'cancelled'} · ${report.kpis.incompleteSessionsCount} ${isRtl ? 'ناقصة' : 'incomplete'}`}
+            columns={sessionColumns}
+            rows={report.sessionRows}
+            getRowKey={(r) => r.sessionId}
+            isMobilePreview={isCompactFrame}
+            emptyLabel={t.sections.noRecords}
+            emptyHint={emptyHintText}
+            onResetFilters={hasActiveFilters ? handleResetFilters : undefined}
+            resetLabel={t.resetFilters}
+            onRowClick={(r) =>
+              setDrillDown({
+                title: `${r.sessionId} · ${r.course}`,
+                subtitle: `${r.classCode || (isRtl ? 'غير مرتبط بصف' : 'Unlinked')} · ${r.date} ${r.start}–${r.end}`,
+                fields: [
+                  { label: t.taskWorkspace.classBatchLabel, value: r.classCode ? `${r.classCode} · ${isRtl ? r.classTitleAr : r.classTitle}` : t.taskWorkspace.unassignedLabel },
+                  { label: t.taskWorkspace.sessionDateLabel, value: `${r.date} · ${r.start}–${r.end}`, mono: true },
+                  ...(r.originalDate
+                    ? [{ label: t.taskWorkspace.originalSessionDateLabel, value: r.originalDate, mono: true, tone: 'warn' as const }]
+                    : []),
+                  ...(r.rescheduleReason
+                    ? [{ label: isRtl ? 'سبب إعادة الجدولة' : 'Reschedule Reason', value: r.rescheduleReason }]
+                    : []),
+                  ...(r.cancellationReason
+                    ? [{ label: isRtl ? 'سبب الإلغاء' : 'Cancellation Reason', value: r.cancellationReason, tone: 'err' as const }]
+                    : []),
+                  { label: t.taskWorkspace.locationRoomLabel, value: [r.location, r.room].filter(Boolean).join(' · ') || t.taskWorkspace.missingInSourceLabel },
+                  { label: t.taskWorkspace.instructorLabel, value: r.instructor || t.taskWorkspace.missingInSourceLabel },
+                  { label: isRtl ? 'المسجلون / الحاضرون' : 'Enrolled / Attended', value: r.enrolledCount === null ? t.taskWorkspace.missingInSourceLabel : `${r.attendedCount ?? '—'} / ${r.enrolledCount}`, mono: true },
+                  { label: isRtl ? 'حقول ناقصة' : 'Missing Data Flags', value: r.missingFields.length ? r.missingFields.join(', ') : (isRtl ? 'لا يوجد' : 'None') },
+                ],
+              })
+            }
+          />
+        </div>
       );
     }
 
@@ -696,7 +1119,7 @@ export function S8ReportingWorkspace({
         <div className="space-y-4">
           <S8BarChart
             title={t.nav.programmes}
-            subtitle={`${report.programmeRows.length} active programmes · Avg ${report.kpis.programmeAvgCompletionPct}%`}
+            subtitle={`${report.programmeRows.length} ${t.kpis.activeProgrammesSuffix} · ${report.kpis.programmeAvgCompletionPct ?? 0}%`}
             emptyLabel={t.sections.noRecords}
             data={report.programmeRows.map((p) => ({
               id: p.programmeId,
@@ -714,6 +1137,9 @@ export function S8ReportingWorkspace({
             getRowKey={(r) => r.programmeId}
             isMobilePreview={isCompactFrame}
             emptyLabel={t.sections.noRecords}
+            emptyHint={emptyHintText}
+            onResetFilters={hasActiveFilters ? handleResetFilters : undefined}
+            resetLabel={t.resetFilters}
           />
         </div>
       );
@@ -723,22 +1149,26 @@ export function S8ReportingWorkspace({
       return (
         <S8DataTable
           title={t.nav.instructors}
-          subtitle={`${report.instructorRows.length} instructors · ${report.kpis.instructorTotalHours} scheduled hours`}
+          subtitle={`${report.instructorRows.length} ${t.kpis.activeInstructorsSuffix} · ${report.kpis.instructorTotalHours} ${t.sections.scheduledHoursSuffix}`}
           columns={instructorColumns}
           rows={report.instructorRows}
           getRowKey={(r) => r.instructorName}
           isMobilePreview={isCompactFrame}
           emptyLabel={t.sections.noRecords}
+          emptyHint={emptyHintText}
+          onResetFilters={hasActiveFilters ? handleResetFilters : undefined}
+          resetLabel={t.resetFilters}
           onRowClick={(r) =>
             setDrillDown({
               title: r.instructorName,
               subtitle: t.statuses[r.workloadLevel],
               fields: [
-                { label: 'Sessions', value: String(r.sessionsCount) },
-                { label: 'Scheduled Hours', value: `${r.scheduledHours} h` },
-                { label: 'Trainees', value: String(r.totalTrainees) },
-                { label: 'Evaluations', value: `${r.evaluationsCount} (${r.failedEvaluationsCount} failed)` },
-                { label: 'Courses', value: r.primaryCourses.join(', ') || '—' },
+                { label: isRtl ? 'الجلسات النشطة' : 'Active Sessions', value: String(r.sessionsCount), mono: true },
+                { label: isRtl ? 'الساعات المجدولة' : 'Scheduled Hours', value: `${r.scheduledHours} h`, mono: true },
+                { label: isRtl ? 'مقاعد التدريب' : 'Seat Enrollments', value: String(r.totalTrainees), mono: true },
+                { label: isRtl ? 'متدربون فريدون مرتبطون' : 'Distinct Crew Linked', value: r.distinctCrewCount !== null ? String(r.distinctCrewCount) : t.states.dataUnavailableValue, mono: true },
+                { label: isRtl ? 'التقييمات' : 'Evaluations', value: `${r.evaluationsCount} (${r.failedEvaluationsCount} ${isRtl ? 'رسوب' : 'failed'})`, mono: true },
+                { label: isRtl ? 'الدورات' : 'Courses', value: r.primaryCourses.join(', ') || '—' },
               ],
             })
           }
@@ -759,23 +1189,36 @@ export function S8ReportingWorkspace({
           ) : null}
           <S8DataTable
             title={t.nav.resources}
-            subtitle={report.kpis.resourceAvgUtilisationPct !== null ? `Average utilisation: ${report.kpis.resourceAvgUtilisationPct}%` : t.states.dataUnavailableValue}
+            subtitle={
+              report.kpis.resourceAvgUtilisationPct !== null
+                ? `${t.sections.averageUtilPrefix} ${report.kpis.resourceAvgUtilisationPct}%`
+                : t.states.dataUnavailableValue
+            }
             columns={resourceColumns}
             rows={report.resourceRows}
             getRowKey={(r) => r.resourceName}
             isMobilePreview={isCompactFrame}
             emptyLabel={t.sections.noRecords}
+            emptyHint={emptyHintText}
+            onResetFilters={hasActiveFilters ? handleResetFilters : undefined}
+            resetLabel={t.resetFilters}
           />
           {report.fssPendingRequests.length > 0 ? (
             <section className="rounded-xl border border-slate-200 bg-white p-4">
               <h3 className="text-sm font-semibold text-slate-900">{t.sections.fssRequestsTitle}</h3>
               <ul className="mt-3 divide-y divide-slate-100 text-xs">
-                {report.fssPendingRequests.map((req) => (
-                  <li key={req.id} className="flex flex-wrap items-baseline justify-between gap-2 py-2">
-                    <span className="font-medium text-slate-800">{req.desc} · {req.crewId}</span>
-                    <span className="font-mono-num text-slate-500">Need {req.need} · {req.status}</span>
-                  </li>
-                ))}
+                {report.fssPendingRequests.map((req) => {
+                  const crew = activeDataset.crew.find((c) => c.id === req.crewId);
+                  const crewLabel = crew ? (isRtl ? crew.nameAr || crew.name : crew.name) : req.crewId;
+                  return (
+                    <li key={req.id} className="flex flex-wrap items-baseline justify-between gap-2 py-2">
+                      <span className="font-medium text-slate-800">{req.desc} · {crewLabel}</span>
+                      <span className="font-mono-num text-slate-500">
+                        {isRtl ? `المطلوب ${req.need}` : `Need ${req.need}`} · {req.status}
+                      </span>
+                    </li>
+                  );
+                })}
               </ul>
             </section>
           ) : null}
@@ -798,21 +1241,27 @@ export function S8ReportingWorkspace({
         <div className="space-y-4">
           <S8DataTable
             title={t.sections.remedialQueueTitle}
-            subtitle={`${report.remedialRows.length} failures / retakes / remedial candidates`}
+            subtitle={`${report.remedialRows.length} ${t.sections.remedialSubtitleSuffix}`}
             columns={assessmentColumns}
             rows={report.remedialRows}
             getRowKey={(r) => `rem-${r.id}`}
             isMobilePreview={isCompactFrame}
             emptyLabel={t.sections.noRecords}
+            emptyHint={emptyHintText}
+            onResetFilters={hasActiveFilters ? handleResetFilters : undefined}
+            resetLabel={t.resetFilters}
           />
           <S8DataTable
             title={t.nav.assessments}
-            subtitle={`Pass rate: ${report.kpis.assessmentPassRatePct ?? 0}% (${report.assessmentRows.length} assessments)`}
+            subtitle={`${t.sections.passRatePrefix} ${report.kpis.assessmentPassRatePct ?? 0}% (${report.assessmentRows.length} ${t.sections.assessmentsUnit})`}
             columns={assessmentColumns}
             rows={report.assessmentRows}
             getRowKey={(r) => r.id}
             isMobilePreview={isCompactFrame}
             emptyLabel={t.sections.noRecords}
+            emptyHint={emptyHintText}
+            onResetFilters={hasActiveFilters ? handleResetFilters : undefined}
+            resetLabel={t.resetFilters}
           />
         </div>
       );
@@ -832,12 +1281,15 @@ export function S8ReportingWorkspace({
       return (
         <S8DataTable
           title={t.nav.evidence_gaps}
-          subtitle={`${report.evidenceGapRows.length} items requiring verification, correction, or orphan resolution`}
+          subtitle={`${report.evidenceGapRows.length} ${t.sections.gapsSubtitleSuffix}`}
           columns={evidenceGapColumns}
           rows={report.evidenceGapRows}
           getRowKey={(r) => r.gapId}
           isMobilePreview={isCompactFrame}
           emptyLabel={t.sections.noRecords}
+          emptyHint={emptyHintText}
+          onResetFilters={hasActiveFilters ? handleResetFilters : undefined}
+          resetLabel={t.resetFilters}
         />
       );
     }
@@ -855,19 +1307,30 @@ export function S8ReportingWorkspace({
     return (
       <S8DataTable
         title={t.nav.departments}
-        subtitle={`${report.departmentBottlenecks.length} departments ranked by overdue backlog`}
+        subtitle={`${report.departmentBottlenecks.length} ${t.sections.departmentsRankedSuffix}`}
         columns={deptColumns}
         rows={report.departmentBottlenecks}
         getRowKey={(r) => r.department}
         isMobilePreview={isCompactFrame}
         emptyLabel={t.sections.noRecords}
+        emptyHint={emptyHintText}
+        onResetFilters={hasActiveFilters ? handleResetFilters : undefined}
+        resetLabel={t.resetFilters}
       />
     );
   };
 
+  const limitationsList = isRtl
+    ? (activeDataset?.limitationsAr?.length ? activeDataset.limitationsAr : activeDataset?.limitations) ?? []
+    : activeDataset?.limitations ?? [];
+
+  const qualityWarningsList = isRtl
+    ? report?.dataQualityWarningsAr ?? []
+    : report?.dataQualityWarnings ?? [];
+
   return (
     <div dir={isRtl ? 'rtl' : 'ltr'} lang={locale} className="min-h-screen bg-slate-100/80 text-slate-900">
-      {/* 3-Zone Top Bar (Brand Title — Navigation Summary — Primary Action) */}
+      {/* 3-Zone Top Bar */}
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-[#0A1E46] text-white no-print">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-8 px-5 py-3">
           <span className="font-display text-base font-bold tracking-tight whitespace-nowrap shrink-0">
@@ -875,7 +1338,7 @@ export function S8ReportingWorkspace({
           </span>
 
           <nav className="hidden lg:flex items-center gap-5 text-xs font-medium text-slate-200">
-            {(['overview', 'crew_compliance', 'expirations', 'tasks_bottlenecks', 'departments'] as const).map((id) => (
+            {(['overview', 'crew_compliance', 'expirations', 'tasks_bottlenecks', 'sessions_attendance', 'departments'] as const).map((id) => (
               <button
                 key={id}
                 type="button"
@@ -900,7 +1363,6 @@ export function S8ReportingWorkspace({
         </div>
       </header>
 
-      {/* Responsive Frame Container (Demonstrates Desktop 1440px / iPad 820px / iPhone 390px) */}
       <main className={`mx-auto px-3 py-5 sm:px-6 transition-[max-width] duration-200 ${frameWidthClass}`}>
         <div className="rounded-2xl border border-slate-200 bg-slate-50 shadow-sm">
           {/* Workspace Hero Header & Provenance Banner */}
@@ -919,7 +1381,6 @@ export function S8ReportingWorkspace({
                 </p>
               </div>
 
-              {/* Workspace Control Strip (Language, Device Frame, Data Mode) */}
               <div className="flex flex-wrap items-center gap-2 no-print">
                 <button
                   type="button"
@@ -963,7 +1424,6 @@ export function S8ReportingWorkspace({
               </div>
             </div>
 
-            {/* Persistent Provenance Line (Synthetic Demo vs Partial Live Adapter) */}
             <div
               className={`mt-3 rounded-lg border px-3.5 py-2 text-xs ${
                 workspaceMode === 'live_partial'
@@ -974,17 +1434,20 @@ export function S8ReportingWorkspace({
               <span className="font-semibold">
                 {workspaceMode === 'live_partial' ? t.livePartialText : t.syntheticBadgeText}
               </span>
-              {activeDataset?.limitations.length ? (
+              {limitationsList.length ? (
                 <span className="ms-2 text-slate-600">
-                  · {activeDataset.limitations.join(' · ')}
+                  · {limitationsList.join(' · ')}
                 </span>
+              ) : null}
+              {qualityWarningsList.length ? (
+                <p className="mt-1 text-amber-800">
+                  {qualityWarningsList.join(' · ')}
+                </p>
               ) : null}
             </div>
           </div>
 
-          {/* Main Split Workspace: macOS Sidebar (Desktop) + Report Viewport */}
           <div className={`grid ${isCompactFrame ? 'grid-cols-1' : 'grid-cols-1 xl:grid-cols-[248px_1fr]'}`}>
-            {/* Sidebar / Mobile Domain Picker */}
             <aside
               className={`border-b xl:border-b-0 xl:border-e border-slate-200 bg-white/70 p-3 no-print ${
                 isCompactFrame ? '' : 'xl:min-h-[680px]'
@@ -1015,7 +1478,10 @@ export function S8ReportingWorkspace({
               <S8FilterBar
                 filters={filters}
                 fleets={fleets}
-                departments={departments}
+                departments={departmentOptions}
+                courses={courseOptions}
+                classes={classOptions}
+                isRtl={isRtl}
                 t={t}
                 onChange={handlePatchFilters}
                 onReset={handleResetFilters}
@@ -1032,6 +1498,7 @@ export function S8ReportingWorkspace({
         item={drillDown}
         heading={t.drillDownTitle}
         closeLabel={t.closePanel}
+        backLabel={t.backToReport}
         onClose={() => setDrillDown(null)}
       />
     </div>

@@ -1,7 +1,8 @@
 /**
- * Y-FORMS Stage S8 — Automated Unit & Integration Tests
+ * Y-FORMS Stage S8 — Automated Unit & Operational Scenario Tests
  * Tests calculation formulas, missing-data/unavailable KPI guards,
- * synthetic vs. live-partial separation, filtering, CSV security, and i18n parity.
+ * synthetic vs. live-partial separation, 12 operational scenarios,
+ * cross-filtering, domain CSV exports, and EN/AR i18n parity.
  */
 
 import test from 'node:test';
@@ -16,6 +17,7 @@ import {
   computeS8Report,
   diffDaysIso,
   escapeCsvCell,
+  exportS8DomainCsv,
   formatS8TaskWorkspaceHeadline,
   getTaskDueState,
 } from '../src/modules/s8-reporting/engine.ts';
@@ -42,6 +44,8 @@ test('S8 adapter normalizes synthetic fixture without mutating input', () => {
   assert.equal(dataset.contractStatus, 'draft-unverified');
   assert.equal(dataset.dataOrigin, 'synthetic_demo');
   assert.equal(dataset.crew.length, 16);
+  assert.equal(dataset.classes.length, 9);
+  assert.equal(dataset.collectionAvailability.classes, 'available');
   assert.equal(dataset.collectionAvailability.programmes, 'available');
   assert.equal(dataset.collectionAvailability.restrictions, 'unavailable');
 });
@@ -50,9 +54,10 @@ test('S8 adapter handles null/corrupt snapshot safely and distinguishes live-par
   const corrupt = normalizeYFormsSnapshot(null, { dataOrigin: 'live_adapter' });
   assert.equal(corrupt.dataOrigin, 'live_adapter');
   assert.equal(corrupt.crew.length, 0);
+  assert.equal(corrupt.collectionAvailability.classes, 'unavailable');
   assert.equal(corrupt.collectionAvailability.programmes, 'unavailable');
   assert.equal(corrupt.collectionAvailability.trainingRecords, 'unavailable');
-  assert.ok(corrupt.limitations.length >= 3);
+  assert.ok(corrupt.limitations.length >= 4);
 
   const report = computeS8Report(corrupt);
   assert.equal(report.kpis.complianceRatePct, null);
@@ -105,82 +110,238 @@ test('S8 Condition 3: refuses to compute qualifications, programmes, bottlenecks
 
   const report = computeS8Report(unverifiedLiveSnapshot);
 
-  // Unverified legacy creds must NOT inflate qualified crew rate
   assert.equal(report.kpis.complianceRatePct, null);
   assert.equal(report.kpis.eligibleCrewCount, null);
   assert.equal(report.crewComplianceRows[0].readinessStatus, 'AWAITING_EVIDENCE');
-
-  // Empty/incomplete programme enrollment excluded -> Data unavailable
   assert.equal(report.kpis.programmeAvgCompletionPct, null);
-
-  // Room missing explicit dailyAvailableHours must NOT guess capacity -> Data unavailable
   assert.equal(report.kpis.resourceAvgUtilisationPct, null);
   assert.equal(report.resourceRows[0].utilisationPct, null);
   assert.ok(report.resourceRows[0].missingReason?.includes('dailyAvailableHours'));
-
-  // Task missing department attribution must NOT produce bottleneck KPI -> Data unavailable
   assert.equal(report.kpis.openTasksCount, null);
   assert.equal(report.departmentBottlenecks.length, 0);
+  assert.equal(report.metricDependencies.find((d) => d.metricKey === 'classes_attendance')?.available, false);
 });
 
-test('S8 KPI calculations across all 9 domains on interconnected synthetic dataset', () => {
+test('S8 KPI calculations across all operational domains on interconnected synthetic dataset', () => {
   const ds = normalizeYFormsSnapshot(syntheticJson);
   const report = computeS8Report(ds);
 
-  // 16 crew total: 15 Active, 1 Suspended (SYN-C07)
   assert.equal(report.kpis.totalCrewFiltered, 16);
   assert.equal(report.kpis.activeCrewCount, 15);
-
-  // Verified expiry buckets (asOfDate = 2026-12-26)
-  // Expired verified: SYN-TR-12 (SYN-C07, 2026-11-20), SYN-TR-19 (SYN-C14, 2026-12-22) => 2
   assert.equal(report.kpis.expiredItemsCount, 2);
-  // Expiring 1-30d verified: SYN-TR-03 (2027-01-10, +15d), SYN-TR-14 (2027-01-18, +23d) => 2
   assert.equal(report.kpis.expiring30Count, 2);
 
-  // Tasks & Bottlenecks: 12 total -> 2 Done, 10 Open (of which 7 are overdue vs 2026-12-26, 2 On Hold)
   assert.equal(report.kpis.openTasksCount, 10);
-  assert.equal(report.kpis.overdueTasksCount, 7);
+  assert.equal(report.kpis.overdueTasksCount, 6);
   assert.equal(report.kpis.onHoldTasksCount, 2);
-  assert.ok(report.departmentBottlenecks.length === 4);
+  assert.equal(
+    report.taskViewRows.filter((r) => r.dueState === 'OVERDUE').length,
+    report.kpis.overdueTasksCount,
+  );
+  assert.ok((report.kpis.overdueTasksCount ?? 0) + (report.kpis.onHoldTasksCount ?? 0) <= (report.kpis.openTasksCount ?? 0));
+  assert.equal(report.departmentBottlenecks.length, 4);
   assert.equal(report.departmentBottlenecks[0].department, 'Training');
 
-  // Programmes: 4 programmes -> (2/5=40%, 1/3=33.3%, 3/5=60%, 1/3=33.3%) => avg 41.7%
   assert.equal(report.programmeRows.length, 4);
   assert.equal(report.kpis.programmeAvgCompletionPct, 41.7);
 
-  // Assessments: 10 assessments (6 PASS, 3 FAIL, 1 REMEDIAL_REQUIRED => 60% pass rate; 5 remedial/retake incl SYN-ASM-08 retake=true)
   assert.equal(report.assessmentRows.length, 10);
   assert.equal(report.kpis.assessmentPassRatePct, 60);
   assert.equal(report.remedialRows.length, 5);
 
-  // Resources: all 5 synthetic rooms have dailyAvailableHours -> numeric utilisation
   assert.equal(report.resourceRows.length, 5);
   assert.notEqual(report.kpis.resourceAvgUtilisationPct, null);
 
-  // Evidence Gaps: includes missing evidence (SYN-TR-06, SYN-TR-15, SYN-TR-21), rejected (SYN-EV-10),
-  // unverified RECORDED (SYN-EV-04, SYN-EV-06, SYN-EV-15), pending qualStates (SYN-QS-01, SYN-QS-02),
-  // and orphaned crew reference (SYN-TR-22) => 10 gaps total
   assert.equal(report.kpis.evidenceGapCount, 10);
   assert.ok(report.evidenceGapRows.some((g) => g.gapType === 'ORPHAN_REFERENCE' && g.referenceId === 'SYN-TR-22'));
+  assert.equal(report.dataQualityWarnings.length, 0);
 });
 
-test('S8 multi-dimensional filtering narrows crew, tasks, programmes, instructors, and assessments consistently', () => {
+test('S8 multi-dimensional cross-filtering narrows crew, tasks, classes, programmes, evidence gaps, and preserves readiness during non-expiry date windows', () => {
   const ds = normalizeYFormsSnapshot(syntheticJson);
 
   const a330Cabin = computeS8Report(ds, { fleet: 'A330', category: 'Cabin' });
-  assert.equal(a330Cabin.kpis.totalCrewFiltered, 2); // SYN-C11, SYN-C12
+  assert.equal(a330Cabin.kpis.totalCrewFiltered, 2);
   assert.ok(a330Cabin.crewComplianceRows.every((c) => c.fleet === 'A330' && c.group === 'Cabin'));
+
+  // Cross-filter tasks by fleet A330 -> must narrow task KPIs & rows, not leak A320 tasks
+  const a330Tasks = computeS8Report(ds, { fleet: 'A330' });
+  assert.ok(a330Tasks.taskViewRows.length < 12);
+  assert.ok(a330Tasks.taskViewRows.some((r) => r.task.id === 'SYN-TSK-04'));
+  assert.ok(a330Tasks.taskViewRows.some((r) => r.task.id === 'SYN-TSK-10'));
+  assert.equal(a330Tasks.taskViewRows.some((r) => r.task.id === 'SYN-TSK-12'), false);
 
   const deptTraining = computeS8Report(ds, { department: 'Training' });
   assert.equal(deptTraining.departmentBottlenecks.length, 1);
   assert.equal(deptTraining.departmentBottlenecks[0].department, 'Training');
+  assert.equal(deptTraining.taskRows.length, 5);
 
-  const dateWindow = computeS8Report(ds, { dateFrom: '2026-12-01', dateTo: '2026-12-25' });
+  // Critical date-semantics check: filtering Dec 1–25 assessments/sessions MUST NOT drop 2027 crew compliance expiries
+  const baseline = computeS8Report(ds);
+  const dateWindow = computeS8Report(ds, { dateFrom: '2026-12-01', dateTo: '2026-12-25', dateScope: 'ALL_RELEVANT' });
   assert.ok(dateWindow.assessmentRows.every((a) => a.date >= '2026-12-01' && a.date <= '2026-12-25'));
+  assert.equal(dateWindow.kpis.complianceRatePct, baseline.kpis.complianceRatePct);
 
+  // Evidence gaps now also respond to searchQuery
+  const rejectedSearch = computeS8Report(ds, { searchQuery: 'REJECTED' });
+  assert.equal(rejectedSearch.evidenceGapRows.length, 1);
+  assert.equal(rejectedSearch.evidenceGapRows[0].referenceId, 'SYN-EV-10');
+
+  // Search by crew staffId
   const search = computeS8Report(ds, { searchQuery: 'SYN-3002' });
   assert.equal(search.kpis.totalCrewFiltered, 1);
   assert.equal(search.crewComplianceRows[0].staffId, 'SYN-3002');
+
+  // Filter returning zero tasks on attributed source gives 0 (not null)
+  const emptyFiltered = computeS8Report(ds, { searchQuery: 'NONEXISTENT-FILTER-TOKEN-999' });
+  assert.equal(emptyFiltered.kpis.openTasksCount, 0);
+  assert.equal(emptyFiltered.taskViewRows.length, 0);
+});
+
+test('S8 Scenarios 1–12: operational hierarchy, multi-class courses, multi-session partial attendance, rescheduled/cancelled sessions, missing fields & duplicates', () => {
+  const ds = normalizeYFormsSnapshot(syntheticJson);
+  const report = computeS8Report(ds);
+
+  // Scenario 1: Same course delivered in two different classes (crs-101 A320 Recurrent Ground -> SYN-CLS-01 & SYN-CLS-02)
+  const a320RecurrentClasses = report.classRows.filter((c) => c.courseName === 'A320 Recurrent Ground');
+  assert.equal(a320RecurrentClasses.length, 2);
+  assert.deepEqual(
+    a320RecurrentClasses.map((c) => c.code).sort(),
+    ['A320-RG-26B1', 'A320-RG-27B1'],
+  );
+
+  // Scenario 2 & 9: One class containing several sessions on different dates + trainee attending subset of sessions
+  const batch1 = report.classRows.find((c) => c.classId === 'SYN-CLS-01');
+  assert.ok(batch1);
+  assert.equal(batch1.totalSessions, 2);
+  assert.equal(batch1.sessionDateSpan, '2026-12-08 → 2026-12-09');
+  assert.equal(batch1.enrolledCrewCount, 3); // SYN-C01, SYN-C04, SYN-C08
+  assert.equal(batch1.fullAttendanceCrewCount, 2); // SYN-C01 & SYN-C04 attended both sessions
+  assert.equal(batch1.partialAttendanceCrewCount, 1); // SYN-C08 attended 2026-12-08 only, absent 2026-12-09
+
+  // Scenario 3 & 12: SYN-TSK-12 departmental task linked to specific class & session + task deadline distinct from session date
+  const tsk12 = report.taskViewRows.find((r) => r.task.id === 'SYN-TSK-12');
+  assert.ok(tsk12);
+  assert.equal(tsk12.context.classLinkStatus, 'LINKED_SESSION');
+  assert.equal(tsk12.context.classCode, 'A320-RG-26B1');
+  assert.equal(tsk12.context.sessionId, 'SYN-SES-01');
+  assert.equal(tsk12.context.sessionDate, '2026-12-08');
+  assert.equal(tsk12.dueDate, '2026-12-14');
+  assert.equal(tsk12.context.locationAndRoom, 'Aden Training Centre · Aden Classroom 1');
+  assert.equal(tsk12.context.instructor, 'Capt. Tariq Al-Mansoori (TRI)');
+
+  // Verify Scenario 3 also for multi-session class-level departmental task SYN-TSK-08
+  const tsk08 = report.taskViewRows.find((r) => r.task.id === 'SYN-TSK-08');
+  assert.ok(tsk08);
+  assert.equal(tsk08.context.classLinkStatus, 'LINKED_CLASS');
+  assert.equal(tsk08.context.classCode, 'A320-LPC-26B4');
+
+  // Scenario 4: Departmental task with NO specific class assigned
+  const tsk09 = report.taskViewRows.find((r) => r.task.id === 'SYN-TSK-09');
+  assert.ok(tsk09);
+  assert.equal(tsk09.context.scopeType, 'DEPARTMENTAL');
+  assert.equal(tsk09.context.classLinkStatus, 'UNASSIGNED_CLASS');
+  assert.equal(tsk09.context.classCode, null);
+  assert.ok(tsk09.context.unassignedReasonEn?.includes('no class or session'));
+
+  // Scenario 5: Individual crew task linked to class and trainee
+  const tsk05 = report.taskViewRows.find((r) => r.task.id === 'SYN-TSK-05');
+  assert.ok(tsk05);
+  assert.equal(tsk05.context.classLinkStatus, 'LINKED_SESSION');
+  assert.equal(tsk05.context.classCode, 'CAB-SEP-26B4');
+  assert.equal(tsk05.context.sessionId, 'SYN-SES-06');
+  assert.equal(tsk05.context.crewDisplay, 'F/A Salma Al-Basha');
+
+  // Scenario 6: Course requirement with no scheduled session yet
+  const tsk01 = report.taskViewRows.find((r) => r.task.id === 'SYN-TSK-01');
+  assert.ok(tsk01);
+  assert.equal(tsk01.context.scopeType, 'COURSE_UNSCHEDULED');
+  assert.equal(tsk01.context.classLinkStatus, 'UNASSIGNED_CLASS');
+  assert.equal(tsk01.context.courseName, 'Dangerous Goods');
+  assert.equal(tsk01.context.sessionId, null);
+
+  // Scenario 7: Rescheduled session preserves original date in history AND responds to date search on original date
+  const ses10 = report.sessionRows.find((s) => s.sessionId === 'SYN-SES-10');
+  assert.ok(ses10);
+  assert.equal(ses10.status, 'Rescheduled');
+  assert.equal(ses10.date, '2026-12-29');
+  assert.equal(ses10.originalDate, '2026-12-24');
+  assert.ok(ses10.rescheduleReason);
+  const origDateFilter = computeS8Report(ds, { dateFrom: '2026-12-24', dateTo: '2026-12-24', dateScope: 'SESSION_DATE' });
+  assert.ok(origDateFilter.sessionRows.some((s) => s.sessionId === 'SYN-SES-10'));
+
+  // Scenario 8: Cancelled session appears in sessionRows with reason, excluded from active bay hours
+  const ses12 = report.sessionRows.find((s) => s.sessionId === 'SYN-SES-12');
+  assert.ok(ses12);
+  assert.equal(ses12.status, 'Cancelled');
+  assert.ok(ses12.cancellationReason);
+  assert.equal(report.kpis.cancelledSessionsCount, 1);
+  const cairoBay = report.resourceRows.find((r) => r.resourceName === 'Cairo FSS Bay A320');
+  assert.equal(cairoBay?.cancelledSessionsCount, 1);
+
+  // Contradiction check: Disp. Sami Al-Aghbari (failed Dispatch exam) is NOT listed as instructor on SYN-SES-09
+  const ses09 = report.sessionRows.find((s) => s.sessionId === 'SYN-SES-09');
+  assert.ok(ses09 && ses09.instructor !== 'Disp. Sami Al-Aghbari (FDO)');
+
+  // Scenario 10: Missing instructor, location, room, or roster flags handled honestly without faking instructor or resource rows
+  const incompleteDs = normalizeYFormsSnapshot({
+    ...syntheticJson,
+    sessions: [
+      ...syntheticJson.sessions,
+      {
+        id: 'SYN-SES-INCOMPLETE',
+        date: '2027-01-09',
+        start: '09:00',
+        end: '12:00',
+        room: '',
+        location: '',
+        course: 'A320 Recurrent Ground',
+        instructor: '',
+        trainees: null,
+        traineeIds: [],
+        fleet: 'A320',
+        status: 'Scheduled',
+      },
+    ],
+  });
+  const incReport = computeS8Report(incompleteDs);
+  const incRow = incReport.sessionRows.find((s) => s.sessionId === 'SYN-SES-INCOMPLETE');
+  assert.ok(incRow);
+  assert.deepEqual(incRow.missingFields, ['instructor', 'location', 'room', 'roster']);
+  assert.equal(incRow.rosterStatus, 'MISSING');
+  assert.equal(incReport.resourceRows.some((r) => r.resourceName === ''), false);
+  assert.equal(incReport.instructorRows.some((i) => i.instructorName === 'Unassigned'), false);
+
+  // Scenario 11: Duplicate source records deduplicated cleanly & reported in dataQualityWarnings
+  const dupDs = normalizeYFormsSnapshot({
+    ...syntheticJson,
+    trainingRecords: [...syntheticJson.trainingRecords, { ...syntheticJson.trainingRecords[0], id: 'SYN-TR-01-DUP' }],
+    tasks: [...syntheticJson.tasks, syntheticJson.tasks[0]],
+    programmes: [
+      {
+        ...syntheticJson.programmes[0],
+        enrolledCrewIds: ['SYN-C01', 'SYN-C01', 'SYN-C02'],
+        completedCrewIds: ['SYN-C01', 'SYN-C01'],
+        inProgressCrewIds: ['SYN-C01', 'SYN-C02'], // SYN-C01 already completed -> must not double count!
+      },
+    ],
+  });
+  const dupReport = computeS8Report(dupDs);
+  assert.equal(dupReport.kpis.openTasksCount, 10); // not 11!
+  assert.ok(dupReport.dataQualityWarnings.length >= 2);
+  assert.equal(dupReport.programmeRows[0].enrolled, 2);
+  assert.equal(dupReport.programmeRows[0].completed, 1);
+  assert.equal(dupReport.programmeRows[0].inProgress, 1);
+  assert.equal(dupReport.programmeRows[0].notStarted, 0);
+
+  // CSV Exports agreement: Tasks CSV includes Class Code, Session ID, Linked Training Session Date vs Task Deadline
+  const taskCsv = exportS8DomainCsv('tasks_bottlenecks', report, 'en');
+  assert.match(taskCsv, /Task ID,Operational Scope,Department,Task Title,Course,Class \/ Batch Code,Class \/ Batch Name,Session ID,Linked Training Session Date/);
+  assert.match(taskCsv, /SYN-TSK-12,.*A320-RG-26B1,.*SYN-SES-01,2026-12-08,.*2026-12-14/);
+
+  const sesCsv = exportS8DomainCsv('sessions_attendance', report, 'en');
+  assert.match(sesCsv, /SYN-SES-10,A320-LPC-26B4,.*2026-12-29,2026-12-24/);
+  assert.match(sesCsv, /SYN-SES-12,A320-LPC-26B4,.*Cancelled/);
 });
 
 test('S8 date validation, task due state, and CSV formula-injection protection', () => {
@@ -231,7 +392,6 @@ test('S8 EN (LTR) and AR (RTL) localization dictionaries have complete structura
 test('S8 task-title standard: every synthetic task uses single-action short title, realistic crew names/ranks, Arabic subject descriptions, and localized states', () => {
   const crewById = new Map(syntheticJson.crew.map((c) => [c.id, c]));
 
-  // Fictional crew must use realistic full names & ranks (no artificial placeholder surnames)
   const placeholderSurnames = /\bAl-(?:Synthetic|Test|Sample|Fixture|Mock|Demo|Sim|Eval)\b/i;
   for (const member of syntheticJson.crew) {
     assert.ok(!placeholderSurnames.test(member.name), `Crew name sounds artificial: ${member.name}`);
@@ -253,7 +413,7 @@ test('S8 task-title standard: every synthetic task uses single-action short titl
     /\b\d{4}-\d{2}-\d{2}\b/,
     /\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{4}\b/i,
     /\b(?:Open|On Hold|Done|Pending)\b/,
-    /\band\b/i, // single primary actionable task, not multi-action list
+    /\band\b/i,
   ];
   const deptNames = ['Training', 'Flight Operations', 'Cabin Crew', 'Compliance & Quality'];
 
@@ -267,7 +427,6 @@ test('S8 task-title standard: every synthetic task uses single-action short titl
     assert.ok(isValidIsoDate(task.dueDate), `${task.id} must keep valid ISO dueDate separately`);
     assert.ok(task.status && task.status.length > 0, `${task.id} must keep status separately`);
 
-    // Rule A: single primary observable action + subject + secondary deliverables moved to workspace
     assert.match(task.title, approvedVerbs, `${task.id} title must start with observable verb: ${task.title}`);
     assert.ok(task.deliverable && task.deliverable.trim().length > 0, `${task.id} missing workspace deliverable`);
     assert.ok(task.deliverableAr && task.deliverableAr.trim().length > 0, `${task.id} missing workspace deliverableAr`);
@@ -275,7 +434,6 @@ test('S8 task-title standard: every synthetic task uses single-action short titl
     assert.ok(task.subjectAr && task.subjectAr.trim().length > 0, `${task.id} missing Arabic subject description`);
     assert.ok(task.title.toLowerCase().includes(task.subject.toLowerCase()), `${task.id} title must include subject "${task.subject}": ${task.title}`);
 
-    // Rules A & D: zero vague words, zero multi-action "and", zero SYN IDs, zero embedded dates/statuses/departments
     for (const pattern of prohibitedPatterns) {
       assert.equal(pattern.test(task.title), false, `${task.id} matched prohibited pattern ${pattern}: ${task.title}`);
     }
@@ -283,7 +441,6 @@ test('S8 task-title standard: every synthetic task uses single-action short titl
       assert.equal(task.title.includes(dept), false, `${task.id} must not embed department "${dept}" in title: ${task.title}`);
     }
 
-    // Crew-linked vs departmental deliverable separation
     if (task.crewId) {
       const crew = crewById.get(task.crewId);
       assert.ok(crew, `${task.id} references unknown crewId ${task.crewId}`);
@@ -292,14 +449,12 @@ test('S8 task-title standard: every synthetic task uses single-action short titl
       assert.equal(task.title.includes('—'), false, `${task.id} departmental task must not name an individual crew suffix: ${task.title}`);
     }
 
-    // Detailed workspace headline combines clean title + separate dueDate without mutating title
     const enHeadline = formatS8TaskWorkspaceHeadline(task, 'en');
     assert.equal(enHeadline, `${task.title} — ${task.dueDate}`);
     const arHeadline = formatS8TaskWorkspaceHeadline(task, 'ar');
     assert.equal(arHeadline, `${task.titleAr} — ${task.dueDate}`);
   }
 
-  // Rule B: localized state labels never expose raw enum keys like ON_HOLD
   for (const loc of ['en', 'ar']) {
     for (const val of Object.values(S8_I18N[loc].taskStates)) {
       assert.equal(/[A-Z0-9]+_[A-Z0-9]+/.test(val), false, `Raw enum exposed in taskStates.${loc}: ${val}`);

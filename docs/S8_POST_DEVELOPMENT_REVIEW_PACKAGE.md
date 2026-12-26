@@ -1,79 +1,92 @@
 # Y-FORMS Stage S8 — Post-Development Review Package
 
-- **Package ID**: `YFORMS-S8-REVIEW-001`
+- **Package ID**: `YFORMS-S8-REVIEW-002` (Whole-Module Operational Logic Audit & Correction)
 - **Module**: `src/modules/s8-reporting/` (`status: 'draft-unverified'`)
 - **For**: **Claude** (Sole Production Integrator) & **ChatGPT** (Technical Supervisor / Acceptance Authority)
 - **Canonical Protection Confirmed**: Zero edits to `qa/s4/production/yforms_crew_ui_build.html`, `qa/s4/S4_CONTRACTS_FOR_GEMINI.md`, `qa/s4/*`, `src/contracts/module.contract.ts`, `src/modules/_template/index.ts`, database schemas, migrations, or RBAC permissions.
 
 ---
 
-## 1. Module Summary & Architecture
+## 1. Module Summary & Architecture (10 Operational Domains)
 
-- **Purpose**: Provides a standalone, read-only Operational Intelligence and Reporting workspace for Y-FORMS covering all 9 operational domains:
-  1. Crew training & qualification status
-  2. Expiring & expired qualifications (`<=0d`, `1–30d`, `31–60d`, `61–90d`, `90+d`)
-  3. Outstanding departmental tasks & overdue work
-  4. Training programme completion & progress
-  5. Instructor & examiner workload
-  6. Training sessions & simulator/classroom utilisation (`FSS_Simulator`, `VACBI`, `Classroom`) + pending external `fssReqs`
-  7. Assessment results, failures & remedial training queue
-  8. Missing evidence, unverified/rejected uploads, pending `qualStates` approvals & orphaned crew links
-  9. Department workload & operational bottlenecks
-- **UI & Design System Compliance**:
-  - Built using React 19 + Tailwind CSS v4 with canonical Yemenia Navy (`#0A1E46`) and Red (`#D71920`) accents, crisp `1px solid #E2E8F0` hairline surfaces, Apple macOS-inspired split navigation, tabular numerals (`IBM Plex Mono` / `tabular-nums`), zero static badge pills on metadata, and zero dependencies added beyond existing `package.json`.
-  - **Responsive Layouts**: Built-in `Desktop 1440px` (`xl:grid-cols-[248px_1fr]`), `iPad 820px` (compact horizontal domain rail + full tables), and `iPhone 390px` (stacked key/value table cards preventing horizontal overflow) with both real CSS media breakpoints and an interactive viewport switcher.
-  - **Bidirectional Localisation**: Complete **English (`LTR`)** ↔ **Arabic (`RTL`)** switching via logical CSS properties (`text-start`, `ps-`, `ms-`, `border-e`) and synced `<html dir="rtl|ltr" lang="ar|en">`.
-  - **Resilience & Provenance States**: Interactive mode switcher (`Synthetic Demo`, `Live-Partial (Missing S4/S5)`, `Loading`, `Empty`, `Error`) guarantees synthetic metrics remain clearly labeled (`_synthetic: true`) and incomplete live snapshots surface `"Data unavailable"` paired with explicit missing dependencies.
+- **Purpose**: Provides a strictly read-only, bilingual (`EN LTR` / `AR RTL`) Operational Intelligence and Reporting workspace for Y-FORMS covering 10 interconnected operational domains:
+  1. **Executive Overview**: Cross-domain KPI summary, readiness breakdown, expiry profile, and department bottleneck overview.
+  2. **Crew Qualifications**: Verified readiness status (`ELIGIBLE`, `EXPIRING_SOON`, `EXPIRED`, `AWAITING_EVIDENCE`, `INELIGIBLE`) evaluated against full expiry history regardless of non-expiry date windows.
+  3. **Expiring & Expired**: Calendar-validated expiry buckets (`<=0d`, `1–30d`, `31–60d`, `61–90d`, `90+d`) with explicit `VERIFIED` vs. `LEGACY_UNVERIFIED` vs. `REJECTED` separation.
+  4. **Tasks & Overdue**: Clean single-action tasks enriched with explicit **Operational Scope**, **Class / Batch (`A320-RG-26B1`)**, **Session (`SYN-SES-01`)**, **Linked Training Session Date**, and distinct **Task Deadline (`dueDate`)** in both the row drawer and domain CSV export.
+  5. **Classes & Attendance (`sessions_attendance`)**: Multi-session class batch roll-ups (`A320-RG-26B1` vs. `A320-RG-27B1`), full vs. partial vs. zero crew attendance across sessions, `Rescheduled` session `originalDate` history, `Cancelled` session visibility + reasons, and honest missing-field flags (`instructor`, `location`, `room`, `roster`).
+  6. **Department Bottlenecks**: Cross-filtered open/overdue/on-hold backlog rankings with average open aging days.
+  7. **Training Programmes**: Deduplicated cohort completion tracking (`enrolled`, `completed ∩ enrolled`, `inProgress`, `notStarted`).
+  8. **Instructor & Examiner Workload**: Scheduled active hours (excluding cancelled sessions) + assessment evaluation counts (`Never emits fake "Unassigned" instructor rows`).
+  9. **Resources & Simulators**: Room/simulator bay utilisation (`FSS_Simulator`, `VACBI`, `Classroom`) with explicit `dailyAvailableHours` guard + external `fssReqs` tracker.
+  10. **Assessments & Evidence Gaps**: Assessment pass/fail/remedial queue + missing/unverified/rejected/orphan evidence audit with domain searchability (`REJECTED` matches `SYN-EV-10`).
 
 ---
 
-## 2. Public Interface & Deliverables Inventory
+## 2. Summary of Operational Logic Audit & Corrections (`YFORMS-S8-REVIEW-002`)
 
-- **Contracts**: `src/contracts/s8-reporting.contract.ts` (`S8InputDataset`, `S8FilterState`, `S8ReportSnapshot`, `S8MetricDependencyNotice`)
-- **Pure Logic & Localization**:
-  - `src/modules/s8-reporting/adapter.ts` (`normalizeYFormsSnapshot`, `isValidIsoDate`)
-  - `src/modules/s8-reporting/engine.ts` (`computeS8Report`, `buildCsvDocument`, `escapeCsvCell`, `getTaskDueState`, `formatS8TaskWorkspaceHeadline`)
-  - `src/modules/s8-reporting/i18n.ts` (`S8_I18N`)
-- **Reusable UI Components** (`src/modules/s8-reporting/components/`):
-  - `S8KpiStrip.tsx`, `S8BarChart.tsx`, `S8DataTable.tsx`, `S8FilterBar.tsx`, `S8StateNotice.tsx`, `S8DrillDownDrawer.tsx`
-- **Workspace & Mount**: `src/modules/s8-reporting/S8ReportingWorkspace.tsx`, `src/modules/s8-reporting/index.ts`, `src/App.tsx`
-- **Synthetic Dataset & Automated Tests**: `src/fixtures/s8.reporting.synthetic.json`, `tests/s8-reporting.test.mjs`
-- **Documentation**: `docs/S8_INTEGRATION_GUIDE.md`, `docs/S8_TEST_EXECUTION_REPORT.md`, `docs/S8_POST_DEVELOPMENT_REVIEW_PACKAGE.md`
+Full details are documented in **`docs/S8_AUDIT_FINDINGS_REGISTER.md`**. Key fixes implemented:
+
+- **Fixed Task-Class-Session-Deadline Conflation (`AUD-01`)**: `SYN-TSK-12` (`File A320 Recurrent Ground attendance register`) now explicitly displays Class `A320-RG-26B1`, Session `SYN-SES-01`, Delivery Date `2026-12-08 · 08:00–13:00`, Location `Aden Training Centre · Aden Classroom 1`, Instructor `Capt. Tariq Al-Mansoori (TRI)`, and separate Administrative Deadline `2026-12-14`. All 12 synthetic tasks carry explicit `scopeType` (`CLASS_SESSION`, `CLASS`, `CREW_REQUIREMENT`, `COURSE_UNSCHEDULED`, `DEPARTMENTAL`) and never fabricate missing classes (`Unassigned` vs `Not applicable`).
+- **Fixed Non-Expiry Date Filter Corrupting Crew Readiness (`AUD-02`)**: Added `dateScope` (`ALL_RELEVANT`, `TASK_DEADLINE`, `SESSION_DATE`, `ASSESSMENT_DATE`, `EXPIRY_DATE`). Filtering December assessments/sessions preserves future 2027 qualification expiries and keeps `complianceRatePct` accurate.
+- **Fixed Domain CSV Exports (`AUD-03`)**: Replaced the single compliance-only fallback with `exportS8DomainCsv(domain, report, locale)` covering all 10 domains with RFC-4180 + formula-injection escaping (`escapeCsvCell`).
+- **Fixed Cross-Filters & Partition Math (`AUD-04`, `AUD-05`)**: Added `Course` and `Class / Batch` selectors; wired `fleet`/`category` into Tasks; separated attribute filters from `searchQuery` so Evidence Gap keyword searches (`REJECTED`) match properly; aligned task KPIs with the `OVERDUE` status filter (`6` overdue + `2` on hold + `2` open = `10` open tasks).
+- **Fixed Sessions, Partial Attendance, Contradiction & Deduplication (`AUD-06`, `AUD-07`)**: Added `SYN-SES-01B` (`SYN-C08` partial attendance), `SYN-SES-10` reschedule history (`2026-12-24 → 2026-12-29`), `SYN-SES-12` cancellation tracking; resolved the instructor/failed-trainee contradiction on `SYN-SES-09` (`Eng. Yasser Al-Sanhani (DGR)` replaces `Disp. Sami Al-Aghbari`); added duplicate detection (`dataQualityWarnings`) and programme set intersection guards.
+- **Completed EN/AR Localization & Filter-Empty Recovery (`AUD-08`, `AUD-09`)**: Localized all raw enums (`REMEDIAL_REQUIRED`, `LEGACY_UNVERIFIED`, `FSS_Simulator`, `Scheduled`, department names), KPI/section subtitles, `Back to Report` drawer navigation, and filtered empty-state reset prompt.
 
 ---
 
-## 3. Synthetic Data, Task-Title Standard & Security Checklist (`HANDOFF`)
+## 3. Canonical Model Limitations Discovered (Section 9 Report)
 
-- [x] Uses only synthetic fixtures (`_synthetic: true`, `_compatibility: "unverified-placeholder"`, `SYN-*` IDs, `@synthetic.yemenia-qa.invalid` domains) with realistic fictional full names and ranks
-- [x] All 12 sample task titles comply with the Y-FORMS Training Generator standard (short, direct, single primary actionable task + subject + crew rank/name where applicable; zero `SYN-*` IDs, zero multi-action chains, zero vague standalone verbs, zero `"renew"` qualification phrasing, and status/department/due date kept strictly as separate metadata)
-- [x] Secondary deliverables, certificates, and supporting documents live in the detailed task workspace (`deliverable` / `deliverableAr`), alongside bilingual Arabic subject descriptions (`subjectAr`) and localized human-readable states (`Overdue`/`متأخرة`, `Open`/`مفتوحة`, `On Hold`/`معلقة`, `Done`/`مكتملة`) with zero raw enum exposure (`ON_HOLD`)
-- [x] Contains zero real crew PII, credentials, tokens, API keys, or secrets
-- [x] Contains zero invented Yemenia policies or unverified regulatory defaults
-- [x] Zero canonical files (`qa/s4/*`), DB schemas, migrations, or RBAC rules modified
-- [x] CSV export guards against spreadsheet formula injection (`escapeCsvCell`)
+Inspection of canonical `/qa/s4/production/yforms_crew_ui_build.html` confirmed the canonical app currently lacks:
+1. A native `db.classes[]` cohort/batch entity linking multi-session courses to distinct batches.
+2. Per-session `attendedCrewIds[]` / `absentCrewIds[]` and `rescheduleHistory[]` / `originalDate` fields on `db.sessions[]` (only count `trainees` and separate `db.rosters[]` exist).
+3. Native `department`, `classId`, `sessionId`, and `scopeType` foreign keys on `db.tasks[]`.
+4. Standalone URL routes to Task Management (tasks live in `#tab-dashboard` / `YTasks`, requiring a host-supplied `onNavigateToSource` callback rather than hardcoded route URLs).
+5. Populated `db.programmes[]` cohorts, `rooms[].dailyAvailableHours`, and non-null `venues[].capacity`.
 
----
-
-## 4. Known Integration Risks & Unverified Assumptions for Claude
-
-1. **Unfinished Canonical Collections (`S4`/`S5`)**: `programmes` (`2` mentions in `yforms_crew_ui_build.html`), `restrictions`, `venues.capacity`, `rooms.dailyAvailableHours`, and `S5` SLA/`gradeLocked` fields are absent or unpopulated in live `Store._db()`. Live mode displays `"Data unavailable"` on those metrics until populated.
-2. **S4 Evidence Rule Linkage (`L10151`)**: `YCrew.addTrainingEvidence` leaves `rule_id: ""`, separating verified training evidence from `YRules.evaluate()`. Live compliance relies on `trainingRecords[].evidence_ids -> evidence[].status === 'VERIFIED'`.
-3. **Host CSP / Offline Font Fallback**: `index.html` links Google Fonts (`Plus Jakarta Sans`, `DM Sans`, `IBM Plex Sans Arabic`, `IBM Plex Mono`) with `system-ui` fallbacks if offline; Claude should inspect CSP headers before bundling into the single-file HTML if offline air-gapped operation is required.
-4. **Physical Multi-Device Browser Walkthrough**: Automated Node tests (`25/25`), TypeScript lint, Vite production build, and SSR DOM rendering (`EN`/`AR`/`Live-Partial`) passed; visual verification on physical macOS/iPad/iPhone browsers remains for owner inspection via the live preview URL.
+S8 surfaces `"Data unavailable"` and explicit dependency messages whenever live mode encounters any of these gaps—never guessing or substituting synthetic data.
 
 ---
 
-## 5. Final Acceptance Evidence & Remaining Limitations
+## 4. Complete List of Changed Files & Protected File Confirmation
 
-### A. Task-Title Standard Audit (12 / 12 Synthetic Tasks)
-- Every task in `src/fixtures/s8.reporting.synthetic.json` (`SYN-TSK-01` through `SYN-TSK-12`) was audited and verified by automated tests (`tests/s8-reporting.test.mjs`):
-  - **Single-action short titles**: `12 / 12` use one primary observable verb (`Book`, `Enrol`, `Obtain`, `Publish`, `Compile`, `Issue`, `Record`, `File`), stay concise (`38–65` characters), state a clear subject, and omit secondary multi-action chains.
-  - **Crew naming & zero synthetic IDs**: All `8` crew-linked tasks append realistic fictional full names with ranks (`Capt. Tariq Al-Mansoori`, `Capt. Mansoor Al-Qubati`, `F/O Khalid Al-Harazi`, `F/O Ziad Al-Sakkaf`, `Capt. Rami Al-Awlaqi`, `F/A Salma Al-Basha`, `Disp. Sami Al-Aghbari`) with zero `SYN-*` IDs; all `4` departmental tasks (`SYN-TSK-08`, `09`, `10`, `12`) state departmental deliverables without individual crew dependencies.
-  - **Zero vague verbs & separated metadata**: `0 / 12` contain `Verify`, `Review`, `Check`, `Follow up`, `Handle`, `Renew`/`Renewal`, or embedded department/due date/status tokens.
-  - **Short row vs. Detailed Task Workspace & Bilingual Localization**: `Tasks & Overdue` renders localized states (`Overdue`/`متأخرة`, `Open`/`مفتوحة`, `On Hold`/`معلقة`, `Done`/`مكتملة` — never raw `ON_HOLD`) alongside `title` (`titleAr`), `Department`, and `Due Date`; clicking any row opens `S8DrillDownDrawer` displaying `formatS8TaskWorkspaceHeadline` (`<title> — <dueDate>`), secondary deliverables (`deliverable` / `deliverableAr`), Arabic course/subject descriptions with official English reference (`subjectAr`), and separated metadata.
+### Changed / Added Files (S8 Package Only)
+- `src/contracts/s8-reporting.contract.ts`
+- `src/fixtures/s8.reporting.synthetic.json`
+- `src/modules/s8-reporting/index.ts`
+- `src/modules/s8-reporting/adapter.ts`
+- `src/modules/s8-reporting/engine.ts`
+- `src/modules/s8-reporting/i18n.ts`
+- `src/modules/s8-reporting/S8ReportingWorkspace.tsx`
+- `src/modules/s8-reporting/components/S8DataTable.tsx`
+- `src/modules/s8-reporting/components/S8DrillDownDrawer.tsx`
+- `src/modules/s8-reporting/components/S8FilterBar.tsx`
+- `src/modules/s8-reporting/components/S8KpiStrip.tsx`
+- `src/modules/s8-reporting/components/S8BarChart.tsx`
+- `src/modules/s8-reporting/components/S8StateNotice.tsx`
+- `src/App.tsx`, `src/index.css`, `index.html` (from initial S8 workspace setup; untouched in this audit cycle)
+- `tests/s8-reporting.test.mjs`
+- `docs/S8_AUDIT_FINDINGS_REGISTER.md`
+- `docs/S8_INTEGRATION_GUIDE.md`
+- `docs/S8_POST_DEVELOPMENT_REVIEW_PACKAGE.md`
+- `docs/S8_TEST_EXECUTION_REPORT.md`
 
-### B. Remaining Limitations & Environment Boundaries
-1. **Remote GitHub Commit Verification**: The sandbox container contains no `.git` metadata and no remote GitHub API access, so a remote commit SHA cannot be fetched directly from inside this runtime; push the updated S8 docs/code via the AI Studio GitHub action.
-2. **Physical Device/Browser Walkthrough**: Headless `chromium`/`playwright` binaries are absent in this container, so interactive visual walkthrough on physical Desktop (`1440px`), iPad (`820px`), and iPhone (`390px`) Chrome/Safari viewports awaits owner browser verification; responsive Tailwind breakpoints and Vite SSR markup (`EN` `LTR`, `AR` `RTL`, and `live_partial` `"Data unavailable"`) passed cleanly.
-3. **Live S4/S5 Activation Dependencies**: Live reporting remains gated behind unresolved canonical HTML dependencies (`programmes`, `restrictions`, `venues.capacity`, `rooms.dailyAvailableHours`, `S4` `rule_id` linkage, and `S5` `department` task attribution).
+### Protected & Canonical Files Confirmed Untouched
+- `qa/s4/production/yforms_crew_ui_build.html` — untouched
+- `qa/s4/S4_CONTRACTS_FOR_GEMINI.md` and all `qa/s4/*` files — untouched
+- `src/contracts/module.contract.ts` — untouched
+- `src/modules/_template/index.ts` — untouched
+- `tests/s4-fixture-integrity.test.mjs`, `tests/s5-fixture-integrity.test.mjs`, `tests/workspace-boundary.test.mjs` — untouched
+- Database schemas, migrations, and RBAC/permissions — zero changes
 
+---
+
+## 5. Security & Hygiene Checklist (`HANDOFF`) & Environment Boundaries
+
+- [x] Synthetic dataset strictly flagged `_synthetic: true`, `_compatibility: "unverified-placeholder"`, zero real crew PII, `.invalid` domains only
+- [x] All 12 sample task titles comply with the Y-FORMS TG standard and link cleanly to Class/Session/Crew/Scope metadata
+- [x] CSV export protects all 10 domain exports with `escapeCsvCell` formula-injection neutralization
+- [x] Zero canonical files, DB schemas, migrations, or RBAC rules modified
+- **Environment Limitation 1 (Remote GitHub)**: Container lacks `.git` / GitHub network credentials; owner triggers synchronization via the AI Studio GitHub action.
+- **Environment Limitation 2 (Headless Browser)**: Headless `chromium`/`playwright` binaries are absent in this Linux sandbox; `node --test` (`26/26 PASS`), `tsc --noEmit` (`PASS`), `vite build` (`PASS`), and Vite SSR DOM verification (`EN LTR`, `AR RTL`, `live_partial`) passed, while physical Chrome/Safari click-through awaits owner inspection in preview.

@@ -12,10 +12,19 @@ export const s8ModuleDescriptor: ModuleDescriptor = {
 export * from './adapter.ts';
 export * from './engine.ts';
 export * from './i18n.ts';
-export { S8ReportingWorkspace, type S8ReportingWorkspaceProps } from './S8ReportingWorkspace.tsx';
+export {
+  S8ReportingWorkspace,
+  type S8ReportingWorkspaceProps,
+  type S8SourceNavigationRef,
+} from './S8ReportingWorkspace.tsx';
 export { S8KpiStrip, type S8KpiItem } from './components/S8KpiStrip.tsx';
 export { S8BarChart, type S8BarDatum } from './components/S8BarChart.tsx';
 export { S8DataTable, type S8Column } from './components/S8DataTable.tsx';
 export { S8FilterBar } from './components/S8FilterBar.tsx';
 export { S8StateNotice } from './components/S8StateNotice.tsx';
-export { S8DrillDownDrawer, type S8DrillDownDetail } from './components/S8DrillDownDrawer.tsx';
+export {
+  S8DrillDownDrawer,
+  type S8DrillDownDetail,
+  type S8DrillDownField,
+  type S8DrillDownSection,
+} from './components/S8DrillDownDrawer.tsx';

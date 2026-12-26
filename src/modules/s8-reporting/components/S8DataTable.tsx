@@ -16,6 +16,9 @@ interface S8DataTableProps<T> {
   readonly getRowKey: (row: T) => string;
   readonly onRowClick?: (row: T) => void;
   readonly emptyLabel: string;
+  readonly emptyHint?: string;
+  readonly onResetFilters?: () => void;
+  readonly resetLabel?: string;
   readonly isMobilePreview?: boolean;
   readonly actionSlot?: ReactNode;
 }
@@ -28,6 +31,9 @@ export function S8DataTable<T>({
   getRowKey,
   onRowClick,
   emptyLabel,
+  emptyHint,
+  onResetFilters,
+  resetLabel,
   isMobilePreview = false,
   actionSlot,
 }: S8DataTableProps<T>) {
@@ -42,7 +48,19 @@ export function S8DataTable<T>({
       </div>
 
       {rows.length === 0 ? (
-        <div className="px-5 py-10 text-center text-xs text-slate-500">{emptyLabel}</div>
+        <div className="px-5 py-10 text-center text-xs text-slate-500">
+          <p className="font-medium text-slate-700">{emptyLabel}</p>
+          {emptyHint ? <p className="mx-auto mt-1 max-w-md text-slate-500">{emptyHint}</p> : null}
+          {onResetFilters && resetLabel ? (
+            <button
+              type="button"
+              onClick={onResetFilters}
+              className="mt-3 min-h-8 rounded-lg border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            >
+              {resetLabel}
+            </button>
+          ) : null}
+        </div>
       ) : (
         <>
           {/* Mobile stacked rows (< sm or forced mobile preview) */}

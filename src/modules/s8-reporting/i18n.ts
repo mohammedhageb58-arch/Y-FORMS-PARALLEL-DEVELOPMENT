@@ -87,6 +87,19 @@ export interface S8Dictionary {
     readonly remedialQueueTitle: string;
     readonly noRecords: string;
   };
+  readonly taskWorkspace: {
+    readonly workspaceHeading: string;
+    readonly deliverableLabel: string;
+    readonly subjectLabel: string;
+    readonly crewLabel: string;
+    readonly departmentalScope: string;
+    readonly departmentLabel: string;
+    readonly dueDateLabel: string;
+    readonly workflowStatusLabel: string;
+    readonly scheduleStateLabel: string;
+    readonly priorityLabel: string;
+    readonly originLabel: string;
+  };
 }
 
 export const S8_I18N: Readonly<Record<S8Locale, S8Dictionary>> = {
@@ -188,6 +201,19 @@ export const S8_I18N: Readonly<Record<S8Locale, S8Dictionary>> = {
       remedialQueueTitle: 'Failures & Remedial Action Queue',
       noRecords: 'No records in this view',
     },
+    taskWorkspace: {
+      workspaceHeading: 'Task Workspace',
+      deliverableLabel: 'Expected Deliverable',
+      subjectLabel: 'Training / Compliance Subject',
+      crewLabel: 'Affected / Responsible Crew',
+      departmentalScope: 'Departmental Deliverable (No Individual Crew)',
+      departmentLabel: 'Department',
+      dueDateLabel: 'Due Date',
+      workflowStatusLabel: 'Workflow Status',
+      scheduleStateLabel: 'Schedule State',
+      priorityLabel: 'Priority',
+      originLabel: 'Source Origin',
+    },
   },
   ar: {
     appBrand: 'تقارير Y-FORMS',
@@ -286,6 +312,19 @@ export const S8_I18N: Readonly<Record<S8Locale, S8Dictionary>> = {
       fssRequestsTitle: 'طلبات أجهزة المحاكاة الخارجية',
       remedialQueueTitle: 'حالات الرسوب والتدريب العلاجي',
       noRecords: 'لا توجد سجلات في هذا العرض',
+    },
+    taskWorkspace: {
+      workspaceHeading: 'تفاصيل ومهام التنفيذ',
+      deliverableLabel: 'المخرج المتوقع',
+      subjectLabel: 'الموضوع التدريبي / التنظيمي',
+      crewLabel: 'فرد الطاقم المعني',
+      departmentalScope: 'مخرج إداري (دون ارتباط بفرد طاقم محدد)',
+      departmentLabel: 'الإدارة المسؤولة',
+      dueDateLabel: 'تاريخ الاستحقاق',
+      workflowStatusLabel: 'حالة سير العمل',
+      scheduleStateLabel: 'حالة الجدولة',
+      priorityLabel: 'الأولوية',
+      originLabel: 'مصدر المهمة',
     },
   },
 };

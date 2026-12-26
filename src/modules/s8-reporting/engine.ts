@@ -345,7 +345,9 @@ export function computeS8Report(
         !t.done &&
         t.status !== 'Done' &&
         t.status !== 'Superseded' &&
-        (t.title.includes(c.staffId) || t.title.includes(c.name)),
+        ((t.crewId && t.crewId === String(c.id)) ||
+          t.title.includes(c.name) ||
+          t.title.includes(c.staffId)),
     ).length;
 
     let readinessStatus: S8QualificationStatus = 'AWAITING_EVIDENCE';
@@ -912,4 +914,17 @@ export function getTaskDueState(task: S8TaskRecord, asOfDate: string): 'DONE' | 
   const delta = diffDaysIso(due, asOfDate);
   if (delta !== null && delta < 0) return 'OVERDUE';
   return 'OPEN';
+}
+
+/**
+ * Formats the detailed task workspace headline combining the clean actionable
+ * task title with its separate due date metadata without mutating task.title.
+ */
+export function formatS8TaskWorkspaceHeadline(
+  task: Pick<S8TaskRecord, 'title' | 'titleAr' | 'dueDate' | 'due'>,
+  locale: 'en' | 'ar' = 'en',
+): string {
+  const baseTitle = (locale === 'ar' && task.titleAr ? task.titleAr : task.title).trim();
+  const due = (task.dueDate || task.due || '').slice(0, 10);
+  return due ? `${baseTitle} — ${due}` : baseTitle;
 }

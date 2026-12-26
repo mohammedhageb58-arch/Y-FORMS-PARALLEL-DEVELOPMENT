@@ -16,6 +16,7 @@ import {
   computeS8Report,
   diffDaysIso,
   escapeCsvCell,
+  formatS8TaskWorkspaceHeadline,
   getTaskDueState,
 } from '../src/modules/s8-reporting/engine.ts';
 import { S8_I18N } from '../src/modules/s8-reporting/i18n.ts';
@@ -225,4 +226,71 @@ test('S8 EN (LTR) and AR (RTL) localization dictionaries have complete structura
   };
 
   assert.deepEqual(flattenKeys(S8_I18N.en), flattenKeys(S8_I18N.ar));
+});
+
+test('S8 task-title standard: every synthetic task uses observable action + deliverable, realistic crew names/ranks, and separate metadata', () => {
+  const crewById = new Map(syntheticJson.crew.map((c) => [c.id, c]));
+
+  // Fictional crew must use realistic full names & ranks (no artificial placeholder surnames)
+  const placeholderSurnames = /\bAl-(?:Synthetic|Test|Sample|Fixture|Mock|Demo|Sim|Eval)\b/i;
+  for (const member of syntheticJson.crew) {
+    assert.ok(!placeholderSurnames.test(member.name), `Crew name sounds artificial: ${member.name}`);
+    assert.ok(member.name.split(/\s+/).length >= 3, `Crew name must include rank + full name: ${member.name}`);
+  }
+
+  const approvedVerbs = /^(Book|Enrol|Obtain|Publish|Compile|Issue|Record|File)\b/;
+  const deliverableKeywords = /(certificate|attendance sheet|check form|checklist|score|schedule|roster|order|scan|log)/i;
+  const prohibitedPatterns = [
+    /\brenew(?:al)?\b/i,
+    /\bverify\b/i,
+    /\breview\b/i,
+    /\binvestigate\b/i,
+    /\boverdue\b/i,
+    /\bexpired\b/i,
+    /\bSYN-[A-Z0-9-]+\b/i,
+    /\b\d{4}-\d{2}-\d{2}\b/,
+    /\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{4}\b/i,
+    /\b(?:Open|On Hold|Done|Pending)\b/,
+  ];
+  const deptNames = ['Training', 'Flight Operations', 'Cabin Crew', 'Compliance & Quality'];
+
+  assert.equal(syntheticJson.tasks.length, 12);
+
+  for (const task of syntheticJson.tasks) {
+    assert.ok(task.title && task.title.trim().length > 0, `${task.id} missing title`);
+    assert.ok(task.titleAr && task.titleAr.trim().length > 0, `${task.id} missing titleAr`);
+    assert.ok(task.department && deptNames.includes(task.department), `${task.id} must keep department as separate metadata`);
+    assert.ok(isValidIsoDate(task.dueDate), `${task.id} must keep valid ISO dueDate separately`);
+    assert.ok(task.status && task.status.length > 0, `${task.id} must keep status separately`);
+
+    // Rule 2 & 3: observable actionable verb + explicit deliverable + subject
+    assert.match(task.title, approvedVerbs, `${task.id} title must start with observable verb: ${task.title}`);
+    assert.match(task.title, deliverableKeywords, `${task.id} title must name concrete deliverable: ${task.title}`);
+    assert.ok(task.deliverable && task.deliverable.trim().length > 0, `${task.id} missing deliverable metadata`);
+    assert.ok(task.subject && task.subject.trim().length > 0, `${task.id} missing subject metadata`);
+    assert.ok(task.title.includes(task.subject), `${task.id} title must include subject "${task.subject}": ${task.title}`);
+
+    // Rules 1, 4, 6, 8: zero prohibited/vague wording, zero SYN IDs, zero embedded dates/statuses/departments
+    for (const pattern of prohibitedPatterns) {
+      assert.equal(pattern.test(task.title), false, `${task.id} matched prohibited pattern ${pattern}: ${task.title}`);
+    }
+    for (const dept of deptNames) {
+      assert.equal(task.title.includes(dept), false, `${task.id} must not embed department "${dept}" in title: ${task.title}`);
+    }
+
+    // Rules 4 & 5: crew-linked vs departmental deliverable separation
+    if (task.crewId) {
+      const crew = crewById.get(task.crewId);
+      assert.ok(crew, `${task.id} references unknown crewId ${task.crewId}`);
+      assert.ok(task.title.includes(`— ${crew.name}`), `${task.id} must append crew rank + full name: ${task.title}`);
+    } else {
+      assert.equal(task.title.includes('—'), false, `${task.id} departmental task must not name an individual crew suffix: ${task.title}`);
+    }
+
+    // Rule 7: detailed workspace headline combines clean title + separate dueDate without mutating title
+    const enHeadline = formatS8TaskWorkspaceHeadline(task, 'en');
+    assert.equal(enHeadline, `${task.title} — ${task.dueDate}`);
+    const arHeadline = formatS8TaskWorkspaceHeadline(task, 'ar');
+    assert.equal(arHeadline, `${task.titleAr} — ${task.dueDate}`);
+  }
 });

@@ -20,6 +20,7 @@ import {
   buildCsvDocument,
   computeS8Report,
   DEFAULT_S8_FILTERS,
+  formatS8TaskWorkspaceHeadline,
   getTaskDueState,
 } from './engine.ts';
 import { S8_I18N } from './i18n.ts';
@@ -295,7 +296,15 @@ export function S8ReportingWorkspace({
 
   const taskColumns: readonly S8Column<S8TaskRecord>[] = [
     { key: 'dept', header: isRtl ? 'الإدارة' : 'Department', render: (r) => r.department },
-    { key: 'title', header: isRtl ? 'المهمة' : 'Task', render: (r) => (isRtl && r.titleAr ? r.titleAr : r.title) },
+    {
+      key: 'title',
+      header: isRtl ? 'المهمة' : 'Task',
+      render: (r) => (
+        <span className="block max-w-xl font-medium text-slate-900">
+          {isRtl && r.titleAr ? r.titleAr : r.title}
+        </span>
+      ),
+    },
     { key: 'due', header: isRtl ? 'الاستحقاق' : 'Due Date', render: (r) => <span className="font-mono-num">{r.dueDate || r.due || '—'}</span> },
     {
       key: 'state',
@@ -629,19 +638,37 @@ export function S8ReportingWorkspace({
           getRowKey={(r) => r.id}
           isMobilePreview={isCompactFrame}
           emptyLabel={t.sections.noRecords}
-          onRowClick={(r) =>
+          onRowClick={(r) => {
+            const linkedCrew = r.crewId
+              ? activeDataset.crew.find((c) => c.id === r.crewId)
+              : undefined;
+            const crewDisplayValue = linkedCrew
+              ? isRtl
+                ? linkedCrew.nameAr || linkedCrew.name
+                : linkedCrew.name
+              : r.crewDisplay || t.taskWorkspace.departmentalScope;
             setDrillDown({
-              title: isRtl && r.titleAr ? r.titleAr : r.title,
-              subtitle: `${r.department} · ${r.id}`,
+              title: formatS8TaskWorkspaceHeadline(r, locale),
+              subtitle: `${t.taskWorkspace.workspaceHeading} · ${r.department}`,
               fields: [
-                { label: 'Status', value: r.status },
-                { label: 'Due State', value: getTaskDueState(r, report.generatedForDate) },
-                { label: 'Due Date', value: r.dueDate || r.due || '—' },
-                { label: 'Priority', value: r.priority || r.pri || 'normal' },
-                { label: 'Origin', value: r.origin || '—' },
+                {
+                  label: t.taskWorkspace.deliverableLabel,
+                  value: (isRtl ? r.deliverableAr : r.deliverable) || (isRtl && r.titleAr ? r.titleAr : r.title),
+                },
+                { label: t.taskWorkspace.subjectLabel, value: r.subject || '—' },
+                {
+                  label: t.taskWorkspace.crewLabel,
+                  value: crewDisplayValue,
+                },
+                { label: t.taskWorkspace.departmentLabel, value: r.department },
+                { label: t.taskWorkspace.dueDateLabel, value: r.dueDate || r.due || '—' },
+                { label: t.taskWorkspace.workflowStatusLabel, value: r.status },
+                { label: t.taskWorkspace.scheduleStateLabel, value: getTaskDueState(r, report.generatedForDate) },
+                { label: t.taskWorkspace.priorityLabel, value: r.priority || r.pri || 'normal' },
+                { label: t.taskWorkspace.originLabel, value: r.origin || '—' },
               ],
-            })
-          }
+            });
+          }}
         />
       );
     }

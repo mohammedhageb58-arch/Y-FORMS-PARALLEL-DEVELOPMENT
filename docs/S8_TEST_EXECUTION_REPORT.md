@@ -10,7 +10,7 @@
 
 | Verification Check | Method / Environment | Result | Scope & Explicit Distinction |
 | :--- | :--- | :---: | :--- |
-| **`npm test`** (`node --test tests/*.test.mjs`) | Automated Node.js `v22.24.0` test runner | **`24 / 24 PASS`** | `16` preserved baseline tests (`s4-fixture-integrity`, `s5-fixture-integrity`, `workspace-boundary`) + `8` new S8 unit/integration suites in `tests/s8-reporting.test.mjs`. |
+| **`npm test`** (`node --test tests/*.test.mjs`) | Automated Node.js `v22.24.0` test runner | **`25 / 25 PASS`** | `16` preserved baseline tests (`s4-fixture-integrity`, `s5-fixture-integrity`, `workspace-boundary`) + `9` S8 unit/integration suites in `tests/s8-reporting.test.mjs` (including full task-title standard verification). |
 | **`npm run lint`** (`tsc --noEmit`) | TypeScript `~5.8.0` strict check | **`PASS`** | Zero TypeScript diagnostics with `strict: true`, `noUnusedLocals: true`, `noUnusedParameters: true`. |
 | **`npm run build`** (`compile_applet` / `vite build`) | Vite `^6.2.0` production bundler | **`PASS`** | Clean production bundle generated; zero missing imports or bundler errors. |
 | **React SSR DOM Verification (`vite.ssrLoadModule`)** | Vite SSR + `react-dom/server` (`renderToStaticMarkup`) | **`PASS` (`3/3`)** | Verified live JSX output for `EN` (`dir="ltr"`, synthetic banner, `41.7%` programmes), `AR` (`dir="rtl"`, Arabic banner), and `live_partial` (`"Data unavailable"` rendered cleanly with **zero** synthetic text leakage). |
@@ -29,6 +29,7 @@
 6. **Multi-Dimensional Filtering**: Fleet (`A330`), Category (`Cabin`), Department (`Training`), Date Range, and Search Query (`SYN-3002`).
 7. **Calendar Validation & CSV Injection Defense**: Rejects `2026-02-30` and neutralizes `=CMD`, `+1+1`, `@SUM` spreadsheet payloads.
 8. **Bilingual Parity**: Verifies 100% key parity and non-empty strings between English (`en`) and Arabic (`ar`).
+9. **Task-Title Standard Compliance**: Validates all `12` synthetic tasks use observable actionable verbs + concrete deliverables + subject + realistic fictional full name/rank (when crew-linked), departmental deliverable wording (when non-individual), zero `SYN-*` IDs or `"renew"` qualification phrasing, strict separation of status/department/due date metadata, and `formatS8TaskWorkspaceHeadline` detailed workspace composition.
 
 ---
 
@@ -36,13 +37,13 @@
 
 | File Path | Verified SHA-256 |
 | :--- | :--- |
-| `src/contracts/s8-reporting.contract.ts` | `a06e220a8d5de583554cd87a36867c5bce2eb5d7eb264c6bbf991f8b1d1eb919` |
-| `src/fixtures/s8.reporting.synthetic.json` | `9c115237d9e4f9a16fcc73a4230ce4f12f2a47b2bffad1ab059c41c41704773c` |
+| `src/contracts/s8-reporting.contract.ts` | `ca4c9e0d8310a6873070589d7510c6313d530f293f4fdba9721f60754955f721` |
+| `src/fixtures/s8.reporting.synthetic.json` | `459a30e006677407d14789ae71e139ca8a2ccb6b3a26083c6325916f002be62b` |
 | `src/modules/s8-reporting/index.ts` | `c16b9cac2128811973339b4431c93ebd78653ec79854ac17660ef1b6ec2fb7d9` |
 | `src/modules/s8-reporting/adapter.ts` | `80f462b5ab492d789690484eb9a85d2e4f01cd0f648e6cb39dd7eedbd5c42166` |
-| `src/modules/s8-reporting/engine.ts` | `76e77c1f519d5e0e448d30696d48a6d0953facb260ce78bdafb3b8f297f62706` |
-| `src/modules/s8-reporting/i18n.ts` | `15d15ae10b65a72d1d5242fa9df687683fd46f8f1a4344fef5f0a39db2305554` |
-| `src/modules/s8-reporting/S8ReportingWorkspace.tsx` | `fc6475ffc7fe6ffb3b603216dbdc225d8604b18f3f1b41e367886da0ba7bc860` |
+| `src/modules/s8-reporting/engine.ts` | `00e4989018be8d52a66c0db19b290aef61649666e509cb51b5ab8831e3e0c325` |
+| `src/modules/s8-reporting/i18n.ts` | `9cac6d00fa7822a419b2639f73b97d9840e12341058ea76b4b9506fdd3076b36` |
+| `src/modules/s8-reporting/S8ReportingWorkspace.tsx` | `4015bc1869a148c079557a544856dd3648ed6196c15dfa7a62ac0f680e6fa0da` |
 | `src/modules/s8-reporting/components/S8BarChart.tsx` | `ae6800e95b6d8ae5542f40be80c81e134fbd16d26b0744b944b51412ef10f781` |
 | `src/modules/s8-reporting/components/S8DataTable.tsx` | `fe558b090fa1d90088b175dfe8532a171ad38d6499725397fd81291949e33ec6` |
 | `src/modules/s8-reporting/components/S8DrillDownDrawer.tsx` | `46b631e0b91d28ca624fcd67c4360bb0d4f2e68db636c17933d0d56b653d1e8b` |
@@ -52,8 +53,8 @@
 | `src/App.tsx` | `fa581fcc6979f72c7e2d998c2cdf7257afe4767eb64013f5c945d398c7cf5558` |
 | `src/index.css` | `c1da1677f370c6161e9e17f7c96d38f89cbcbd0aba846a94f2b56356cbe649b6` |
 | `index.html` | `264650710591898bc581bd791bb1727400f5f7a8c59d5b44ad2ec9ba6b56527a` |
-| `tests/s8-reporting.test.mjs` | `5cb24ecee5d8b518f0973dc9287d96b666ad933fc2d5a664d816476b83718374` |
+| `tests/s8-reporting.test.mjs` | `afe330b38d2165da9c100572b184e77e93e6d5ab5ff92dcecdcc1b1647af5de7` |
 | `docs/S8_INTEGRATION_GUIDE.md` | `bf7a38ebd1a852b1cac415d4750a8fcc65125c19303f276dc2112b2820edabe7` |
-| `docs/S8_POST_DEVELOPMENT_REVIEW_PACKAGE.md` | `63ce4e611c35ae21af99afbb7165ac828988190d12153eabc81b56494595b93d` |
+| `docs/S8_POST_DEVELOPMENT_REVIEW_PACKAGE.md` | `bd0c5e177106e39551af521e1b8d74aeaee472e7b8f7fb53969e6ce7753c9a09` |
 
 > Own hash of `docs/S8_TEST_EXECUTION_REPORT.md` is computed after writing and reported directly in final handoff.

@@ -32,7 +32,7 @@
 - **Contracts**: `src/contracts/s8-reporting.contract.ts` (`S8InputDataset`, `S8FilterState`, `S8ReportSnapshot`, `S8MetricDependencyNotice`)
 - **Pure Logic & Localization**:
   - `src/modules/s8-reporting/adapter.ts` (`normalizeYFormsSnapshot`, `isValidIsoDate`)
-  - `src/modules/s8-reporting/engine.ts` (`computeS8Report`, `buildCsvDocument`, `escapeCsvCell`, `getTaskDueState`)
+  - `src/modules/s8-reporting/engine.ts` (`computeS8Report`, `buildCsvDocument`, `escapeCsvCell`, `getTaskDueState`, `formatS8TaskWorkspaceHeadline`)
   - `src/modules/s8-reporting/i18n.ts` (`S8_I18N`)
 - **Reusable UI Components** (`src/modules/s8-reporting/components/`):
   - `S8KpiStrip.tsx`, `S8BarChart.tsx`, `S8DataTable.tsx`, `S8FilterBar.tsx`, `S8StateNotice.tsx`, `S8DrillDownDrawer.tsx`
@@ -42,9 +42,11 @@
 
 ---
 
-## 3. Synthetic Data & Security Checklist (`HANDOFF`)
+## 3. Synthetic Data, Task-Title Standard & Security Checklist (`HANDOFF`)
 
-- [x] Uses only synthetic fixtures (`_synthetic: true`, `_compatibility: "unverified-placeholder"`, `SYN-*` IDs, `@synthetic.yemenia-qa.invalid` domains)
+- [x] Uses only synthetic fixtures (`_synthetic: true`, `_compatibility: "unverified-placeholder"`, `SYN-*` IDs, `@synthetic.yemenia-qa.invalid` domains) with realistic fictional full names and ranks
+- [x] All 12 sample task titles comply with the Y-FORMS Training Generator standard (observable actionable verb + specific deliverable + subject + crew rank/name where applicable; zero `SYN-*` IDs, zero `"renew"` qualification phrasing, and status/department/due date kept strictly as separate metadata)
+- [x] Preserves concise short task-list rows vs. the detailed bilingual task workspace (`formatS8TaskWorkspaceHeadline` + structured deliverable/crew/metadata breakdown)
 - [x] Contains zero real crew PII, credentials, tokens, API keys, or secrets
 - [x] Contains zero invented Yemenia policies or unverified regulatory defaults
 - [x] Zero canonical files (`qa/s4/*`), DB schemas, migrations, or RBAC rules modified
@@ -57,4 +59,4 @@
 1. **Unfinished Canonical Collections (`S4`/`S5`)**: `programmes` (`2` mentions in `yforms_crew_ui_build.html`), `restrictions`, `venues.capacity`, `rooms.dailyAvailableHours`, and `S5` SLA/`gradeLocked` fields are absent or unpopulated in live `Store._db()`. Live mode displays `"Data unavailable"` on those metrics until populated.
 2. **S4 Evidence Rule Linkage (`L10151`)**: `YCrew.addTrainingEvidence` leaves `rule_id: ""`, separating verified training evidence from `YRules.evaluate()`. Live compliance relies on `trainingRecords[].evidence_ids -> evidence[].status === 'VERIFIED'`.
 3. **Host CSP / Offline Font Fallback**: `index.html` links Google Fonts (`Plus Jakarta Sans`, `DM Sans`, `IBM Plex Sans Arabic`, `IBM Plex Mono`) with `system-ui` fallbacks if offline; Claude should inspect CSP headers before bundling into the single-file HTML if offline air-gapped operation is required.
-4. **Physical Multi-Device Browser Walkthrough**: Automated Node tests (`24/24`), TypeScript lint, Vite production build, and SSR DOM rendering (`EN`/`AR`/`Live-Partial`) passed; visual verification on physical macOS/iPad/iPhone browsers remains for owner inspection via the live preview URL.
+4. **Physical Multi-Device Browser Walkthrough**: Automated Node tests (`25/25`), TypeScript lint, Vite production build, and SSR DOM rendering (`EN`/`AR`/`Live-Partial`) passed; visual verification on physical macOS/iPad/iPhone browsers remains for owner inspection via the live preview URL.

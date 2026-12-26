@@ -104,6 +104,12 @@ export interface S8TaskRecord {
   readonly titleAr?: string;
   readonly kind?: string;
   readonly department: string;
+  readonly crewId?: string;
+  readonly crewDisplay?: string;
+  readonly actionVerb?: string;
+  readonly deliverable?: string;
+  readonly deliverableAr?: string;
+  readonly subject?: string;
   readonly assignee?: string;
   readonly due?: string;
   readonly dueDate?: string;

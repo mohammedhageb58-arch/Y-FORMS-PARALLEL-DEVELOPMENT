@@ -55,6 +55,6 @@
 | `index.html` | `264650710591898bc581bd791bb1727400f5f7a8c59d5b44ad2ec9ba6b56527a` |
 | `tests/s8-reporting.test.mjs` | `afe330b38d2165da9c100572b184e77e93e6d5ab5ff92dcecdcc1b1647af5de7` |
 | `docs/S8_INTEGRATION_GUIDE.md` | `bf7a38ebd1a852b1cac415d4750a8fcc65125c19303f276dc2112b2820edabe7` |
-| `docs/S8_POST_DEVELOPMENT_REVIEW_PACKAGE.md` | `bd0c5e177106e39551af521e1b8d74aeaee472e7b8f7fb53969e6ce7753c9a09` |
+| `docs/S8_POST_DEVELOPMENT_REVIEW_PACKAGE.md` | `4458d933f95b24d7deeacee4e4dd2fd48864d0009bb9101250b90824dfe2f530` |
 
 > Own hash of `docs/S8_TEST_EXECUTION_REPORT.md` is computed after writing and reported directly in final handoff.

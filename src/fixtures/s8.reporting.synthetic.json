@@ -1,0 +1,210 @@
+{
+  "_synthetic": true,
+  "_compatibility": "unverified-placeholder",
+  "schemaVersion": "0.1.0-s8-synthetic",
+  "datasetLabel": "SYN-YFORMS-OPS-2026Q4 (Synthetic Interconnected Training Dataset)",
+  "datasetLabelAr": "بيانات تدريبية اصطناعية مترابطة لاختبار التقارير",
+  "asOfDate": "2026-12-26",
+  "fleets": [
+    { "id": "fl1", "code": "A320", "name": "Airbus A320", "active": "Yes" },
+    { "id": "fl2", "code": "A330", "name": "Airbus A330", "active": "Yes" }
+  ],
+  "departments": [
+    { "id": "dept-trn", "name": "Training", "nameAr": "التدريب" },
+    { "id": "dept-flt", "name": "Flight Operations", "nameAr": "عمليات الطيران" },
+    { "id": "dept-cab", "name": "Cabin Crew", "nameAr": "الضيافة الجوية" },
+    { "id": "dept-qa", "name": "Compliance & Quality", "nameAr": "الجودة والامتثال" }
+  ],
+  "courses": [
+    { "id": "crs-101", "code": "C101", "name": "A320 Recurrent Ground", "validity": "12" },
+    { "id": "crs-102", "code": "C102", "name": "A330 Recurrent Ground", "validity": "12" },
+    { "id": "crs-103", "code": "C103", "name": "CRM", "validity": "12" },
+    { "id": "crs-104", "code": "C104", "name": "Dangerous Goods", "validity": "24" },
+    { "id": "crs-105", "code": "C105", "name": "SEP Cabin Recurrent", "validity": "12" },
+    { "id": "crs-106", "code": "C106", "name": "Dispatch Recurrency", "validity": "12" }
+  ],
+  "crew": [
+    { "id": "SYN-C01", "staffId": "SYN-1001", "name": "Capt. Tariq Al-Synthetic", "nameAr": "كابتن طارق التجريبي", "rank": "CAPT", "group": "Flight", "fleet": "A320", "base": "ADE", "status": "Active", "email": "syn1001@synthetic.yemenia-qa.invalid", "creds": [{ "name": "LPC A320", "no": "SYN-LIC-01", "expiry": "2027-05-15" }] },
+    { "id": "SYN-C02", "staffId": "SYN-1002", "name": "Capt. Mansoor Al-Test", "nameAr": "كابتن منصور الاختباري", "rank": "CAPT", "group": "Flight", "fleet": "A320", "base": "ADE", "status": "Active", "email": "syn1002@synthetic.yemenia-qa.invalid" },
+    { "id": "SYN-C03", "staffId": "SYN-1003", "name": "F/O Khalid Al-Sample", "nameAr": "ضابط أول خالد النموذجي", "rank": "F/O", "group": "Flight", "fleet": "A320", "base": "CAI", "status": "Active", "email": "syn1003@synthetic.yemenia-qa.invalid" },
+    { "id": "SYN-C04", "staffId": "SYN-1004", "name": "F/O Omar Al-Fixture", "nameAr": "ضابط أول عمر الافتراضي", "rank": "F/O", "group": "Flight", "fleet": "A320", "base": "ADE", "status": "Active", "email": "syn1004@synthetic.yemenia-qa.invalid" },
+    { "id": "SYN-C05", "staffId": "SYN-1005", "name": "Capt. Adel Al-Sim", "nameAr": "كابتن عادل المحاكاة", "rank": "CAPT", "group": "Flight", "fleet": "A330", "base": "AMM", "status": "Active", "email": "syn1005@synthetic.yemenia-qa.invalid" },
+    { "id": "SYN-C06", "staffId": "SYN-1006", "name": "F/O Ziad Al-Demo", "nameAr": "ضابط أول زياد التجريبي", "rank": "F/O", "group": "Flight", "fleet": "A330", "base": "AMM", "status": "Active", "email": "syn1006@synthetic.yemenia-qa.invalid" },
+    { "id": "SYN-C07", "staffId": "SYN-1007", "name": "Capt. Rami Al-Mock", "nameAr": "كابتن رامي التجريبي", "rank": "CAPT", "group": "Flight", "fleet": "A330", "base": "ADE", "status": "Suspended", "email": "syn1007@synthetic.yemenia-qa.invalid" },
+    { "id": "SYN-C08", "staffId": "SYN-1008", "name": "F/O Hani Al-Eval", "nameAr": "ضابط أول هاني التقييمي", "rank": "F/O", "group": "Flight", "fleet": "A320", "base": "ADE", "status": "Active", "email": "syn1008@synthetic.yemenia-qa.invalid" },
+    { "id": "SYN-C09", "staffId": "SYN-2001", "name": "Purser Reem Al-Synthetic", "nameAr": "مضيفة أولى ريم التجريبية", "rank": "PURS", "group": "Cabin", "fleet": "A320", "base": "ADE", "status": "Active", "email": "syn2001@synthetic.yemenia-qa.invalid" },
+    { "id": "SYN-C10", "staffId": "SYN-2002", "name": "F/A Salma Al-Test", "nameAr": "مضيفة سلمى الاختبارية", "rank": "F/A", "group": "Cabin", "fleet": "A320", "base": "ADE", "status": "Active", "email": "syn2002@synthetic.yemenia-qa.invalid" },
+    { "id": "SYN-C11", "staffId": "SYN-2003", "name": "Purser Lamia Al-Sample", "nameAr": "مضيفة أولى لمياء النموذجية", "rank": "PURS", "group": "Cabin", "fleet": "A330", "base": "CAI", "status": "Active", "email": "syn2003@synthetic.yemenia-qa.invalid" },
+    { "id": "SYN-C12", "staffId": "SYN-2004", "name": "F/A Noura Al-Demo", "nameAr": "مضيفة نورة التجريبية", "rank": "F/A", "group": "Cabin", "fleet": "A330", "base": "ADE", "status": "Active", "email": "syn2004@synthetic.yemenia-qa.invalid" },
+    { "id": "SYN-C13", "staffId": "SYN-2005", "name": "F/A Dalia Al-Fixture", "nameAr": "مضيفة داليا الافتراضية", "rank": "F/A", "group": "Cabin", "fleet": "A320", "base": "ADE", "status": "Active", "email": "syn2005@synthetic.yemenia-qa.invalid" },
+    { "id": "SYN-C14", "staffId": "SYN-3001", "name": "Disp. Sami Al-Synthetic", "nameAr": "مرحل جوي سامي التجريبي", "rank": "F/D DISP", "group": "Ground", "fleet": "A320", "base": "ADE", "status": "Active", "email": "syn3001@synthetic.yemenia-qa.invalid" },
+    { "id": "SYN-C15", "staffId": "SYN-3002", "name": "Eng. Yasser Al-Test", "nameAr": "مهندس ياسر الاختباري", "rank": "G/E ENG", "group": "Ground", "fleet": "A330", "base": "ADE", "status": "Active", "email": "syn3002@synthetic.yemenia-qa.invalid" },
+    { "id": "SYN-C16", "staffId": "SYN-3003", "name": "Disp. Walid Al-Mock", "nameAr": "مرحل جوي وليد التجريبي", "rank": "F/D DISP", "group": "Ground", "fleet": "A330", "base": "CAI", "status": "Active", "email": "syn3003@synthetic.yemenia-qa.invalid" }
+  ],
+  "assignments": [
+    { "id": "SYN-A01", "crew_id": "SYN-C01", "kind": "RANK", "value": "CAPT", "from": "2023-01-01", "to": "" },
+    { "id": "SYN-A02", "crew_id": "SYN-C01", "kind": "AIRCRAFT_TYPE", "value": "A320", "from": "2023-01-01", "to": "" },
+    { "id": "SYN-A03", "crew_id": "SYN-C05", "kind": "RANK", "value": "CAPT", "from": "2022-06-01", "to": "" },
+    { "id": "SYN-A04", "crew_id": "SYN-C05", "kind": "AIRCRAFT_TYPE", "value": "A330", "from": "2022-06-01", "to": "" }
+  ],
+  "trainingRecords": [
+    { "id": "SYN-TR-01", "crew_id": "SYN-C01", "name": "Class 1 Medical", "kind": "CREDENTIAL", "completed": "2026-06-15", "expiry": "2027-06-15", "evidence_ids": ["SYN-EV-01"] },
+    { "id": "SYN-TR-02", "crew_id": "SYN-C01", "name": "A320 Recurrent Ground", "kind": "COURSE", "completed": "2026-04-10", "expiry": "2027-04-30", "course_id": "crs-101", "evidence_ids": ["SYN-EV-02"] },
+    { "id": "SYN-TR-03", "crew_id": "SYN-C02", "name": "A320 LPC Simulator", "kind": "SIMULATOR", "completed": "2026-07-10", "expiry": "2027-01-10", "evidence_ids": ["SYN-EV-03"] },
+    { "id": "SYN-TR-04", "crew_id": "SYN-C02", "name": "CRM", "kind": "COURSE", "completed": "2025-12-01", "expiry": "2026-12-10", "course_id": "crs-103", "evidence_ids": ["SYN-EV-04"] },
+    { "id": "SYN-TR-05", "crew_id": "SYN-C03", "name": "Class 1 Medical", "kind": "CREDENTIAL", "completed": "2026-02-01", "expiry": "2027-02-01", "evidence_ids": ["SYN-EV-05"] },
+    { "id": "SYN-TR-06", "crew_id": "SYN-C03", "name": "Dangerous Goods", "kind": "COURSE", "completed": "2024-11-15", "expiry": "2026-11-30", "course_id": "crs-104", "evidence_ids": [] },
+    { "id": "SYN-TR-07", "crew_id": "SYN-C04", "name": "A320 Recurrent Ground", "kind": "COURSE", "completed": "2026-10-01", "expiry": "2027-10-31", "course_id": "crs-101", "evidence_ids": ["SYN-EV-06"] },
+    { "id": "SYN-TR-08", "crew_id": "SYN-C04", "name": "ELP Aviation English", "kind": "CREDENTIAL", "completed": "2023-03-01", "expiry": "2027-03-15", "evidence_ids": ["SYN-EV-07"] },
+    { "id": "SYN-TR-09", "crew_id": "SYN-C05", "name": "A330 LPC Simulator", "kind": "SIMULATOR", "completed": "2026-08-05", "expiry": "2027-02-05", "evidence_ids": ["SYN-EV-08"] },
+    { "id": "SYN-TR-10", "crew_id": "SYN-C05", "name": "A330 Recurrent Ground", "kind": "COURSE", "completed": "2026-03-15", "expiry": "2027-03-31", "course_id": "crs-102", "evidence_ids": ["SYN-EV-09"] },
+    { "id": "SYN-TR-11", "crew_id": "SYN-C06", "name": "CRM", "kind": "COURSE", "completed": "2026-01-12", "expiry": "2027-01-20", "course_id": "crs-103", "evidence_ids": ["SYN-EV-10"] },
+    { "id": "SYN-TR-12", "crew_id": "SYN-C07", "name": "A330 LPC Simulator", "kind": "SIMULATOR", "completed": "2025-11-20", "expiry": "2026-11-20", "evidence_ids": ["SYN-EV-11"] },
+    { "id": "SYN-TR-13", "crew_id": "SYN-C08", "name": "A320 Recurrent Ground", "kind": "COURSE", "completed": "2026-09-12", "expiry": "2027-09-30", "course_id": "crs-101", "evidence_ids": ["SYN-EV-12"] },
+    { "id": "SYN-TR-14", "crew_id": "SYN-C09", "name": "SEP Cabin Recurrent", "kind": "COURSE", "completed": "2026-01-05", "expiry": "2027-01-18", "course_id": "crs-105", "evidence_ids": ["SYN-EV-13"] },
+    { "id": "SYN-TR-15", "crew_id": "SYN-C10", "name": "SEP Cabin Recurrent", "kind": "COURSE", "completed": "2025-12-15", "expiry": "2026-12-18", "course_id": "crs-105", "evidence_ids": [] },
+    { "id": "SYN-TR-16", "crew_id": "SYN-C11", "name": "Cabin Medical First Aid", "kind": "COURSE", "completed": "2026-04-20", "expiry": "2027-04-20", "evidence_ids": ["SYN-EV-14"] },
+    { "id": "SYN-TR-17", "crew_id": "SYN-C12", "name": "SEP Cabin Recurrent", "kind": "COURSE", "completed": "2026-02-25", "expiry": "2027-02-28", "course_id": "crs-105", "evidence_ids": ["SYN-EV-15"] },
+    { "id": "SYN-TR-18", "crew_id": "SYN-C13", "name": "Dangerous Goods", "kind": "COURSE", "completed": "2026-05-01", "expiry": "2028-05-01", "course_id": "crs-104", "evidence_ids": ["SYN-EV-16"] },
+    { "id": "SYN-TR-19", "crew_id": "SYN-C14", "name": "Dispatch Recurrency", "kind": "COURSE", "completed": "2025-12-10", "expiry": "2026-12-22", "course_id": "crs-106", "evidence_ids": ["SYN-EV-17"] },
+    { "id": "SYN-TR-20", "crew_id": "SYN-C15", "name": "Dangerous Goods", "kind": "COURSE", "completed": "2026-03-01", "expiry": "2028-03-01", "course_id": "crs-104", "evidence_ids": ["SYN-EV-18"] },
+    { "id": "SYN-TR-21", "crew_id": "SYN-C16", "name": "Dispatch Recurrency", "kind": "COURSE", "completed": "2026-01-20", "expiry": "2027-01-25", "course_id": "crs-106", "evidence_ids": [] },
+    { "id": "SYN-TR-22", "crew_id": "SYN-C99-ORPHAN", "name": "Orphaned Simulator Slot", "kind": "SIMULATOR", "completed": "2026-08-01", "expiry": "2027-02-01", "evidence_ids": [] }
+  ],
+  "evidence": [
+    { "id": "SYN-EV-01", "subject_ref": { "kind": "CREW", "id": "SYN-C01" }, "training_id": "SYN-TR-01", "document_ref": "SYN-MED-2026-001", "completed_date": "2026-06-15", "expiry": "2027-06-15", "status": "VERIFIED" },
+    { "id": "SYN-EV-02", "subject_ref": { "kind": "CREW", "id": "SYN-C01" }, "training_id": "SYN-TR-02", "document_ref": "SYN-ATT-2026-102", "completed_date": "2026-04-10", "expiry": "2027-04-30", "status": "VERIFIED" },
+    { "id": "SYN-EV-03", "subject_ref": { "kind": "CREW", "id": "SYN-C02" }, "training_id": "SYN-TR-03", "document_ref": "SYN-SIM-2026-088", "completed_date": "2026-07-10", "expiry": "2027-01-10", "status": "VERIFIED" },
+    { "id": "SYN-EV-04", "subject_ref": { "kind": "CREW", "id": "SYN-C02" }, "training_id": "SYN-TR-04", "document_ref": "SYN-CRM-2025-219", "completed_date": "2025-12-01", "expiry": "2026-12-10", "status": "RECORDED" },
+    { "id": "SYN-EV-05", "subject_ref": { "kind": "CREW", "id": "SYN-C03" }, "training_id": "SYN-TR-05", "document_ref": "SYN-MED-2026-014", "completed_date": "2026-02-01", "expiry": "2027-02-01", "status": "VERIFIED" },
+    { "id": "SYN-EV-06", "subject_ref": { "kind": "CREW", "id": "SYN-C04" }, "training_id": "SYN-TR-07", "document_ref": "SYN-ATT-2026-205", "completed_date": "2026-10-01", "expiry": "2027-10-31", "status": "RECORDED" },
+    { "id": "SYN-EV-07", "subject_ref": { "kind": "CREW", "id": "SYN-C04" }, "training_id": "SYN-TR-08", "document_ref": "SYN-ELP-2023-031", "completed_date": "2023-03-01", "expiry": "2027-03-15", "status": "VERIFIED" },
+    { "id": "SYN-EV-08", "subject_ref": { "kind": "CREW", "id": "SYN-C05" }, "training_id": "SYN-TR-09", "document_ref": "SYN-SIM-2026-041", "completed_date": "2026-08-05", "expiry": "2027-02-05", "status": "VERIFIED" },
+    { "id": "SYN-EV-09", "subject_ref": { "kind": "CREW", "id": "SYN-C05" }, "training_id": "SYN-TR-10", "document_ref": "SYN-ATT-2026-044", "completed_date": "2026-03-15", "expiry": "2027-03-31", "status": "VERIFIED" },
+    { "id": "SYN-EV-10", "subject_ref": { "kind": "CREW", "id": "SYN-C06" }, "training_id": "SYN-TR-11", "document_ref": "SYN-CRM-2026-091", "completed_date": "2026-01-12", "expiry": "2027-01-20", "status": "REJECTED" },
+    { "id": "SYN-EV-11", "subject_ref": { "kind": "CREW", "id": "SYN-C07" }, "training_id": "SYN-TR-12", "document_ref": "SYN-SIM-2025-110", "completed_date": "2025-11-20", "expiry": "2026-11-20", "status": "VERIFIED" },
+    { "id": "SYN-EV-12", "subject_ref": { "kind": "CREW", "id": "SYN-C08" }, "training_id": "SYN-TR-13", "document_ref": "SYN-ATT-2026-309", "completed_date": "2026-09-12", "expiry": "2027-09-30", "status": "VERIFIED" },
+    { "id": "SYN-EV-13", "subject_ref": { "kind": "CREW", "id": "SYN-C09" }, "training_id": "SYN-TR-14", "document_ref": "SYN-SEP-2026-012", "completed_date": "2026-01-05", "expiry": "2027-01-18", "status": "VERIFIED" },
+    { "id": "SYN-EV-14", "subject_ref": { "kind": "CREW", "id": "SYN-C11" }, "training_id": "SYN-TR-16", "document_ref": "SYN-AID-2026-077", "completed_date": "2026-04-20", "expiry": "2027-04-20", "status": "VERIFIED" },
+    { "id": "SYN-EV-15", "subject_ref": { "kind": "CREW", "id": "SYN-C12" }, "training_id": "SYN-TR-17", "document_ref": "SYN-SEP-2026-054", "completed_date": "2026-02-25", "expiry": "2027-02-28", "status": "RECORDED" },
+    { "id": "SYN-EV-16", "subject_ref": { "kind": "CREW", "id": "SYN-C13" }, "training_id": "SYN-TR-18", "document_ref": "SYN-DGR-2026-028", "completed_date": "2026-05-01", "expiry": "2028-05-01", "status": "VERIFIED" },
+    { "id": "SYN-EV-17", "subject_ref": { "kind": "CREW", "id": "SYN-C14" }, "training_id": "SYN-TR-19", "document_ref": "SYN-DSP-2025-018", "completed_date": "2025-12-10", "expiry": "2026-12-22", "status": "VERIFIED" },
+    { "id": "SYN-EV-18", "subject_ref": { "kind": "CREW", "id": "SYN-C15" }, "training_id": "SYN-TR-20", "document_ref": "SYN-DGR-2026-083", "completed_date": "2026-03-01", "expiry": "2028-03-01", "status": "VERIFIED" }
+  ],
+  "qualStates": [
+    { "id": "SYN-QS-01", "subject_ref": { "kind": "CREW", "id": "SYN-C04" }, "rule_id": "SYN.A320.RECURRENT", "proposed_status": "ELIGIBLE", "approval": { "state": "PROPOSED" } },
+    { "id": "SYN-QS-02", "subject_ref": { "kind": "CREW", "id": "SYN-C06" }, "rule_id": "SYN.CRM.ANNUAL", "proposed_status": "AWAITING_VERIFICATION", "approval": { "state": "PROPOSED" } },
+    { "id": "SYN-QS-03", "subject_ref": { "kind": "CREW", "id": "SYN-C01" }, "rule_id": "SYN.MED.CLASS1", "proposed_status": "ELIGIBLE", "qualification_status": "ELIGIBLE", "approval": { "state": "APPROVED", "by": "SYN-ADM-1", "at": "2026-06-16T09:00:00Z" } }
+  ],
+  "rules": [
+    { "id": "SYN-R-01", "rule_id": "SYN.MED.CLASS1", "title": "Class 1 Medical Validity", "status": "SYNTHETIC_DEMO" },
+    { "id": "SYN-R-02", "rule_id": "SYN.A320.RECURRENT", "title": "A320 Recurrent Ground", "status": "SYNTHETIC_DEMO" },
+    { "id": "SYN-R-03", "rule_id": "SYN.CRM.ANNUAL", "title": "CRM Recurrent", "status": "SYNTHETIC_DEMO" }
+  ],
+  "programmes": [
+    {
+      "id": "SYN-PRG-01",
+      "code": "PRG-A320-TRANS",
+      "title": "A320 Command Upgrade & Transition",
+      "titleAr": "برنامج تأهيل وترقية قائد طائرة A320",
+      "category": "Flight",
+      "fleet": "A320",
+      "enrolledCrewIds": ["SYN-C01", "SYN-C02", "SYN-C03", "SYN-C04", "SYN-C08"],
+      "completedCrewIds": ["SYN-C01", "SYN-C04"],
+      "inProgressCrewIds": ["SYN-C02", "SYN-C03"],
+      "targetDate": "2027-02-15"
+    },
+    {
+      "id": "SYN-PRG-02",
+      "code": "PRG-A330-REC",
+      "title": "A330 Annual Line & FSS Currency",
+      "titleAr": "برنامج المراجعة السنوية والمحاكاة A330",
+      "category": "Flight",
+      "fleet": "A330",
+      "enrolledCrewIds": ["SYN-C05", "SYN-C06", "SYN-C07"],
+      "completedCrewIds": ["SYN-C05"],
+      "inProgressCrewIds": ["SYN-C06"],
+      "targetDate": "2027-01-31"
+    },
+    {
+      "id": "SYN-PRG-03",
+      "code": "PRG-CAB-SEP26",
+      "title": "Cabin Safety & Emergency Procedures 2026",
+      "titleAr": "برنامج السلامة والطوارئ لطاقم الضيافة 2026",
+      "category": "Cabin",
+      "fleet": "ALL",
+      "enrolledCrewIds": ["SYN-C09", "SYN-C10", "SYN-C11", "SYN-C12", "SYN-C13"],
+      "completedCrewIds": ["SYN-C09", "SYN-C11", "SYN-C13"],
+      "inProgressCrewIds": ["SYN-C12"],
+      "targetDate": "2027-01-15"
+    },
+    {
+      "id": "SYN-PRG-04",
+      "code": "PRG-GND-DGR",
+      "title": "Dispatch & Dangerous Goods Compliance",
+      "titleAr": "برنامج المرحلين الجويين والبضائع الخطرة",
+      "category": "Ground",
+      "fleet": "ALL",
+      "enrolledCrewIds": ["SYN-C14", "SYN-C15", "SYN-C16"],
+      "completedCrewIds": ["SYN-C15"],
+      "inProgressCrewIds": ["SYN-C14"],
+      "targetDate": "2027-01-20"
+    }
+  ],
+  "rooms": [
+    { "id": "SYN-RM-01", "name": "Aden Classroom 1", "capacity": 20, "resourceType": "Classroom", "dailyAvailableHours": 8 },
+    { "id": "SYN-RM-02", "name": "Aden Classroom 2", "capacity": 16, "resourceType": "Classroom", "dailyAvailableHours": 8 },
+    { "id": "SYN-RM-03", "name": "VACBI Room", "capacity": 8, "resourceType": "VACBI", "dailyAvailableHours": 8 },
+    { "id": "SYN-RM-04", "name": "Cairo FSS Bay A320", "capacity": 4, "resourceType": "FSS_Simulator", "dailyAvailableHours": 12 },
+    { "id": "SYN-RM-05", "name": "Amman FSS Bay A330", "capacity": 4, "resourceType": "FSS_Simulator", "dailyAvailableHours": 12 }
+  ],
+  "venues": [
+    { "id": "SYN-VN-01", "name": "SYNTH-FSS-Cairo Centre", "type": "Simulator (FSS) centre", "city": "Cairo", "country": "Egypt", "capacity": 4 },
+    { "id": "SYN-VN-02", "name": "SYNTH-FSS-Amman Centre", "type": "Simulator (FSS) centre", "city": "Amman", "country": "Jordan", "capacity": 4 }
+  ],
+  "sessions": [
+    { "id": "SYN-SES-01", "date": "2026-12-08", "start": "08:00", "end": "13:00", "room": "Aden Classroom 1", "course": "A320 Recurrent Ground", "instructor": "Capt. Tariq Al-Synthetic (TRI)", "trainees": 14, "fleet": "A320", "status": "Completed", "resourceType": "Classroom" },
+    { "id": "SYN-SES-02", "date": "2026-12-10", "start": "08:00", "end": "12:00", "room": "Cairo FSS Bay A320", "course": "A320 LPC Simulator", "instructor": "Capt. Tariq Al-Synthetic (TRI)", "trainees": 4, "fleet": "A320", "status": "Completed", "resourceType": "FSS_Simulator" },
+    { "id": "SYN-SES-03", "date": "2026-12-12", "start": "13:00", "end": "17:00", "room": "Cairo FSS Bay A320", "course": "A320 OPC Simulator", "instructor": "Capt. Tariq Al-Synthetic (TRI)", "trainees": 3, "fleet": "A320", "status": "Completed", "resourceType": "FSS_Simulator" },
+    { "id": "SYN-SES-04", "date": "2026-12-15", "start": "09:00", "end": "13:00", "room": "VACBI Room", "course": "CRM", "instructor": "Purser Reem Al-Synthetic (CRM)", "trainees": 7, "fleet": "A320", "status": "Completed", "resourceType": "VACBI" },
+    { "id": "SYN-SES-05", "date": "2026-12-18", "start": "08:00", "end": "14:00", "room": "Amman FSS Bay A330", "course": "A330 LPC Simulator", "instructor": "Capt. Adel Al-Sim (TRE)", "trainees": 4, "fleet": "A330", "status": "Completed", "resourceType": "FSS_Simulator" },
+    { "id": "SYN-SES-06", "date": "2026-12-20", "start": "08:00", "end": "13:00", "room": "Aden Classroom 2", "course": "SEP Cabin Recurrent", "instructor": "Purser Reem Al-Synthetic (CRM)", "trainees": 12, "fleet": "A320", "status": "Completed", "resourceType": "Classroom" },
+    { "id": "SYN-SES-07", "date": "2026-12-22", "start": "09:00", "end": "15:00", "room": "Aden Classroom 1", "course": "Dangerous Goods", "instructor": "Eng. Yasser Al-Test (DGR)", "trainees": 11, "fleet": "A330", "status": "Completed", "resourceType": "Classroom" },
+    { "id": "SYN-SES-08", "date": "2026-12-27", "start": "08:00", "end": "14:00", "room": "Cairo FSS Bay A320", "course": "A320 Remedial Simulator", "instructor": "Capt. Tariq Al-Synthetic (TRI)", "trainees": 2, "fleet": "A320", "status": "Scheduled", "resourceType": "FSS_Simulator" },
+    { "id": "SYN-SES-09", "date": "2026-12-28", "start": "08:00", "end": "13:00", "room": "Aden Classroom 1", "course": "Dispatch Recurrency", "instructor": "Disp. Sami Al-Synthetic (FDO)", "trainees": 6, "fleet": "A320", "status": "Scheduled", "resourceType": "Classroom" },
+    { "id": "SYN-SES-10", "date": "2026-12-29", "start": "14:00", "end": "18:00", "room": "Cairo FSS Bay A320", "course": "A320 Line Check Prep", "instructor": "Capt. Tariq Al-Synthetic (TRI)", "trainees": 4, "fleet": "A320", "status": "Scheduled", "resourceType": "FSS_Simulator" },
+    { "id": "SYN-SES-11", "date": "2026-12-30", "start": "08:00", "end": "14:00", "room": "Amman FSS Bay A330", "course": "A330 OPC Simulator", "instructor": "Capt. Adel Al-Sim (TRE)", "trainees": 4, "fleet": "A330", "status": "Scheduled", "resourceType": "FSS_Simulator" },
+    { "id": "SYN-SES-12", "date": "2026-12-31", "start": "09:00", "end": "13:00", "room": "Cairo FSS Bay A320", "course": "A320 Abnormal Handling", "instructor": "Capt. Tariq Al-Synthetic (TRI)", "trainees": 4, "fleet": "A320", "status": "Scheduled", "resourceType": "FSS_Simulator" }
+  ],
+  "fssReqs": [
+    { "id": "SYN-FSSREQ-01", "providerId": "SYN-VN-01", "crewId": "SYN-C03", "desc": "A320 Remedial FSS Slot", "need": "2026-12-28", "status": "Confirmed" },
+    { "id": "SYN-FSSREQ-02", "providerId": "SYN-VN-02", "crewId": "SYN-C07", "desc": "A330 Requalification FSS Block", "need": "2026-12-20", "status": "Overdue" },
+    { "id": "SYN-FSSREQ-03", "providerId": "SYN-VN-01", "crewId": "SYN-C02", "desc": "A320 LPC Simulator Slot", "need": "2027-01-10", "status": "Requested" }
+  ],
+  "testResults": [
+    { "id": "SYN-ASM-01", "crewId": "SYN-C01", "testCode": "T-A320-LPC", "testName": "A320 LPC Simulator Check", "domain": "Simulator", "date": "2026-12-10", "evaluator": "Capt. Tariq Al-Synthetic (TRI)", "score": 94, "outcome": "PASS", "attempt": 1, "retake": false, "fleet": "A320" },
+    { "id": "SYN-ASM-02", "crewId": "SYN-C03", "testCode": "T-A320-OPC", "testName": "A320 OPC Simulator Check", "domain": "Simulator", "date": "2026-12-12", "evaluator": "Capt. Tariq Al-Synthetic (TRI)", "score": 58, "outcome": "FAIL", "attempt": 1, "retake": false, "fleet": "A320", "remedialScheduled": true },
+    { "id": "SYN-ASM-03", "crewId": "SYN-C04", "testCode": "T-A320-GND", "testName": "A320 Systems Written Exam", "domain": "Ground", "date": "2026-12-08", "evaluator": "Capt. Tariq Al-Synthetic (TRI)", "score": 88, "outcome": "PASS", "attempt": 1, "retake": false, "fleet": "A320" },
+    { "id": "SYN-ASM-04", "crewId": "SYN-C05", "testCode": "T-A330-LPC", "testName": "A330 LPC Simulator Check", "domain": "Simulator", "date": "2026-12-18", "evaluator": "Capt. Adel Al-Sim (TRE)", "score": 91, "outcome": "PASS", "attempt": 1, "retake": false, "fleet": "A330" },
+    { "id": "SYN-ASM-05", "crewId": "SYN-C06", "testCode": "T-CRM-REC", "testName": "CRM Operational Scenario", "domain": "CRM", "date": "2026-12-15", "evaluator": "Purser Reem Al-Synthetic (CRM)", "score": 63, "outcome": "REMEDIAL_REQUIRED", "attempt": 1, "retake": false, "fleet": "A330", "remedialScheduled": false },
+    { "id": "SYN-ASM-06", "crewId": "SYN-C07", "testCode": "T-A330-LPC", "testName": "A330 Requalification Check", "domain": "Simulator", "date": "2026-12-19", "evaluator": "Capt. Adel Al-Sim (TRE)", "score": 54, "outcome": "FAIL", "attempt": 2, "retake": true, "fleet": "A330", "remedialScheduled": false },
+    { "id": "SYN-ASM-07", "crewId": "SYN-C09", "testCode": "T-CAB-SEP", "testName": "SEP Cabin Practical Drill", "domain": "Cabin Safety", "date": "2026-12-20", "evaluator": "Purser Reem Al-Synthetic (CRM)", "score": 96, "outcome": "PASS", "attempt": 1, "retake": false, "fleet": "A320" },
+    { "id": "SYN-ASM-08", "crewId": "SYN-C10", "testCode": "T-CAB-SEP", "testName": "SEP Cabin Practical Drill", "domain": "Cabin Safety", "date": "2026-12-20", "evaluator": "Purser Reem Al-Synthetic (CRM)", "score": 81, "outcome": "PASS", "attempt": 2, "retake": true, "fleet": "A320" },
+    { "id": "SYN-ASM-09", "crewId": "SYN-C14", "testCode": "T-GND-DSP", "testName": "Flight Dispatch Assessment", "domain": "Dispatch", "date": "2026-12-14", "evaluator": "Eng. Yasser Al-Test (DGR)", "score": 61, "outcome": "FAIL", "attempt": 1, "retake": false, "fleet": "A320", "remedialScheduled": false },
+    { "id": "SYN-ASM-10", "crewId": "SYN-C15", "testCode": "T-GND-DGR", "testName": "Dangerous Goods Cat-6 Exam", "domain": "Dangerous Goods", "date": "2026-12-22", "evaluator": "Eng. Yasser Al-Test (DGR)", "score": 92, "outcome": "PASS", "attempt": 1, "retake": false, "fleet": "A330" }
+  ],
+  "tasks": [
+    { "id": "SYN-TSK-01", "title": "Renew Dangerous Goods for SYN-1003 (expired 2026-11-30)", "kind": "expired", "department": "Training", "dueDate": "2026-12-05", "priority": "high", "status": "Open", "done": false, "createdAt": "2026-11-25T08:00:00Z", "origin": "RULES_ENGINE" },
+    { "id": "SYN-TSK-02", "title": "Renew CRM for SYN-1002 (expired 2026-12-10)", "kind": "expired", "department": "Training", "dueDate": "2026-12-12", "priority": "high", "status": "Open", "done": false, "createdAt": "2026-12-01T08:00:00Z", "origin": "RULES_ENGINE" },
+    { "id": "SYN-TSK-03", "title": "Verify CRM evidence upload SYN-EV-04", "kind": "forms", "department": "Compliance & Quality", "dueDate": "2026-12-18", "priority": "high", "status": "Open", "done": false, "createdAt": "2026-12-11T09:00:00Z", "origin": "RULES_ENGINE" },
+    { "id": "SYN-TSK-04", "title": "Schedule Remedial A330 Requalification FSS for SYN-1007", "kind": "plan", "department": "Flight Operations", "dueDate": "2026-12-21", "priority": "high", "status": "Open", "done": false, "createdAt": "2026-12-19T11:00:00Z", "origin": "BRAIN" },
+    { "id": "SYN-TSK-05", "title": "Obtain SEP Cabin Evidence for SYN-2002", "kind": "forms", "department": "Cabin Crew", "dueDate": "2026-12-20", "priority": "high", "status": "On Hold", "done": false, "createdAt": "2026-12-16T10:00:00Z", "origin": "RULES_ENGINE" },
+    { "id": "SYN-TSK-06", "title": "Review Dispatch Recurrency overdue status for SYN-3001", "kind": "expired", "department": "Training", "dueDate": "2026-12-23", "priority": "high", "status": "Open", "done": false, "createdAt": "2026-12-15T07:00:00Z", "origin": "RULES_ENGINE" },
+    { "id": "SYN-TSK-07", "title": "Investigate rejected CRM certificate SYN-EV-10 (SYN-1006)", "kind": "forms", "department": "Compliance & Quality", "dueDate": "2026-12-24", "priority": "normal", "status": "Open", "done": false, "createdAt": "2026-12-17T12:00:00Z", "origin": "RULES_ENGINE" },
+    { "id": "SYN-TSK-08", "title": "Plan A320 LPC renewal batch (Jan 2027)", "kind": "plan", "department": "Training", "dueDate": "2027-01-05", "priority": "normal", "status": "Open", "done": false, "createdAt": "2026-12-20T08:00:00Z", "origin": "RULES_ENGINE" },
+    { "id": "SYN-TSK-09", "title": "Confirm Cabin First Aid annual roster", "kind": "plan", "department": "Cabin Crew", "dueDate": "2027-01-12", "priority": "normal", "status": "Open", "done": false, "createdAt": "2026-12-22T09:00:00Z", "origin": "manual" },
+    { "id": "SYN-TSK-10", "title": "Assign Amman FSS examiner standby", "kind": "plan", "department": "Flight Operations", "dueDate": "2027-01-08", "priority": "normal", "status": "On Hold", "done": false, "createdAt": "2026-12-21T10:00:00Z", "origin": "manual" },
+    { "id": "SYN-TSK-11", "title": "Verify Class 1 Medical for SYN-1001", "kind": "forms", "department": "Compliance & Quality", "dueDate": "2026-12-10", "priority": "normal", "status": "Done", "done": true, "createdAt": "2026-12-01T08:00:00Z", "doneAt": "2026-12-05T14:00:00Z", "origin": "RULES_ENGINE" },
+    { "id": "SYN-TSK-12", "title": "Audit A320 Classroom 1 seating log", "kind": "internal", "department": "Training", "dueDate": "2026-12-14", "priority": "low", "status": "Done", "done": true, "createdAt": "2026-12-05T08:00:00Z", "doneAt": "2026-12-11T16:00:00Z", "origin": "manual" }
+  ]
+}

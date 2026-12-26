@@ -483,7 +483,12 @@ window.YS8 = (function() {
 </script>
 `;
 
-html = html.replace('</body>', s8EngineScript + '\n</body>');
+const lastBodyIndex = html.lastIndexOf('</body>');
+if (lastBodyIndex !== -1) {
+  html = html.slice(0, lastBodyIndex) + s8EngineScript + '\n' + html.slice(lastBodyIndex);
+} else {
+  html += '\n' + s8EngineScript;
+}
 
 console.log('Writing canonical build to:', outputHtmlPath);
 fs.writeFileSync(outputHtmlPath, html, 'utf8');

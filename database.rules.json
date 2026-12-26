@@ -1,0 +1,71 @@
+{
+  "rules": {
+    ".read": "auth != null",
+    ".write": false,
+    "users": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'Admin')"
+      }
+    },
+    "crew": {
+      ".indexOn": ["staffId", "status", "fleet", "rank"],
+      "$crewId": {
+        ".read": "auth != null",
+        ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'Admin' || root.child('users').child(auth.uid).child('role').val() === 'Manager')"
+      }
+    },
+    "assignments": {
+      ".indexOn": ["crewId", "effectiveFrom"],
+      "$assignmentId": {
+        ".read": "auth != null",
+        ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'Admin' || root.child('users').child(auth.uid).child('role').val() === 'Manager')"
+      }
+    },
+    "trainingRecords": {
+      ".indexOn": ["crewId", "date", "status"],
+      "$recordId": {
+        ".read": "auth != null",
+        ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'Admin' || root.child('users').child(auth.uid).child('role').val() === 'Manager' || root.child('users').child(auth.uid).child('role').val() === 'Instructor' || root.child('users').child(auth.uid).child('role').val() === 'Examiner')"
+      }
+    },
+    "evidence": {
+      "$evidenceId": {
+        ".read": "auth != null",
+        ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'Admin' || root.child('users').child(auth.uid).child('role').val() === 'Manager' || (!data.exists() && newData.child('status').val() === 'RECORDED'))"
+      }
+    },
+    "rules": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'Admin'"
+    },
+    "qualStates": {
+      "$qualId": {
+        ".read": "auth != null",
+        ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'Admin' || (!data.exists() && (root.child('users').child(auth.uid).child('role').val() === 'Manager' || root.child('users').child(auth.uid).child('role').val() === 'Examiner')))"
+      }
+    },
+    "orgConfig": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'Admin'"
+    },
+    "history": {
+      "$entryId": {
+        ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'Admin' || root.child('users').child(auth.uid).child('role').val() === 'Manager')",
+        ".write": "auth != null && !data.exists() && newData.hasChildren(['id', 'ts', 'kind', 'hash', 'prevHash'])"
+      }
+    },
+    "tasks": {
+      "$taskId": {
+        ".read": "auth != null",
+        ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'Admin' || root.child('users').child(auth.uid).child('role').val() === 'Manager' || root.child('users').child(auth.uid).child('role').val() === 'Staff')"
+      }
+    },
+    "syncConflicts": {
+      "$conflictId": {
+        ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'Admin' || root.child('users').child(auth.uid).child('role').val() === 'Manager')",
+        ".write": "auth != null"
+      }
+    }
+  }
+}

@@ -1,0 +1,124 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions for Authentication & RBAC
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function getUserRole() {
+      return request.auth.token.role;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && getUserRole() == 'Admin';
+    }
+
+    function isManager() {
+      return isAuthenticated() && (getUserRole() == 'Manager' || isAdmin());
+    }
+
+    function isStaff() {
+      return isAuthenticated() && (getUserRole() == 'Staff' || isManager());
+    }
+
+    function isInstructor() {
+      return isAuthenticated() && (getUserRole() == 'Instructor' || isManager());
+    }
+
+    function isExaminer() {
+      return isAuthenticated() && (getUserRole() == 'Examiner' || isAdmin());
+    }
+
+    function isOwner(crewId) {
+      return isAuthenticated() && request.auth.uid == crewId;
+    }
+
+    // 1. Crew Identity Collection
+    match /crew/{crewId} {
+      allow read: if isAuthenticated() && (isStaff() || isOwner(crewId));
+      allow create: if isManager();
+      allow delete: if isAdmin();
+      allow update: if isManager() && (
+        isAdmin() ||
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['passport', 'medicalCert'])
+      );
+    }
+
+    // 2. Relational Crew Assignments (Rank, Fleet, Aircraft Type, Base)
+    match /assignments/{assignmentId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isManager();
+      allow delete: if isAdmin();
+    }
+
+    // 3. Structured Training Assessment Records
+    match /trainingRecords/{recordId} {
+      allow read: if isAuthenticated();
+      allow create: if isInstructor() || isExaminer();
+      allow update: if isExaminer() || isManager();
+      allow delete: if isAdmin();
+    }
+
+    // 4. OFFICIAL Collection: Evidence Files & Approvals
+    match /evidence/{evidenceId} {
+      allow read: if isAuthenticated() && (isStaff() || isOwner(resource.data.subject_ref.id));
+      // Non-admins can only create unverified draft records
+      allow create: if isAuthenticated() && (
+        isAdmin() || request.resource.data.status == 'RECORDED'
+      );
+      // Verification and rejection strictly restricted to Administrators and authorized Managers
+      allow update: if isManager() && (
+        request.resource.data.status in ['VERIFIED', 'REJECTED']
+      );
+      allow delete: if isAdmin();
+    }
+
+    // 5. OFFICIAL Collection: Compliance Rules & Intervals
+    match /rules/{ruleId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // 6. OFFICIAL Collection: Qualification Decisions (Proposals, Decisions, Supercedes)
+    match /qualStates/{qualId} {
+      allow read: if isAuthenticated() && (isStaff() || isOwner(resource.data.subject_ref.id));
+      allow create: if isExaminer() || isManager();
+      // Decisions and awards require Administrator authorization
+      allow update: if isAdmin();
+      allow delete: if false; // Audit retention requires qualification history preservation
+    }
+
+    // 7. OFFICIAL Collection: Organization Configuration & Approver Policies
+    match /orgConfig/{configId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // 8. OFFICIAL Collection: Append-Only Immutable Cryptographic Audit Log
+    match /history/{entryId} {
+      allow read: if isManager();
+      // Append only: must be authenticated and supply required cryptographic hash envelopes
+      allow create: if isAuthenticated() &&
+        request.resource.data.actorId == request.auth.uid &&
+        request.resource.data.prevHash is string &&
+        request.resource.data.hash is string;
+      // Absolute immutability: updates and deletes are permanently forbidden
+      allow update, delete: if false;
+    }
+
+    // 9. Operational Tasks & Synchronization Conflicts
+    match /tasks/{taskId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isStaff();
+      allow delete: if isManager();
+    }
+
+    match /syncConflicts/{conflictId} {
+      allow read: if isManager();
+      allow create: if isAuthenticated();
+      allow update, delete: if isAdmin();
+    }
+  }
+}

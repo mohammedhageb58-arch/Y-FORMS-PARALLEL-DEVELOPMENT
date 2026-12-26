@@ -2145,7 +2145,7 @@ export function computeS8Report(
  */
 export function escapeCsvCell(value: unknown): string {
   const raw = String(value ?? '');
-  const neutralized = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  const neutralized = /^\s*[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
   if (/[",\r\n]/.test(neutralized)) {
     return `"${neutralized.replace(/"/g, '""')}"`;
   }

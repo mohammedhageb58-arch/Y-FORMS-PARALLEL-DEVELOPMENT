@@ -228,7 +228,7 @@ test('S8 EN (LTR) and AR (RTL) localization dictionaries have complete structura
   assert.deepEqual(flattenKeys(S8_I18N.en), flattenKeys(S8_I18N.ar));
 });
 
-test('S8 task-title standard: every synthetic task uses observable action + deliverable, realistic crew names/ranks, and separate metadata', () => {
+test('S8 task-title standard: every synthetic task uses single-action short title, realistic crew names/ranks, Arabic subject descriptions, and localized states', () => {
   const crewById = new Map(syntheticJson.crew.map((c) => [c.id, c]));
 
   // Fictional crew must use realistic full names & ranks (no artificial placeholder surnames)
@@ -239,11 +239,13 @@ test('S8 task-title standard: every synthetic task uses observable action + deli
   }
 
   const approvedVerbs = /^(Book|Enrol|Obtain|Publish|Compile|Issue|Record|File)\b/;
-  const deliverableKeywords = /(certificate|attendance sheet|check form|checklist|score|schedule|roster|order|scan|log)/i;
   const prohibitedPatterns = [
     /\brenew(?:al)?\b/i,
     /\bverify\b/i,
     /\breview\b/i,
+    /\bcheck(?:s)?\b/i,
+    /\bfollow\s*up\b/i,
+    /\bhandle\b/i,
     /\binvestigate\b/i,
     /\boverdue\b/i,
     /\bexpired\b/i,
@@ -251,6 +253,7 @@ test('S8 task-title standard: every synthetic task uses observable action + deli
     /\b\d{4}-\d{2}-\d{2}\b/,
     /\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{4}\b/i,
     /\b(?:Open|On Hold|Done|Pending)\b/,
+    /\band\b/i, // single primary actionable task, not multi-action list
   ];
   const deptNames = ['Training', 'Flight Operations', 'Cabin Crew', 'Compliance & Quality'];
 
@@ -258,19 +261,21 @@ test('S8 task-title standard: every synthetic task uses observable action + deli
 
   for (const task of syntheticJson.tasks) {
     assert.ok(task.title && task.title.trim().length > 0, `${task.id} missing title`);
+    assert.ok(task.title.length <= 72, `${task.id} title must stay concise and direct (${task.title.length} chars): ${task.title}`);
     assert.ok(task.titleAr && task.titleAr.trim().length > 0, `${task.id} missing titleAr`);
     assert.ok(task.department && deptNames.includes(task.department), `${task.id} must keep department as separate metadata`);
     assert.ok(isValidIsoDate(task.dueDate), `${task.id} must keep valid ISO dueDate separately`);
     assert.ok(task.status && task.status.length > 0, `${task.id} must keep status separately`);
 
-    // Rule 2 & 3: observable actionable verb + explicit deliverable + subject
+    // Rule A: single primary observable action + subject + secondary deliverables moved to workspace
     assert.match(task.title, approvedVerbs, `${task.id} title must start with observable verb: ${task.title}`);
-    assert.match(task.title, deliverableKeywords, `${task.id} title must name concrete deliverable: ${task.title}`);
-    assert.ok(task.deliverable && task.deliverable.trim().length > 0, `${task.id} missing deliverable metadata`);
-    assert.ok(task.subject && task.subject.trim().length > 0, `${task.id} missing subject metadata`);
-    assert.ok(task.title.includes(task.subject), `${task.id} title must include subject "${task.subject}": ${task.title}`);
+    assert.ok(task.deliverable && task.deliverable.trim().length > 0, `${task.id} missing workspace deliverable`);
+    assert.ok(task.deliverableAr && task.deliverableAr.trim().length > 0, `${task.id} missing workspace deliverableAr`);
+    assert.ok(task.subject && task.subject.trim().length > 0, `${task.id} missing subject`);
+    assert.ok(task.subjectAr && task.subjectAr.trim().length > 0, `${task.id} missing Arabic subject description`);
+    assert.ok(task.title.toLowerCase().includes(task.subject.toLowerCase()), `${task.id} title must include subject "${task.subject}": ${task.title}`);
 
-    // Rules 1, 4, 6, 8: zero prohibited/vague wording, zero SYN IDs, zero embedded dates/statuses/departments
+    // Rules A & D: zero vague words, zero multi-action "and", zero SYN IDs, zero embedded dates/statuses/departments
     for (const pattern of prohibitedPatterns) {
       assert.equal(pattern.test(task.title), false, `${task.id} matched prohibited pattern ${pattern}: ${task.title}`);
     }
@@ -278,7 +283,7 @@ test('S8 task-title standard: every synthetic task uses observable action + deli
       assert.equal(task.title.includes(dept), false, `${task.id} must not embed department "${dept}" in title: ${task.title}`);
     }
 
-    // Rules 4 & 5: crew-linked vs departmental deliverable separation
+    // Crew-linked vs departmental deliverable separation
     if (task.crewId) {
       const crew = crewById.get(task.crewId);
       assert.ok(crew, `${task.id} references unknown crewId ${task.crewId}`);
@@ -287,10 +292,19 @@ test('S8 task-title standard: every synthetic task uses observable action + deli
       assert.equal(task.title.includes('—'), false, `${task.id} departmental task must not name an individual crew suffix: ${task.title}`);
     }
 
-    // Rule 7: detailed workspace headline combines clean title + separate dueDate without mutating title
+    // Detailed workspace headline combines clean title + separate dueDate without mutating title
     const enHeadline = formatS8TaskWorkspaceHeadline(task, 'en');
     assert.equal(enHeadline, `${task.title} — ${task.dueDate}`);
     const arHeadline = formatS8TaskWorkspaceHeadline(task, 'ar');
     assert.equal(arHeadline, `${task.titleAr} — ${task.dueDate}`);
   }
+
+  // Rule B: localized state labels never expose raw enum keys like ON_HOLD
+  for (const loc of ['en', 'ar']) {
+    for (const val of Object.values(S8_I18N[loc].taskStates)) {
+      assert.equal(/[A-Z0-9]+_[A-Z0-9]+/.test(val), false, `Raw enum exposed in taskStates.${loc}: ${val}`);
+    }
+  }
+  assert.equal(S8_I18N.en.taskStates.ON_HOLD, 'On Hold');
+  assert.equal(S8_I18N.ar.taskStates.ON_HOLD, 'معلقة');
 });

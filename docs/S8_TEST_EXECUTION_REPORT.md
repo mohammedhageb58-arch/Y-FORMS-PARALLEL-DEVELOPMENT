@@ -37,13 +37,13 @@
 
 | File Path | Verified SHA-256 |
 | :--- | :--- |
-| `src/contracts/s8-reporting.contract.ts` | `ca4c9e0d8310a6873070589d7510c6313d530f293f4fdba9721f60754955f721` |
-| `src/fixtures/s8.reporting.synthetic.json` | `459a30e006677407d14789ae71e139ca8a2ccb6b3a26083c6325916f002be62b` |
+| `src/contracts/s8-reporting.contract.ts` | `9781fbdc1f831925bfde4aa550e590e8730e2475f500bcb4b255c1760c8ae03f` |
+| `src/fixtures/s8.reporting.synthetic.json` | `29bd41b09c2b5a504f5fdef33461475abe9524e957d441629d36a50be3abb8de` |
 | `src/modules/s8-reporting/index.ts` | `c16b9cac2128811973339b4431c93ebd78653ec79854ac17660ef1b6ec2fb7d9` |
 | `src/modules/s8-reporting/adapter.ts` | `80f462b5ab492d789690484eb9a85d2e4f01cd0f648e6cb39dd7eedbd5c42166` |
 | `src/modules/s8-reporting/engine.ts` | `00e4989018be8d52a66c0db19b290aef61649666e509cb51b5ab8831e3e0c325` |
-| `src/modules/s8-reporting/i18n.ts` | `9cac6d00fa7822a419b2639f73b97d9840e12341058ea76b4b9506fdd3076b36` |
-| `src/modules/s8-reporting/S8ReportingWorkspace.tsx` | `4015bc1869a148c079557a544856dd3648ed6196c15dfa7a62ac0f680e6fa0da` |
+| `src/modules/s8-reporting/i18n.ts` | `d9a0243e2db974c764c1f9ebbb8c55e0b0c7385d2d4a7d67dc041ed597cfa7d1` |
+| `src/modules/s8-reporting/S8ReportingWorkspace.tsx` | `dbdca5aeae100680559505e729b24364a9fdd2a8a386c1853a45836c012b5a74` |
 | `src/modules/s8-reporting/components/S8BarChart.tsx` | `ae6800e95b6d8ae5542f40be80c81e134fbd16d26b0744b944b51412ef10f781` |
 | `src/modules/s8-reporting/components/S8DataTable.tsx` | `fe558b090fa1d90088b175dfe8532a171ad38d6499725397fd81291949e33ec6` |
 | `src/modules/s8-reporting/components/S8DrillDownDrawer.tsx` | `46b631e0b91d28ca624fcd67c4360bb0d4f2e68db636c17933d0d56b653d1e8b` |
@@ -53,8 +53,8 @@
 | `src/App.tsx` | `fa581fcc6979f72c7e2d998c2cdf7257afe4767eb64013f5c945d398c7cf5558` |
 | `src/index.css` | `c1da1677f370c6161e9e17f7c96d38f89cbcbd0aba846a94f2b56356cbe649b6` |
 | `index.html` | `264650710591898bc581bd791bb1727400f5f7a8c59d5b44ad2ec9ba6b56527a` |
-| `tests/s8-reporting.test.mjs` | `afe330b38d2165da9c100572b184e77e93e6d5ab5ff92dcecdcc1b1647af5de7` |
+| `tests/s8-reporting.test.mjs` | `aa0481404255320bbe5aa6078208c5a0b5ff7dd790fad9e7dcfde631e18f8dfa` |
 | `docs/S8_INTEGRATION_GUIDE.md` | `bf7a38ebd1a852b1cac415d4750a8fcc65125c19303f276dc2112b2820edabe7` |
-| `docs/S8_POST_DEVELOPMENT_REVIEW_PACKAGE.md` | `4458d933f95b24d7deeacee4e4dd2fd48864d0009bb9101250b90824dfe2f530` |
+| `docs/S8_POST_DEVELOPMENT_REVIEW_PACKAGE.md` | `bca88dd4a9b6eaba830eafb22529faebb332da72a7648e095b752c7ce3400cc2` |
 
 > Own hash of `docs/S8_TEST_EXECUTION_REPORT.md` is computed after writing and reported directly in final handoff.

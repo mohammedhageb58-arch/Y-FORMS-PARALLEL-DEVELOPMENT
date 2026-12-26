@@ -100,6 +100,24 @@ export interface S8Dictionary {
     readonly priorityLabel: string;
     readonly originLabel: string;
   };
+  readonly taskStates: {
+    readonly OVERDUE: string;
+    readonly OPEN: string;
+    readonly ON_HOLD: string;
+    readonly DONE: string;
+  };
+  readonly taskWorkflowStatuses: {
+    readonly Open: string;
+    readonly Pending: string;
+    readonly 'On Hold': string;
+    readonly Done: string;
+    readonly Superseded: string;
+  };
+  readonly taskPriorities: {
+    readonly high: string;
+    readonly normal: string;
+    readonly low: string;
+  };
 }
 
 export const S8_I18N: Readonly<Record<S8Locale, S8Dictionary>> = {
@@ -214,6 +232,24 @@ export const S8_I18N: Readonly<Record<S8Locale, S8Dictionary>> = {
       priorityLabel: 'Priority',
       originLabel: 'Source Origin',
     },
+    taskStates: {
+      OVERDUE: 'Overdue',
+      OPEN: 'Open',
+      ON_HOLD: 'On Hold',
+      DONE: 'Done',
+    },
+    taskWorkflowStatuses: {
+      Open: 'Open',
+      Pending: 'Pending',
+      'On Hold': 'On Hold',
+      Done: 'Done',
+      Superseded: 'Superseded',
+    },
+    taskPriorities: {
+      high: 'High',
+      normal: 'Normal',
+      low: 'Low',
+    },
   },
   ar: {
     appBrand: 'تقارير Y-FORMS',
@@ -325,6 +361,24 @@ export const S8_I18N: Readonly<Record<S8Locale, S8Dictionary>> = {
       scheduleStateLabel: 'حالة الجدولة',
       priorityLabel: 'الأولوية',
       originLabel: 'مصدر المهمة',
+    },
+    taskStates: {
+      OVERDUE: 'متأخرة',
+      OPEN: 'مفتوحة',
+      ON_HOLD: 'معلقة',
+      DONE: 'مكتملة',
+    },
+    taskWorkflowStatuses: {
+      Open: 'مفتوحة',
+      Pending: 'قيد الانتظار',
+      'On Hold': 'معلقة',
+      Done: 'منجزة',
+      Superseded: 'مستبدلة',
+    },
+    taskPriorities: {
+      high: 'عالية',
+      normal: 'عادية',
+      low: 'منخفضة',
     },
   },
 };

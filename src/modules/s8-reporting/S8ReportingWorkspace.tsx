@@ -22,8 +22,14 @@ import {
   computeS8Report,
   DEFAULT_S8_FILTERS,
   exportS8DomainCsv,
-  formatS8TaskWorkspaceHeadline,
 } from './engine.ts';
+import {
+  buildS8ClassRosterDetail,
+  buildS8CrewStatusDetail,
+  buildS8ProgrammeRosterDetail,
+  buildS8TaskWorkspaceDetail,
+  type S8DetailSourceNavigationRef,
+} from './detailBuilders.ts';
 import { S8_I18N } from './i18n.ts';
 import { S8BarChart } from './components/S8BarChart.tsx';
 import { S8DataTable, type S8Column } from './components/S8DataTable.tsx';
@@ -35,10 +41,13 @@ import { S8StateNotice } from './components/S8StateNotice.tsx';
 export type S8ViewportPreview = 'desktop' | 'tablet' | 'mobile';
 export type S8WorkspaceMode = 'synthetic_demo' | 'live_partial' | 'loading' | 'empty' | 'error';
 
-export interface S8SourceNavigationRef {
-  readonly kind: 'task' | 'session' | 'crew' | 'assessment';
-  readonly id: string;
-}
+export type S8SourceNavigationRef = S8DetailSourceNavigationRef;
+export {
+  buildS8ClassRosterDetail,
+  buildS8CrewStatusDetail,
+  buildS8ProgrammeRosterDetail,
+  buildS8TaskWorkspaceDetail,
+};
 
 export interface S8ReportingWorkspaceProps {
   /** Optional external dataset provided by host adapter (defaults to explicit synthetic demo). */
@@ -63,16 +72,15 @@ const DOMAIN_ORDER: readonly S8ReportDomainId[] = [
 ];
 
 /**
- * Simulated partial canonical Y-FORMS snapshot matching the schema gaps observed
- * in qa/s4/production/yforms_crew_ui_build.html (no classes, no programmes,
- * unverified creds, null room dailyAvailableHours, missing S5 department attribution).
- * Strictly contains zero synthetic fallback numbers in live KPI calculations.
+ * Simulated partial canonical snapshot matching missing source collections
+ * (no classes, no programmes, unverified legacy creds, null room dailyAvailableHours,
+ * missing task department attribution). Strictly contains zero synthetic fallback numbers.
  */
 function buildSimulatedLivePartialInput(): Record<string, unknown> {
   return {
     _synthetic: false,
-    datasetLabel: 'Live Adapter Simulation (Unfinished S4/S5 Canonical Schema)',
-    datasetLabelAr: 'محاكاة المحول الحي (جداول S4/S5 غير مكتملة)',
+    datasetLabel: 'Live Adapter Snapshot (Incomplete Source Collections)',
+    datasetLabelAr: 'لقطة المحول الحي (مجموعات بيانات غير مكتملة)',
     asOfDate: '2026-12-26',
     fleets: [
       { id: 'fl1', code: 'A320', name: 'Airbus A320', active: 'Yes' },
@@ -101,7 +109,7 @@ function buildSimulatedLivePartialInput(): Record<string, unknown> {
         end: '12:00',
         room: 'Classroom 1',
         course: 'A320 Recurrent Ground',
-        instructor: 'Instructor Pending S4 Link',
+        instructor: 'Pending Instructor Assignment',
         trainees: 10,
         fleet: 'A320',
       },
@@ -308,18 +316,91 @@ export function S8ReportingWorkspace({
     return 'text-slate-600';
   };
 
-  const localizeOrigin = (origin: string): string => {
-    const key = origin as keyof typeof t.taskOrigins;
-    return t.taskOrigins[key] ?? origin;
+  const openCrewStatus = (row: S8CrewComplianceRow, initialFilterId = 'ALL') => {
+    setDrillDown(
+      buildS8CrewStatusDetail(row, locale, {
+        initialFilterId,
+        taskRows: report?.taskViewRows,
+        onOpenTask: (taskRow) => openTaskWorkspace(taskRow),
+      }),
+    );
   };
+
+  const countBtnCls =
+    'min-h-7 min-w-7 inline-flex items-center justify-end font-mono-num underline decoration-slate-300 underline-offset-2 hover:text-[#0A1E46] hover:decoration-[#0A1E46]';
 
   const crewColumns: readonly S8Column<S8CrewComplianceRow>[] = [
     { key: 'staffId', header: isRtl ? 'الرقم' : 'ID', render: (r) => <span className="font-mono-num font-medium text-slate-900">{r.staffId}</span> },
-    { key: 'name', header: isRtl ? 'الاسم' : 'Crew Member', render: (r) => isRtl ? r.nameAr : r.name },
+    { key: 'name', header: isRtl ? 'الاسم' : 'Crew Member', render: (r) => (isRtl ? r.nameAr : r.name) },
     { key: 'rankFleet', header: isRtl ? 'الرتبة / الأسطول' : 'Rank · Fleet', render: (r) => `${r.rank} · ${r.fleet}` },
-    { key: 'verified', header: isRtl ? 'مؤهل موثق' : 'Verified', align: 'end', render: (r) => r.validItems },
-    { key: 'expiring', header: isRtl ? 'قريب الانتهاء' : 'Expiring', align: 'end', render: (r) => r.expiringSoonItems },
-    { key: 'expired', header: isRtl ? 'منتهي' : 'Expired', align: 'end', render: (r) => r.expiredItems },
+    {
+      key: 'verified',
+      header: isRtl ? 'موثق ساري' : 'Verified',
+      align: 'end',
+      render: (r) => (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            openCrewStatus(r, 'VALID');
+          }}
+          className={countBtnCls}
+        >
+          {r.validItems}
+        </button>
+      ),
+    },
+    {
+      key: 'expiring',
+      header: isRtl ? 'ينتهي قريباً' : 'Expiring',
+      align: 'end',
+      render: (r) => (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            openCrewStatus(r, 'EXPIRING_SOON');
+          }}
+          className={countBtnCls}
+        >
+          {r.expiringSoonItems}
+        </button>
+      ),
+    },
+    {
+      key: 'expired',
+      header: isRtl ? 'منتهي' : 'Expired',
+      align: 'end',
+      render: (r) => (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            openCrewStatus(r, 'EXPIRED');
+          }}
+          className={`${countBtnCls} ${r.expiredItems > 0 ? 'text-[#D71920] font-semibold' : ''}`}
+        >
+          {r.expiredItems}
+        </button>
+      ),
+    },
+    {
+      key: 'pending',
+      header: isRtl ? 'غير موثق' : 'Pending',
+      align: 'end',
+      render: (r) => (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            openCrewStatus(r, 'UNVERIFIED_PENDING');
+          }}
+          className={`${countBtnCls} ${r.pendingEvidenceCount > 0 ? 'text-amber-700 font-semibold' : ''}`}
+        >
+          {r.pendingEvidenceCount}
+        </button>
+      ),
+    },
     {
       key: 'readiness',
       header: isRtl ? 'الجاهزية' : 'Readiness',
@@ -350,162 +431,21 @@ export function S8ReportingWorkspace({
   ];
 
   const openTaskWorkspace = (row: S8TaskViewRow) => {
-    const { task: r, dueDate, dueState, context: ctx } = row;
-    const priKey = (r.priority || r.pri || 'normal').toLowerCase() as keyof typeof t.taskPriorities;
+    setDrillDown(
+      buildS8TaskWorkspaceDetail(row, locale, {
+        departmentLabel: deptLabel(row.task.department),
+        crewList: activeDataset?.crew,
+        onNavigateToSource,
+      }),
+    );
+  };
 
-    const classFallback =
-      ctx.classLinkStatus === 'NOT_APPLICABLE'
-        ? (isRtl ? ctx.unassignedReasonAr : ctx.unassignedReasonEn) || t.taskWorkspace.notApplicableLabel
-        : (isRtl ? ctx.unassignedReasonAr : ctx.unassignedReasonEn) || t.taskWorkspace.unassignedLabel;
+  const openClassRoster = (r: S8ClassProgressRow, initialFilterId = 'ALL') => {
+    setDrillDown(buildS8ClassRosterDetail(r, locale, initialFilterId));
+  };
 
-    const classDisplay = ctx.classCode
-      ? `${ctx.classCode} · ${(isRtl ? ctx.classTitleAr : ctx.classTitle) || ''}`
-      : classFallback;
-
-    const sessionDisplay = ctx.sessionId
-      ? `${ctx.sessionId}${ctx.sessionNumber ? ` (#${ctx.sessionNumber})` : ''}`
-      : classFallback;
-
-    const sessionDateDisplay = ctx.sessionDate
-      ? `${ctx.sessionDate}${ctx.sessionTimeRange ? ` · ${ctx.sessionTimeRange}` : ''}`
-      : classFallback;
-
-    const fieldsWorkspace = [
-      {
-        label: t.taskWorkspace.deliverableLabel,
-        value: (isRtl ? r.deliverableAr : r.deliverable) || (isRtl && r.titleAr ? r.titleAr : r.title),
-      },
-      {
-        label: t.taskWorkspace.subjectLabel,
-        value: isRtl ? r.subjectAr || r.subject || '—' : r.subject || '—',
-      },
-      {
-        label: t.taskWorkspace.scopeLabel,
-        value: isRtl ? ctx.scopeLabelAr : ctx.scopeLabelEn,
-      },
-      {
-        label: t.taskWorkspace.crewLabel,
-        value: ctx.crewDisplay
-          ? (isRtl
-              ? activeDataset?.crew.find((c) => c.id === r.crewId)?.nameAr || ctx.crewDisplay
-              : ctx.crewDisplay)
-          : t.taskWorkspace.departmentalScope,
-      },
-      { label: t.taskWorkspace.departmentLabel, value: deptLabel(r.department) },
-      { label: t.taskWorkspace.dueDateLabel, value: dueDate || '—', mono: true },
-      ...(r.doneAt ? [{ label: t.taskWorkspace.completedAtLabel, value: r.doneAt.slice(0, 10), mono: true }] : []),
-      {
-        label: t.taskWorkspace.workflowStatusLabel,
-        value: t.taskWorkflowStatuses[r.status as keyof typeof t.taskWorkflowStatuses] ?? r.status,
-      },
-      {
-        label: t.taskWorkspace.scheduleStateLabel,
-        value: t.taskStates[dueState],
-        tone: (dueState === 'OVERDUE' ? 'err' : dueState === 'ON_HOLD' ? 'warn' : dueState === 'DONE' ? 'ok' : 'neutral') as 'err' | 'warn' | 'ok' | 'neutral',
-      },
-      {
-        label: t.taskWorkspace.priorityLabel,
-        value: t.taskPriorities[priKey] ?? (r.priority || r.pri || 'normal'),
-      },
-    ];
-
-    const fieldsOperationalContext = [
-      {
-        label: t.taskWorkspace.courseLabel,
-        value: ctx.courseName || t.taskWorkspace.notApplicableLabel,
-      },
-      {
-        label: t.taskWorkspace.classBatchLabel,
-        value: classDisplay,
-        tone: ctx.classCode ? ('neutral' as const) : ('warn' as const),
-      },
-      ...(ctx.classStatus
-        ? [
-            {
-              label: t.taskWorkspace.classStatusLabel,
-              value: ctx.classStatus,
-            },
-          ]
-        : []),
-      {
-        label: t.taskWorkspace.sessionLabel,
-        value: sessionDisplay,
-        mono: Boolean(ctx.sessionId),
-      },
-      {
-        label: t.taskWorkspace.sessionDateLabel,
-        value: sessionDateDisplay,
-        mono: Boolean(ctx.sessionDate),
-      },
-      ...(ctx.originalSessionDate
-        ? [
-            {
-              label: t.taskWorkspace.originalSessionDateLabel,
-              value: ctx.originalSessionDate,
-              mono: true,
-              tone: 'warn' as const,
-            },
-          ]
-        : []),
-      {
-        label: t.taskWorkspace.locationRoomLabel,
-        value:
-          ctx.locationAndRoom ||
-          (ctx.sessionId || ctx.classCode ? t.taskWorkspace.missingInSourceLabel : t.taskWorkspace.notApplicableLabel),
-      },
-      {
-        label: t.taskWorkspace.instructorLabel,
-        value:
-          ctx.instructor ||
-          (ctx.sessionId || ctx.classCode ? t.taskWorkspace.missingInSourceLabel : t.taskWorkspace.notApplicableLabel),
-      },
-      {
-        label: t.taskWorkspace.rosterLabel,
-        value:
-          (isRtl ? ctx.rosterSummaryAr : ctx.rosterSummaryEn) || t.taskWorkspace.notApplicableLabel,
-      },
-      {
-        label: t.taskWorkspace.attendanceLabel,
-        value:
-          (isRtl ? ctx.attendanceSummaryAr : ctx.attendanceSummaryEn) || t.taskWorkspace.notApplicableLabel,
-      },
-    ];
-
-    const fieldsTraceability = [
-      { label: t.taskWorkspace.originLabel, value: localizeOrigin(ctx.sourceOrigin) },
-      { label: t.taskWorkspace.sourceRefLabel, value: ctx.sourceRecordRef || r.id, mono: true },
-      ...(ctx.linkedEvidenceRef
-        ? [{ label: t.taskWorkspace.linkedEvidenceLabel, value: ctx.linkedEvidenceRef, mono: true }]
-        : []),
-      ...(ctx.linkedAssessmentRef
-        ? [{ label: t.taskWorkspace.linkedAssessmentLabel, value: ctx.linkedAssessmentRef, mono: true }]
-        : []),
-      ...(ctx.linkedFssReqRef
-        ? [{ label: t.taskWorkspace.linkedFssLabel, value: ctx.linkedFssReqRef, mono: true }]
-        : []),
-      {
-        label: t.taskWorkspace.canonicalRouteLabel,
-        value: isRtl ? ctx.canonicalRouteNoteAr : ctx.canonicalRouteNoteEn,
-      },
-    ];
-
-    setDrillDown({
-      title: formatS8TaskWorkspaceHeadline(r, locale),
-      subtitle: `${r.id} · ${deptLabel(r.department)} · ${t.taskWorkspace.dueDateLabel}: ${dueDate || '—'}`,
-      sections: [
-        { heading: t.taskWorkspace.workspaceHeading, fields: fieldsWorkspace },
-        { heading: t.taskWorkspace.operationalContextHeading, fields: fieldsOperationalContext },
-        { heading: t.taskWorkspace.traceabilityHeading, fields: fieldsTraceability },
-      ],
-      actionLabel: onNavigateToSource
-        ? isRtl
-          ? 'فتح في تبويب المهام الأصلي (قراءة فقط)'
-          : 'Open in Canonical Task Tab'
-        : undefined,
-      onAction: onNavigateToSource
-        ? () => onNavigateToSource({ kind: 'task', id: r.id })
-        : undefined,
-    });
+  const openProgrammeRoster = (r: S8ProgrammeProgressRow, initialFilterId = 'ALL') => {
+    setDrillDown(buildS8ProgrammeRosterDetail(r, locale, initialFilterId));
   };
 
   const taskColumns: readonly S8Column<S8TaskViewRow>[] = [
@@ -518,9 +458,11 @@ export function S8ReportingWorkspace({
         const scopeTag = row.task.crewId ? t.taskWorkspace.crewTag : t.taskWorkspace.deptTag;
         const batchHint = ctx.classCode
           ? `${ctx.classCode}${ctx.sessionDate ? ` · ${isRtl ? 'جلسة' : 'Session'} ${ctx.sessionDate}` : ''}`
-          : ctx.classLinkStatus === 'UNASSIGNED_CLASS'
-            ? (isRtl ? 'دون صف مجدول' : 'No class assigned')
-            : (isRtl ? 'إجراء سجل' : 'Record action');
+          : ctx.isEvidenceFollowup && ctx.trainingCompletedDate
+            ? `${isRtl ? 'تدريب مكتمل' : 'Completed'} ${ctx.trainingCompletedDate}`
+            : ctx.classLinkStatus === 'UNASSIGNED_CLASS'
+              ? (isRtl ? 'غير مجدول بعد' : 'Not yet scheduled')
+              : (isRtl ? 'إجراء سجل' : 'Record action');
         return (
           <div className="max-w-xl">
             <span className="block font-medium text-slate-900">
@@ -529,7 +471,7 @@ export function S8ReportingWorkspace({
             <span className="mt-0.5 block text-[11px] text-slate-500">
               {scopeTag}
               {' · '}
-              {ctx.courseName || (isRtl ? row.task.subjectAr || row.task.subject : row.task.subject)}
+              {(isRtl ? ctx.courseNameAr : ctx.courseName) || (isRtl ? row.task.subjectAr || row.task.subject : row.task.subject)}
               {' · '}
               <span className="font-mono-num">{batchHint}</span>
             </span>
@@ -569,12 +511,52 @@ export function S8ReportingWorkspace({
       align: 'end',
       render: (r) => `${r.completedSessions}/${r.totalSessions}${r.cancelledSessions ? ` (${r.cancelledSessions} ${isRtl ? 'ملغاة' : 'canc.'})` : ''}`,
     },
-    { key: 'enrolled', header: isRtl ? 'المسجلون' : 'Enrolled', align: 'end', render: (r) => r.enrolledCrewCount },
+    {
+      key: 'enrolled',
+      header: isRtl ? 'المسجلون' : 'Enrolled',
+      align: 'end',
+      render: (r) => (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            openClassRoster(r, 'ALL');
+          }}
+          className={countBtnCls}
+        >
+          {r.enrolledCrewCount}
+        </button>
+      ),
+    },
     {
       key: 'attendance',
       header: isRtl ? 'حضور كامل / جزئي' : 'Full / Partial Attend.',
       align: 'end',
-      render: (r) => `${r.fullAttendanceCrewCount} / ${r.partialAttendanceCrewCount}`,
+      render: (r) => (
+        <span className="inline-flex items-center gap-1 font-mono-num">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              openClassRoster(r, 'FULL');
+            }}
+            className={countBtnCls}
+          >
+            {r.fullAttendanceCrewCount}
+          </button>
+          <span aria-hidden="true">/</span>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              openClassRoster(r, 'PARTIAL');
+            }}
+            className={`${countBtnCls} ${r.partialAttendanceCrewCount > 0 ? 'text-amber-700 font-semibold' : ''}`}
+          >
+            {r.partialAttendanceCrewCount}
+          </button>
+        </span>
+      ),
     },
     {
       key: 'status',
@@ -654,8 +636,40 @@ export function S8ReportingWorkspace({
     { key: 'code', header: isRtl ? 'الرمز' : 'Code', render: (r) => <span className="font-mono-num font-medium">{r.code}</span> },
     { key: 'title', header: isRtl ? 'البرنامج' : 'Programme', render: (r) => (isRtl ? r.titleAr : r.title) },
     { key: 'fleet', header: isRtl ? 'الفئة / الأسطول' : 'Scope', render: (r) => `${r.category} · ${r.fleet}` },
-    { key: 'enrolled', header: isRtl ? 'المسجلون' : 'Enrolled', align: 'end', render: (r) => r.enrolled },
-    { key: 'completed', header: isRtl ? 'المكتملون' : 'Completed', align: 'end', render: (r) => r.completed },
+    {
+      key: 'enrolled',
+      header: isRtl ? 'المسجلون' : 'Enrolled',
+      align: 'end',
+      render: (r) => (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            openProgrammeRoster(r, 'ALL');
+          }}
+          className={countBtnCls}
+        >
+          {r.enrolled}
+        </button>
+      ),
+    },
+    {
+      key: 'completed',
+      header: isRtl ? 'المكتملون' : 'Completed',
+      align: 'end',
+      render: (r) => (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            openProgrammeRoster(r, 'COMPLETED');
+          }}
+          className={countBtnCls}
+        >
+          {r.completed}
+        </button>
+      ),
+    },
     { key: 'pct', header: isRtl ? 'الإنجاز' : 'Completion', align: 'end', render: (r) => `${r.completionPct}%` },
   ];
 
@@ -944,21 +958,7 @@ export function S8ReportingWorkspace({
             emptyHint={emptyHintText}
             onResetFilters={hasActiveFilters ? handleResetFilters : undefined}
             resetLabel={t.resetFilters}
-            onRowClick={(r) =>
-              setDrillDown({
-                title: isRtl ? r.nameAr : r.name,
-                subtitle: `${r.staffId} · ${r.rank} · ${r.fleet}`,
-                fields: [
-                  { label: isRtl ? 'الحالة الوظيفية' : 'Crew Status', value: r.crewStatus },
-                  { label: isRtl ? 'حالة التأهيل' : 'Qualification Status', value: t.statuses[r.readinessStatus] },
-                  { label: isRtl ? 'موثق ساري' : 'Verified Valid Items', value: String(r.validItems), mono: true },
-                  { label: isRtl ? 'قريب الانتهاء' : 'Verified Expiring Soon', value: String(r.expiringSoonItems), mono: true },
-                  { label: isRtl ? 'منتهي موثق' : 'Verified Expired', value: String(r.expiredItems), mono: true },
-                  { label: isRtl ? 'بنود بانتظار التوثيق' : 'Unverified / Pending Items', value: String(r.pendingEvidenceCount), mono: true },
-                  { label: isRtl ? 'أقرب انتهاء موثق' : 'Next Verified Expiry', value: r.nextExpiryDate ?? '—', mono: true },
-                ],
-              })
-            }
+            onRowClick={(r) => openCrewStatus(r, 'ALL')}
           />
         </div>
       );
@@ -1047,22 +1047,7 @@ export function S8ReportingWorkspace({
             emptyHint={emptyHintText}
             onResetFilters={hasActiveFilters ? handleResetFilters : undefined}
             resetLabel={t.resetFilters}
-            onRowClick={(r) =>
-              setDrillDown({
-                title: `${r.code} · ${isRtl ? r.titleAr : r.title}`,
-                subtitle: `${r.courseName} · ${r.fleet} · ${r.sessionDateSpan}`,
-                fields: [
-                  { label: t.taskWorkspace.courseLabel, value: r.courseName },
-                  { label: t.taskWorkspace.classStatusLabel, value: r.status },
-                  { label: t.taskWorkspace.locationRoomLabel, value: r.location || t.taskWorkspace.missingInSourceLabel },
-                  { label: t.taskWorkspace.instructorLabel, value: r.leadInstructor || t.taskWorkspace.missingInSourceLabel },
-                  { label: isRtl ? 'الجلسات المكتملة / المجدولة / الملغاة / المؤجلة' : 'Sessions (Done / Sched / Canc / Resched)', value: `${r.completedSessions} / ${r.scheduledSessions} / ${r.cancelledSessions} / ${r.rescheduledSessions}`, mono: true },
-                  { label: isRtl ? 'المتدربون المسجلون' : 'Enrolled Crew', value: String(r.enrolledCrewCount), mono: true },
-                  { label: isRtl ? 'حضور كامل جميع الجلسات' : 'Full Session Attendance', value: String(r.fullAttendanceCrewCount), mono: true },
-                  { label: isRtl ? 'حضور جزئي (بعض الجلسات فقط)' : 'Partial Attendance (Subset of Sessions)', value: String(r.partialAttendanceCrewCount), mono: true, tone: r.partialAttendanceCrewCount > 0 ? 'warn' : 'neutral' },
-                ],
-              })
-            }
+            onRowClick={(r) => openClassRoster(r, 'ALL')}
           />
 
           <S8DataTable
@@ -1140,6 +1125,7 @@ export function S8ReportingWorkspace({
             emptyHint={emptyHintText}
             onResetFilters={hasActiveFilters ? handleResetFilters : undefined}
             resetLabel={t.resetFilters}
+            onRowClick={(r) => openProgrammeRoster(r, 'ALL')}
           />
         </div>
       );
@@ -1316,6 +1302,10 @@ export function S8ReportingWorkspace({
         emptyHint={emptyHintText}
         onResetFilters={hasActiveFilters ? handleResetFilters : undefined}
         resetLabel={t.resetFilters}
+        onRowClick={(r) => {
+          handlePatchFilters({ department: r.department });
+          setActiveDomain('tasks_bottlenecks');
+        }}
       />
     );
   };

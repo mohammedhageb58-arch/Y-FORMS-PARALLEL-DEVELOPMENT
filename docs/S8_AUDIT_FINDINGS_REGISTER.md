@@ -31,13 +31,45 @@ Every synthetic task preserves its compliant short single-action title while exp
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :---: |
 | `SYN-TSK-01` | `COURSE_UNSCHEDULED` | `Book Dangerous Goods training seat — F/O Khalid Al-Harazi` | `Dangerous Goods` | *Unassigned* (`Dec Batch 2 excluded crew`) | *Unassigned* | `2026-12-05` | Training | Overdue |
 | `SYN-TSK-02` | `COURSE_UNSCHEDULED` | `Enrol in annual CRM workshop — Capt. Mansoor Al-Qubati` | `CRM` | *Unassigned* (`No upcoming CRM batch yet`) | *Unassigned* | `2026-12-12` | Training | Overdue |
-| `SYN-TSK-03` | `CREW_REQUIREMENT` | `Obtain countersigned CRM certificate — Capt. Mansoor Al-Qubati` | `CRM` | *Unassigned* (`Unverified SYN-EV-04 follow-up`) | *Unassigned* | `2026-12-18` | Compliance & Quality | Overdue |
-| `SYN-TSK-04` | `CREW_REQUIREMENT` | `Book A330 Requalification FSS slot — Capt. Rami Al-Awlaqi` | `A330 Requalification FSS` | *Unassigned* (`External request SYN-FSSREQ-02 overdue`) | *Unassigned* | `2026-12-21` | Flight Operations | Overdue |
+| `SYN-TSK-03` | `EVIDENCE_FOLLOWUP` | `Obtain countersigned CRM certificate — Capt. Mansoor Al-Qubati` | `CRM` (`C103`) | *Not recorded in historical training data* | `2025-12-01` *(Previously completed training)* | `2026-12-18` | Compliance & Quality | Overdue |
+| `SYN-TSK-04` | `CREW_REQUIREMENT` | `Book A330 Requalification FSS slot — Capt. Rami Al-Awlaqi` | `A330 Requalification FSS` | *Not yet scheduled (no class assigned)* | *Not scheduled (new training booking required)* | `2026-12-21` | Flight Operations | Overdue |
 | `SYN-TSK-05` | `CLASS_SESSION` | `Obtain SEP Cabin Recurrent drill checklist — F/A Salma Al-Basha` | `SEP Cabin Recurrent` | `CAB-SEP-26B4` | `SYN-SES-06` (`2026-12-20`) | `2026-12-20` | Cabin Crew | On Hold *(past due date)* |
 | `SYN-TSK-06` | `CLASS_SESSION` | `Book Dispatch Recurrency assessment retake — Disp. Sami Al-Aghbari` | `Dispatch Recurrency` | `DSP-REC-26B4` | `SYN-SES-09` (`2026-12-28`) | `2026-12-23` | Training | Overdue |
-| `SYN-TSK-07` | `CREW_REQUIREMENT` | `Obtain stamped CRM replacement certificate — F/O Ziad Al-Sakkaf` | `CRM` | *Unassigned* (`Replaces rejected SYN-EV-10`) | *Unassigned* | `2026-12-24` | Compliance & Quality | Overdue |
+| `SYN-TSK-07` | `EVIDENCE_FOLLOWUP` | `Obtain stamped CRM replacement certificate — F/O Ziad Al-Sakkaf` | `CRM` (`C103`) | *Not recorded in historical training data* | `2025-11-18` *(Previously completed training)* | `2026-12-24` | Compliance & Quality | Overdue |
 | `SYN-TSK-08` | `CLASS` | `Publish A320 LPC Simulator bay schedule` | `A320 LPC Simulator` | `A320-LPC-26B4` | *Class-wide (3 sessions)* | `2027-01-05` | Training | Open |
-| `SYN-TSK-09` | `DEPARTMENTAL` | `Compile Cabin Medical First Aid group roster` | `Cabin Medical First Aid` | *Unassigned* (`Pre-batch departmental planning`) | *Unassigned* | `2027-01-12` | Cabin Crew | Open |
+| `SYN-TSK-09` | `DEPARTMENTAL` | `Compile Cabin Medical First Aid group roster` | `Cabin Medical First Aid` | *Not yet scheduled (no class assigned)* | *Not scheduled* | `2027-01-12` | Cabin Crew | Open |
 | `SYN-TSK-10` | `CLASS_SESSION` | `Issue Amman A330 simulator TRE duty order` | `A330 OPC Simulator` | `A330-LPC-26B4` | `SYN-SES-11` (`2026-12-30`) | `2027-01-08` | Flight Operations | On Hold |
-| `SYN-TSK-11` | `CREW_REQUIREMENT` | `Record Class 1 Medical certificate number — Capt. Tariq Al-Mansoori` | `Class 1 Medical` | *Not applicable* (`Regulatory AME check`) | *Not applicable* | `2026-12-10` | Compliance & Quality | Done (`2026-12-05`) |
-| `SYN-TSK-12` | `CLASS_SESSION` | `File A320 Recurrent Ground attendance register` | `A320 Recurrent Ground` | `A320-RG-26B1` *(Aden Classroom 1)* | `SYN-SES-01` (`2026-12-08`) | `2026-12-14` | Training | Done (`2026-12-11`) |
+| `SYN-TSK-11` | `CREW_REQUIREMENT` | `Record Class 1 Medical certificate number — Capt. Tariq Al-Mansoori` | `Class 1 Medical` | *Not applicable (non-classroom credential)* | *Not applicable (non-classroom credential)* | `2026-12-10` | Compliance & Quality | Done (`2026-12-05`) |
+| `SYN-TSK-12` | `CLASS_SESSION` | `File A320 Recurrent Ground attendance register` | `A320 Recurrent Ground` (`C101`) | `A320-RG-26B1` *(Aden Classroom 1)* | `SYN-SES-01` (`2026-12-08`) | `2026-12-14` | Training | Done (`2026-12-11`) |
+
+---
+
+## 3. Cycle 3 — Usability Investigation Findings (`YFORMS-S8-REVIEW-003`)
+
+### 3.1 Independent Usability Findings (Task Workspace & Crew Status)
+
+| Finding ID | Area | Observed Usability Problem | Root Cause Category | Correction Implemented |
+| :--- | :--- | :--- | :--- | :--- |
+| **USAB-01** | Task Workspace Information Density | Drawer presented ~26 equal-weight rows mixing primary action, workflow IDs, and technical metadata. | **UI / Information Architecture** | Enforced 4-tier Priority Hierarchy: **A. Task Identity**, **B. Training Identification**, **C. Required Action & Evidence**, and **D. Secondary Technical & Audit Details** (collapsed `<details>` disclosure `defaultOpen: false`). |
+| **USAB-02** | 5-Entity Conflation & Duplicated Fallbacks | Evidence follow-up tasks (`SYN-TSK-03`, `SYN-TSK-07`) pasted `classAssignmentNote` identically into `Class / Batch`, `Session`, and `Session Date`, hiding the fact that training happened earlier (`2025-12-01`) with a pending certificate. | **Data Model / Entity Relationship** | Added `EVIDENCE_FOLLOWUP` scopeType, `trainingRecordId`, and `courseCode`; separated `Course`, `Class / Batch`, `Session`, `Training Date`, and `Evidence` fields in `resolveTaskOperationalContext`. |
+| **USAB-03** | Technical & Developer Text Exposure | Developer stage labels (`S4/S5`, `canonicalRouteNote` mentioning `host callback` and `single-file` UI) appeared inside operational drawers and live-partial notices. | **UI / Copy Hygiene** | Removed `canonicalRouteNote` from `S8DrillDownDrawer` and stripped `S3/S4/S5` stage tags from `metricDependencies`, `i18n.ts`, and `S8ReportingWorkspace.tsx`. |
+| **USAB-04** | Crew Status Count Opacity (`Capt. Mansoor Al-Qubati`) | Crew rows displayed bare summary integers (`Valid: 0`, `Expiring Soon: 1`, `Expired: 0`, `Pending: 1`, `Next Verified Expiry: 2027-01-10`) with zero visibility into which items produced those numbers or what evidence was missing. | **UI + Data Model** | Added `items: S8CrewComplianceItem[]` & `supplementalNotices: S8CrewSupplementalNotice[]` to every `S8CrewComplianceRow`; implemented interactive clickable count cells and filterable `summaryFilters` cards in `buildS8CrewStatusDetail`. |
+| **USAB-05** | Matching Specificity Bug & Expiry Edge Case | Multi-task crew matching previously selected course-level `SYN-TSK-02` before exact evidence/training-record task `SYN-TSK-03`; `nextExpiryDate` needed explicit protection against lapsed unverified dates (`SYN-C07` stays `null`). | **Calculation Engine** | Prioritized exact `evidenceId` and `trainingRecordId` before unlinked `courseId`/`subject` fallback; filtered `nextExpiryDate` to verified `>= 0` day dates only. |
+| **USAB-06** | Roster Drill-Down Transparency | `Classes & Attendance` and `Training Programmes` showed summary counts without interactive crew rosters matching each bucket. | **UI + Engine** | Added `crewAttendanceRoster` (`FULL` / `PARTIAL` / `ZERO`) and `rosterMembers` (`COMPLETED` / `IN_PROGRESS` / `NOT_STARTED`) with clickable table count triggers. |
+
+### 3.2 Before / After Operational Examples
+
+1. **Task Workspace — `SYN-TSK-03` (CRM Certificate Follow-Up, Capt. Mansoor Al-Qubati)**
+   - **Before**: `Class / Batch`, `Session`, and `Session Date` all repeated the same unverified `SYN-EV-04` technical fallback note; developer `canonicalRouteNote` and raw IDs sat inline at equal visual weight.
+   - **After**:
+     - **A. Task Identity**: Crew `Capt. Mansoor Al-Qubati`, Task Deadline `2026-12-18`, Schedule State `Overdue`, Priority `High`, Workflow Status `Open`.
+     - **B. Training Identification**: Course `CRM`, Course Identity `C103`, Class / Batch `Not recorded in historical training data`, Session `Not recorded in historical training data`, Training Date `2025-12-01 (Previously completed training)`.
+     - **C. Required Action & Evidence**: Action Type `Evidence Follow-Up (Previously Completed Training)`, What Department Must Do `Review and verify uploaded evidence (SYN-CRM-2025-219); no new training seat needed.`, Completion Evidence `Uploaded (Pending Verification) · Ref: SYN-CRM-2025-219`.
+     - **D. Secondary Technical & Audit Details** *(collapsed by default)*: `SYN-TSK-03`, `SYN-TR-04`, `SYN-EV-04`, and real audit timeline (`2025-12-01` → `2026-12-05`).
+2. **Crew Status — `SYN-C02` (Capt. Mansoor Al-Qubati)**
+   - **Before**: Only summary numbers (`Valid: 0`, `Expiring Soon: 1`, `Expired: 0`, `Pending: 1`, `Next Verified Expiry: 2027-01-10`).
+   - **After**: Interactive count buttons + itemized drill-down showing:
+     - `A320 LPC Simulator` — `Verified (Expiring Soon)` · Expiry `2027-01-10` (`15d`) · Doc Ref `SYN-SIM-2026-088`
+     - `CRM (C103)` — `Evidence Submitted (Pending Verification)` · Completed `2025-12-01` · Doc Ref `SYN-CRM-2025-219` · Missing `Countersigned certificate / compliance verification` · Linked action `SYN-TSK-03`
+     - Supplemental Training Notice: `CRM` — `Training Not Completed` (`SYN-TSK-02`: `Enrol in annual CRM workshop — Capt. Mansoor Al-Qubati`)
+

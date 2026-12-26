@@ -1,8 +1,14 @@
 import type {
+  S8ClassCrewAttendanceEntry,
   S8ClassProgressRow,
   S8ClassRecord,
+  S8CohortMemberRef,
+  S8CrewComplianceItem,
   S8CrewComplianceRow,
+  S8CrewItemCountBucket,
+  S8CrewItemLifecycleState,
   S8CrewRecord,
+  S8CrewSupplementalNotice,
   S8DepartmentBottleneckRow,
   S8EvidenceGapRow,
   S8EvidenceRecord,
@@ -18,6 +24,7 @@ import type {
   S8ResourceUtilisationRow,
   S8SessionAttendanceRow,
   S8SessionRecord,
+  S8TaskAuditEntry,
   S8TaskClassLinkStatus,
   S8TaskOperationalContext,
   S8TaskRecord,
@@ -86,10 +93,16 @@ function uniqueStrings(arr: ReadonlyArray<string> | undefined): string[] {
   return [...new Set(arr.map((x) => String(x || '').trim()).filter(Boolean))];
 }
 
-function normalizeScopeType(task: S8TaskRecord, hasSession: boolean, hasClass: boolean): S8TaskScopeType {
+function normalizeScopeType(
+  task: S8TaskRecord,
+  hasSession: boolean,
+  hasClass: boolean,
+  isEvidenceFollowupFallback: boolean,
+): S8TaskScopeType {
   if (
     task.scopeType === 'CLASS_SESSION' ||
     task.scopeType === 'CLASS' ||
+    task.scopeType === 'EVIDENCE_FOLLOWUP' ||
     task.scopeType === 'CREW_REQUIREMENT' ||
     task.scopeType === 'COURSE_UNSCHEDULED' ||
     task.scopeType === 'DEPARTMENTAL'
@@ -98,30 +111,35 @@ function normalizeScopeType(task: S8TaskRecord, hasSession: boolean, hasClass: b
   }
   if (hasSession) return 'CLASS_SESSION';
   if (hasClass) return 'CLASS';
+  if (isEvidenceFollowupFallback) return 'EVIDENCE_FOLLOWUP';
   if (task.crewId) return 'CREW_REQUIREMENT';
   return 'DEPARTMENTAL';
 }
 
 const SCOPE_LABELS: Readonly<Record<S8TaskScopeType, { readonly en: string; readonly ar: string }>> = {
   CLASS_SESSION: {
-    en: 'Scheduled Session Task (Class & Session Linked)',
-    ar: 'مهمة مرتبطة بصف وجلسة محددة',
+    en: 'Scheduled Class & Session Task',
+    ar: 'مهمة صف وجلسة تدريبية',
   },
   CLASS: {
-    en: 'Class / Batch Task (Multi-Session Cohort)',
-    ar: 'مهمة مرتبطة بصف / دفعة تدريبية',
+    en: 'Class / Batch Coordination Task',
+    ar: 'مهمة تنسيق صف / دفعة تدريبية',
+  },
+  EVIDENCE_FOLLOWUP: {
+    en: 'Evidence Follow-Up (Completed Training)',
+    ar: 'متابعة دليل تدريب مكتمل مسبقاً',
   },
   CREW_REQUIREMENT: {
-    en: 'Individual Crew Qualification / Record Action',
-    ar: 'إجراء متطلب تأهيل فردي لطاقم محدد',
+    en: 'Individual Crew Qualification Action',
+    ar: 'إجراء متطلب تأهيل فردي',
   },
   COURSE_UNSCHEDULED: {
-    en: 'Course Requirement (No Class/Session Scheduled Yet)',
-    ar: 'متطلب دورة تدريبية (دون صف أو جلسة مجدولة بعد)',
+    en: 'New Training Assignment (Unscheduled)',
+    ar: 'تكليف بتدريب جديد (غير مجدول بعد)',
   },
   DEPARTMENTAL: {
-    en: 'Departmental Operational Deliverable (No Class Linked)',
-    ar: 'مخرج تشغيلي إداري (غير مرتبط بصف محدد)',
+    en: 'Departmental Planning Deliverable',
+    ar: 'مخرج تخطيط إداري',
   },
 };
 
@@ -130,7 +148,9 @@ export interface S8LookupMaps {
   readonly classMap: Map<string, S8ClassRecord>;
   readonly sessionMap: Map<string, S8SessionRecord>;
   readonly evidenceMap: Map<string, S8EvidenceRecord>;
+  readonly trainingRecordMap: Map<string, S8InputDataset['trainingRecords'][number]>;
   readonly courseNameMap: Map<string, string>;
+  readonly courseRecordMap: Map<string, S8InputDataset['courses'][number]>;
   readonly roomLocationMap: Map<string, string>;
 }
 
@@ -144,6 +164,11 @@ export function resolveTaskOperationalContext(
   const classRec = resolvedClassId ? maps.classMap.get(String(resolvedClassId)) : undefined;
   const crewRec = task.crewId ? maps.crewMap.get(String(task.crewId)) : undefined;
   const evidenceRec = task.evidenceId ? maps.evidenceMap.get(String(task.evidenceId)) : undefined;
+  const trainingRec = task.trainingRecordId
+    ? maps.trainingRecordMap.get(String(task.trainingRecordId))
+    : evidenceRec?.training_id
+      ? maps.trainingRecordMap.get(String(evidenceRec.training_id))
+      : undefined;
   const fssRec = task.fssReqId
     ? dataset.fssReqs.find((f) => String(f.id) === String(task.fssReqId))
     : undefined;
@@ -151,15 +176,44 @@ export function resolveTaskOperationalContext(
     ? dataset.testResults.find((a) => String(a.id) === String(task.assessmentId))
     : undefined;
 
-  const scopeType = normalizeScopeType(task, Boolean(sessionRec), Boolean(classRec));
+  const isCredentialOnly = /class 1 medical|elp|license/i.test(task.subject || task.title || '');
+  const evidenceFallback =
+    !sessionRec &&
+    !classRec &&
+    !isCredentialOnly &&
+    (Boolean(evidenceRec) || (task.kind === 'forms' && Boolean(trainingRec?.completed)));
+
+  const scopeType = normalizeScopeType(task, Boolean(sessionRec), Boolean(classRec), evidenceFallback);
+  const isEvidenceFollowup = scopeType === 'EVIDENCE_FOLLOWUP';
   const scopeLabels = SCOPE_LABELS[scopeType];
 
+  const lookupCourseKey =
+    task.courseId ||
+    sessionRec?.courseId ||
+    classRec?.courseId ||
+    trainingRec?.course_id ||
+    sessionRec?.course ||
+    classRec?.courseName ||
+    trainingRec?.name ||
+    task.subject ||
+    '';
+
+  const courseRec =
+    (task.courseId ? maps.courseRecordMap.get(String(task.courseId)) : undefined) ||
+    (lookupCourseKey ? maps.courseRecordMap.get(String(lookupCourseKey).toLowerCase()) : undefined);
+
   const courseName =
+    courseRec?.name ||
     (task.courseId ? maps.courseNameMap.get(String(task.courseId)) : undefined) ||
     sessionRec?.course ||
     classRec?.courseName ||
+    trainingRec?.name ||
     task.subject ||
     null;
+
+  const courseNameAr = courseRec?.nameAr || task.subjectAr || courseName;
+  const courseId = courseRec?.id || task.courseId || sessionRec?.courseId || classRec?.courseId || trainingRec?.course_id || null;
+  const courseCode = courseRec?.code || null;
 
   let classLinkStatus: S8TaskClassLinkStatus = 'NOT_APPLICABLE';
   if (sessionRec) classLinkStatus = 'LINKED_SESSION';
@@ -229,6 +283,154 @@ export function resolveTaskOperationalContext(
     sessionRec?.rescheduleHistory?.[0]?.fromDate ||
     null;
 
+  const trainingCompletedDate =
+    evidenceRec?.completed_date?.trim() || trainingRec?.completed?.trim() || null;
+
+  const classDisplayEn = classRec
+    ? `${classRec.code} · ${classRec.title}`
+    : isEvidenceFollowup
+      ? 'Not recorded in historical training data'
+      : scopeType === 'COURSE_UNSCHEDULED' || scopeType === 'DEPARTMENTAL'
+        ? 'Not yet scheduled (no class assigned)'
+        : fssRec
+          ? 'Pending external simulator block confirmation'
+          : 'Not applicable (non-classroom credential)';
+
+  const classDisplayAr = classRec
+    ? `${classRec.code} · ${classRec.titleAr || classRec.title}`
+    : isEvidenceFollowup
+      ? 'غير مسجل في سجل التدريب التاريخي'
+      : scopeType === 'COURSE_UNSCHEDULED' || scopeType === 'DEPARTMENTAL'
+        ? 'غير مجدول بعد (لم يُعيّن صف)'
+        : fssRec
+          ? 'بانتظار تأكيد دفعة المحاكاة الخارجية'
+          : 'لا ينطبق (اعتماد خارج الصفوف التدريبية)';
+
+  const classSessionCount = classRec
+    ? dataset.sessions.filter((s) => s.classId === classRec.id && s.status !== 'Cancelled').length
+    : 0;
+
+  const sessionDisplayEn = sessionRec
+    ? `${sessionRec.sessionNumber ? `Session #${sessionRec.sessionNumber}` : 'Scheduled session'} (${sessionRec.start}–${sessionRec.end})${locationAndRoom ? ` · ${locationAndRoom}` : ''}`
+    : classRec
+      ? `${classSessionCount} active session(s) in batch${locationAndRoom ? ` · ${locationAndRoom}` : ''}`
+      : isEvidenceFollowup
+        ? 'Not recorded in historical training data'
+        : scopeType === 'COURSE_UNSCHEDULED' || scopeType === 'DEPARTMENTAL'
+          ? 'Not yet scheduled'
+          : fssRec
+            ? 'Pending simulator slot confirmation'
+            : 'Not applicable';
+
+  const sessionDisplayAr = sessionRec
+    ? `${sessionRec.sessionNumber ? `الجلسة رقم ${sessionRec.sessionNumber}` : 'جلسة مجدولة'} (${sessionRec.start}–${sessionRec.end})${locationAndRoom ? ` · ${locationAndRoom}` : ''}`
+    : classRec
+      ? `${classSessionCount} جلسات نشطة في الدفعة${locationAndRoom ? ` · ${locationAndRoom}` : ''}`
+      : isEvidenceFollowup
+        ? 'غير مسجلة في سجل التدريب التاريخي'
+        : scopeType === 'COURSE_UNSCHEDULED' || scopeType === 'DEPARTMENTAL'
+          ? 'غير مجدولة بعد'
+          : fssRec
+            ? 'بانتظار تأكيد فترة المحاكاة'
+            : 'لا ينطبق';
+
+  const classDates = classRec
+    ? dataset.sessions
+        .filter((s) => s.classId === classRec.id && s.date)
+        .map((s) => s.date)
+        .sort()
+    : [];
+  const classSpan =
+    classDates.length === 0
+      ? null
+      : classDates[0] === classDates[classDates.length - 1]
+        ? classDates[0]
+        : `${classDates[0]} → ${classDates[classDates.length - 1]}`;
+
+  const trainingDateDisplayEn = sessionRec?.date
+    ? `${sessionRec.date}${originalSessionDate ? ` (Rescheduled from ${originalSessionDate})` : ''}`
+    : classRec
+      ? classSpan || 'Session dates pending in batch'
+      : isEvidenceFollowup
+        ? trainingCompletedDate
+          ? `${trainingCompletedDate} (Previously completed training)`
+          : 'Completion date missing in historical training record'
+        : scopeType === 'COURSE_UNSCHEDULED' || scopeType === 'DEPARTMENTAL'
+          ? 'Not scheduled (new training booking required)'
+          : fssRec
+            ? `Pending booking (target ${fssRec.need})`
+            : trainingCompletedDate
+              ? `${trainingCompletedDate} (Recorded exam date)`
+              : 'Training date unavailable in source record';
+
+  const trainingDateDisplayAr = sessionRec?.date
+    ? `${sessionRec.date}${originalSessionDate ? ` (أُعيد جدولتها من ${originalSessionDate})` : ''}`
+    : classRec
+      ? classSpan || 'تواريخ جلسات الدفعة قيد التحديد'
+      : isEvidenceFollowup
+        ? trainingCompletedDate
+          ? `${trainingCompletedDate} (تدريب مكتمل مسبقاً)`
+          : 'تاريخ الإتمام مفقود في السجل التاريخي'
+        : scopeType === 'COURSE_UNSCHEDULED' || scopeType === 'DEPARTMENTAL'
+          ? 'غير مجدول (يتطلب حجز تدريب جديد)'
+          : fssRec
+            ? `بانتظار الحجز (المطلوب ${fssRec.need})`
+            : trainingCompletedDate
+              ? `${trainingCompletedDate} (تاريخ الفحص المسجل)`
+              : 'تاريخ التدريب غير متوفر في السجل المصدري';
+
+  const evidenceSummaryEn = evidenceRec
+    ? evidenceRec.status === 'VERIFIED'
+      ? `Verified on file (Doc ref: ${evidenceRec.document_ref || 'On file'}${evidenceRec.completed_date ? ` · ${evidenceRec.completed_date}` : ''})`
+      : evidenceRec.status === 'REJECTED'
+        ? `Previous scan rejected (${evidenceRec.document_ref || 'No ref'}) — replacement stamped certificate required`
+        : `Initial scan recorded (${evidenceRec.document_ref || 'No ref'}${evidenceRec.completed_date ? ` · ${evidenceRec.completed_date}` : ''}) — pending countersigned verification`
+    : sessionRec
+      ? task.done
+        ? `Signed attendance / completion documentation archived${attendanceSummaryEn ? ` (${attendanceSummaryEn})` : ''}`
+        : `Pending completion documentation (${attendanceSummaryEn || 'awaiting submission'})`
+      : scopeType === 'COURSE_UNSCHEDULED'
+        ? 'No completion evidence yet (new training enrolment required)'
+        : 'Pending completion evidence upload';
+
+  const evidenceSummaryAr = evidenceRec
+    ? evidenceRec.status === 'VERIFIED'
+      ? `معتمد في الملف (المرجع: ${evidenceRec.document_ref || 'متوفر'}${evidenceRec.completed_date ? ` · ${evidenceRec.completed_date}` : ''})`
+      : evidenceRec.status === 'REJECTED'
+        ? `تم رفض المستند السابق (${evidenceRec.document_ref || 'دون مرجع'}) — يتطلب شهادة بديلة مختومة`
+        : `مسجل مبدئياً (${evidenceRec.document_ref || 'دون مرجع'}${evidenceRec.completed_date ? ` · ${evidenceRec.completed_date}` : ''}) — بانتظار اعتماد التوقيع`
+    : sessionRec
+      ? task.done
+        ? `تمت أرشفة مستندات الإتمام والحضور${attendanceSummaryAr ? ` (${attendanceSummaryAr})` : ''}`
+        : `بانتظار رفع مستندات الإتمام (${attendanceSummaryAr || 'قيد المتابعة'})`
+      : scopeType === 'COURSE_UNSCHEDULED'
+        ? 'لا يوجد دليل إتمام بعد (يتطلب التسجيل في تدريب جديد)'
+        : 'بانتظار رفع دليل الإتمام';
+
+  const requiredActionEn = isEvidenceFollowup
+    ? `Follow up with ${crewRec?.name || 'the crew member'} / training provider to obtain and verify missing evidence for previously completed training (do not book a new course seat unless required separately).`
+    : scopeType === 'COURSE_UNSCHEDULED'
+      ? `Schedule and enrol ${crewRec?.name || 'the crew member'} into an upcoming ${courseName || 'course'} batch.`
+      : scopeType === 'CLASS_SESSION'
+        ? `Complete session administration for ${classRec?.code || courseName || 'this session'}: ${task.title.replace(/\s*—\s*.*$/, '')}.`
+        : scopeType === 'CLASS'
+          ? `Coordinate batch schedule and instructor/roster readiness for ${classRec?.code || courseName || 'this class'}.`
+          : scopeType === 'DEPARTMENTAL'
+            ? `Prepare departmental training roster and assign a new class batch.`
+            : `${task.title.replace(/\s*—\s*.*$/, '')}.`;
+
+  const requiredActionAr = isEvidenceFollowup
+    ? `متابعة استيفاء واعتماد مستند التدريب المكتمل مسبقاً (لا يتطلب حجز مقعد تدريبي جديد لهذا الإجراء).`
+    : scopeType === 'COURSE_UNSCHEDULED'
+      ? `تسجيل وحجز مقعد في دفعة قادمة لدورة ${courseNameAr || courseName || 'التدريب'}.`
+      : scopeType === 'CLASS_SESSION'
+        ? `إنجاز المتطلب الإداري المرتبط بجلسة ${classRec?.code || courseNameAr || ''} المحددة.`
+        : scopeType === 'CLASS'
+          ? `تنسيق جدول الحصص وتعيينات المدربين وقائمة المتدربين للدفعة ${classRec?.code || ''}.`
+          : scopeType === 'DEPARTMENTAL'
+            ? `إعداد قوائم التخطيط الإداري وتخصيص صف تدريبي جديد.`
+            : `${(task.titleAr || task.title).replace(/\s*—\s*.*$/, '')}.`;
+
   let unassignedReasonEn: string | null = null;
   let unassignedReasonAr: string | null = null;
   if (classLinkStatus === 'UNASSIGNED_CLASS') {
@@ -241,19 +443,58 @@ export function resolveTaskOperationalContext(
   } else if (classLinkStatus === 'NOT_APPLICABLE') {
     unassignedReasonEn =
       task.classAssignmentNote ||
-      'Not applicable — record action does not belong to a classroom or simulator class.';
+      (isEvidenceFollowup
+        ? 'Historical training record has no class or session assigned in source data.'
+        : 'Not applicable — record action does not belong to a classroom or simulator class.');
     unassignedReasonAr =
       task.classAssignmentNoteAr ||
-      'لا ينطبق — هذا الإجراء لا يتبع صفاً أو جلسة تدريبية محددة.';
+      (isEvidenceFollowup
+        ? 'سجل التدريب التاريخي لا يتضمن صفاً أو جلسة محددة في البيانات المصدرية.'
+        : 'لا ينطبق — هذا الإجراء لا يتبع صفاً أو جلسة تدريبية محددة.');
+  }
+
+  const auditHistory: S8TaskAuditEntry[] = [];
+  if (Array.isArray(task.hist) && task.hist.length > 0) {
+    for (const h of task.hist) {
+      auditHistory.push({
+        timestamp: (h.ts || '').slice(0, 10) || 'Recorded',
+        actor: h.by,
+        action: h.a,
+      });
+    }
+  } else {
+    if (trainingCompletedDate) {
+      auditHistory.push({
+        timestamp: trainingCompletedDate,
+        action: `Source training/credential recorded (${courseName || task.subject || 'Training'})`,
+      });
+    }
+    if (task.createdAt) {
+      auditHistory.push({
+        timestamp: task.createdAt.slice(0, 10),
+        actor: task.origin || 'System',
+        action: 'Operational task created',
+      });
+    }
+    if (task.doneAt) {
+      auditHistory.push({
+        timestamp: task.doneAt.slice(0, 10),
+        action: 'Task marked completed',
+      });
+    }
   }
 
   return {
     taskId: task.id,
     scopeType,
+    isEvidenceFollowup,
     scopeLabelEn: scopeLabels.en,
     scopeLabelAr: scopeLabels.ar,
     classLinkStatus,
+    courseId,
+    courseCode,
     courseName,
+    courseNameAr,
     classCode: classRec?.code || null,
     classTitle: classRec?.title || null,
     classTitleAr: classRec?.titleAr || classRec?.title || null,
@@ -264,6 +505,13 @@ export function resolveTaskOperationalContext(
     sessionTimeRange: sessionRec ? `${sessionRec.start}–${sessionRec.end}` : null,
     sessionStatus: sessionRec?.status || null,
     originalSessionDate,
+    trainingCompletedDate,
+    trainingDateDisplayEn,
+    trainingDateDisplayAr,
+    classDisplayEn,
+    classDisplayAr,
+    sessionDisplayEn,
+    sessionDisplayAr,
     locationAndRoom,
     instructor,
     crewDisplay: crewRec ? crewRec.name : task.crewDisplay || null,
@@ -271,6 +519,14 @@ export function resolveTaskOperationalContext(
     rosterSummaryAr,
     attendanceSummaryEn,
     attendanceSummaryAr,
+    trainingRecordId: trainingRec?.id || task.trainingRecordId || null,
+    evidenceId: evidenceRec?.id || task.evidenceId || null,
+    evidenceStatus: evidenceRec?.status || null,
+    evidenceDocumentRef: evidenceRec?.document_ref || null,
+    evidenceSummaryEn,
+    evidenceSummaryAr,
+    requiredActionEn,
+    requiredActionAr,
     linkedEvidenceRef: evidenceRec ? `${evidenceRec.id} (${evidenceRec.document_ref || 'No Doc Ref'} · ${evidenceRec.status})` : null,
     linkedAssessmentRef: asmRec ? `${asmRec.id} (${asmRec.testCode} · ${asmRec.score}% · ${asmRec.outcome})` : null,
     linkedFssReqRef: fssRec ? `${fssRec.id} (${fssRec.desc} · Need ${fssRec.need} · ${fssRec.status || 'Requested'})` : null,
@@ -278,10 +534,7 @@ export function resolveTaskOperationalContext(
     sourceRecordRef: task.sourceRecordRef || null,
     unassignedReasonEn,
     unassignedReasonAr,
-    canonicalRouteNoteEn:
-      'Y-FORMS canonical Task Management lives in Dashboard -> Tasks (no standalone URL route in single-file app; host callback required for direct jump).',
-    canonicalRouteNoteAr:
-      'تُدار المهام الأصلية في تبويب لوحة المعلومات ← المهام (لا يوجد رابط عنوان URL مستقل داخل التطبيق أحادي الملف؛ يتطلب ربط دالة انتقال من التطبيق المضيف).',
+    auditHistory,
   };
 }
 
@@ -333,9 +586,24 @@ export function computeS8Report(
   }
 
   const courseNameMap = new Map<string, string>();
+  const courseRecordMap = new Map<string, S8InputDataset['courses'][number]>();
   for (const co of dataset.courses) {
-    if (co.id) courseNameMap.set(String(co.id), co.name);
-    if (co.code) courseNameMap.set(String(co.code), co.name);
+    if (co.id) {
+      courseNameMap.set(String(co.id), co.name);
+      courseRecordMap.set(String(co.id), co);
+    }
+    if (co.code) {
+      courseNameMap.set(String(co.code), co.name);
+      courseRecordMap.set(String(co.code), co);
+    }
+    if (co.name) {
+      courseRecordMap.set(String(co.name).toLowerCase(), co);
+    }
+  }
+
+  const trainingRecordMap = new Map<string, S8InputDataset['trainingRecords'][number]>();
+  for (const tr of dataset.trainingRecords) {
+    if (tr.id) trainingRecordMap.set(String(tr.id), tr);
   }
 
   const roomLocationMap = new Map<string, string>();
@@ -348,7 +616,9 @@ export function computeS8Report(
     classMap,
     sessionMap,
     evidenceMap,
+    trainingRecordMap,
     courseNameMap,
+    courseRecordMap,
     roomLocationMap,
   };
 
@@ -404,6 +674,17 @@ export function computeS8Report(
   //    CRITICAL FIX: Date filter only filters expiryRows when dateScope === 'EXPIRY_DATE',
   //    and NEVER strips valid future expiries from crew readiness calculations!
   const allCrewExpiryItems: S8ExpiryRow[] = [];
+  const crewItemMetaMap = new Map<
+    string,
+    {
+      courseId: string | null;
+      courseCode: string | null;
+      evidenceId: string | null;
+      documentRef: string | null;
+      evidenceStatus: string | null;
+      itemKind: string;
+    }
+  >();
   const seenCrewItemKey = new Set<string>();
 
   for (const tr of uniqueTrainingRecords) {
@@ -422,10 +703,27 @@ export function computeS8Report(
       verificationState = 'REJECTED';
     else if (linkedEv.length > 0) verificationState = 'PENDING_VERIFICATION';
 
+    const primaryEv =
+      linkedEv.find((e) => e.status === 'VERIFIED') ||
+      linkedEv.find((e) => e.status !== 'VERIFIED') ||
+      linkedEv[0];
+
+    const courseRec =
+      (tr.course_id ? courseRecordMap.get(String(tr.course_id)) : undefined) ||
+      courseRecordMap.get(String(tr.name || '').toLowerCase());
+
     const daysRemaining = diffDaysIso(tr.expiry, asOf);
     const bucket = classifyExpiryBucket(daysRemaining);
 
     seenCrewItemKey.add(`${crew.id}|${tr.name.toLowerCase()}`);
+    crewItemMetaMap.set(tr.id, {
+      courseId: courseRec?.id || tr.course_id || null,
+      courseCode: courseRec?.code || null,
+      evidenceId: primaryEv?.id || null,
+      documentRef: primaryEv?.document_ref || null,
+      evidenceStatus: primaryEv?.status || null,
+      itemKind: tr.kind || 'COURSE',
+    });
     allCrewExpiryItems.push({
       recordId: tr.id,
       crewId: String(crew.id),
@@ -451,8 +749,17 @@ export function computeS8Report(
       if (!cred.name || seenCrewItemKey.has(key)) continue;
       if (f.course !== 'ALL' && cred.name !== f.course) continue;
       const daysRemaining = diffDaysIso(cred.expiry || '', asOf);
+      const recordId = `cred:${crew.id}:${cred.name}`;
+      crewItemMetaMap.set(recordId, {
+        courseId: null,
+        courseCode: null,
+        evidenceId: null,
+        documentRef: cred.no || null,
+        evidenceStatus: null,
+        itemKind: 'CREDENTIAL',
+      });
       allCrewExpiryItems.push({
-        recordId: `cred:${crew.id}:${cred.name}`,
+        recordId,
         crewId: String(crew.id),
         staffId: crew.staffId,
         crewName: crew.name,
@@ -475,8 +782,18 @@ export function computeS8Report(
       if (seenCrewItemKey.has(key)) continue;
       if (f.course !== 'ALL' && cName !== f.course) continue;
       const daysRemaining = diffDaysIso(rec.expiry || '', asOf);
+      const courseRec = courseRecordMap.get(String(rec.courseId)) || courseRecordMap.get(cName.toLowerCase());
+      const recordId = `crec:${crew.id}:${rec.courseId}`;
+      crewItemMetaMap.set(recordId, {
+        courseId: courseRec?.id || rec.courseId || null,
+        courseCode: courseRec?.code || null,
+        evidenceId: null,
+        documentRef: null,
+        evidenceStatus: null,
+        itemKind: 'COURSE',
+      });
       allCrewExpiryItems.push({
-        recordId: `crec:${crew.id}:${rec.courseId}`,
+        recordId,
         crewId: String(crew.id),
         staffId: crew.staffId,
         crewName: crew.name,
@@ -703,32 +1020,246 @@ export function computeS8Report(
 
   // 4. Crew qualification compliance (evaluated against allCrewExpiryItems so non-expiry date filters never corrupt readiness)
   const crewComplianceRowsAll: S8CrewComplianceRow[] = filteredCrew.map((c) => {
-    const crewItems = allCrewExpiryItems.filter((e) => e.crewId === String(c.id));
-    const verifiedItems = crewItems.filter((i) => i.verificationState === 'VERIFIED');
-    const expiredItems = verifiedItems.filter((i) => i.bucket === 'EXPIRED').length;
-    const expiringSoonItems = verifiedItems.filter(
-      (i) => i.bucket === 'D1_30' || i.bucket === 'D31_60' || i.bucket === 'D61_90',
-    ).length;
-    const validItems = verifiedItems.filter(
-      (i) => i.bucket === 'VALID_90_PLUS' || i.bucket === 'NO_EXPIRY',
-    ).length;
-    const pendingEvidenceCount = crewItems.filter(
-      (i) => i.verificationState !== 'VERIFIED',
-    ).length;
-    const openTasksCountForCrew = taskViewRowsAll.filter(
+    const crewIdStr = String(c.id);
+    const crewItems = allCrewExpiryItems.filter((e) => e.crewId === crewIdStr);
+    const crewTasks = taskViewRowsAll.filter(
       (row) =>
-        row.dueState !== 'DONE' &&
-        ((row.task.crewId && row.task.crewId === String(c.id)) ||
-          row.task.title.includes(c.name) ||
-          row.task.title.includes(c.staffId)),
-    ).length;
+        (row.task.crewId && row.task.crewId === crewIdStr) ||
+        row.task.title.includes(c.name) ||
+        row.task.title.includes(c.staffId),
+    );
+    const openCrewTasks = crewTasks.filter((row) => row.dueState !== 'DONE');
+
+    const detailedItems: S8CrewComplianceItem[] = crewItems.map((item) => {
+      const meta = crewItemMetaMap.get(item.recordId);
+      const docRef = meta?.documentRef ?? null;
+      const evId = meta?.evidenceId ?? null;
+      const courseId = meta?.courseId ?? null;
+      const courseCode = meta?.courseCode ?? null;
+      const itemKind = meta?.itemKind ?? 'COURSE';
+
+      const matchingTask =
+        (evId ? openCrewTasks.find((row) => row.task.evidenceId === evId) : undefined) ||
+        openCrewTasks.find((row) => row.task.trainingRecordId === item.recordId) ||
+        openCrewTasks.find(
+          (row) =>
+            !row.task.evidenceId &&
+            !row.task.trainingRecordId &&
+            ((courseId && row.task.courseId === courseId) ||
+              (row.task.subject || '').toLowerCase() === item.requirementName.toLowerCase()),
+        ) ||
+        (evId ? crewTasks.find((row) => row.task.evidenceId === evId) : undefined) ||
+        crewTasks.find((row) => row.task.trainingRecordId === item.recordId);
+
+      let countBucket: S8CrewItemCountBucket;
+      let lifecycleState: S8CrewItemLifecycleState;
+      let missingWhatEn: string;
+      let missingWhatAr: string;
+      let reasonEn: string;
+      let reasonAr: string;
+      let nextActionEn: string;
+      let nextActionAr: string;
+
+      if (item.verificationState === 'VERIFIED') {
+        if (item.bucket === 'EXPIRED') {
+          countBucket = 'EXPIRED';
+          lifecycleState = 'VERIFIED_EXPIRED';
+          missingWhatEn = 'Valid renewal training / check';
+          missingWhatAr = 'تدريب أو فحص تجديد ساري المفعول';
+          reasonEn = `Verified qualification expired on ${item.expiryDate || 'recorded date'} (${Math.abs(item.daysRemaining ?? 0)} day(s) overdue).`;
+          reasonAr = `انتهت صلاحية المؤهل المعتمد بتاريخ ${item.expiryDate || 'المسجل'} (منتهي منذ ${Math.abs(item.daysRemaining ?? 0)} يوماً).`;
+          nextActionEn = matchingTask
+            ? matchingTask.task.title
+            : `Schedule requalification training or check for ${item.requirementName}.`;
+          nextActionAr = matchingTask?.task.titleAr
+            ? matchingTask.task.titleAr
+            : `جدولة تدريب أو فحص إعادة التأهيل لبند ${item.requirementName}.`;
+        } else if (item.bucket === 'D1_30' || item.bucket === 'D31_60' || item.bucket === 'D61_90') {
+          countBucket = 'EXPIRING_SOON';
+          lifecycleState = 'VERIFIED_EXPIRING';
+          missingWhatEn = 'None currently missing (upcoming renewal window)';
+          missingWhatAr = 'لا يوجد نقص حالياً (ضمن نافذة التجديد القادمة)';
+          reasonEn = `Verified on file (Doc ref: ${docRef || 'On file'}); expires on ${item.expiryDate} in ${item.daysRemaining} day(s).`;
+          reasonAr = `معتمد في الملف (المرجع: ${docRef || 'متوفر'})؛ تنتهي صلاحيته بتاريخ ${item.expiryDate} خلال ${item.daysRemaining} يوماً.`;
+          nextActionEn = matchingTask
+            ? matchingTask.task.title
+            : `Plan recurrent booking prior to ${item.expiryDate} expiry.`;
+          nextActionAr = matchingTask?.task.titleAr
+            ? matchingTask.task.titleAr
+            : `التخطيط لحجز الدورة الدورية قبل انتهاء الصلاحية في ${item.expiryDate}.`;
+        } else {
+          countBucket = 'VALID';
+          lifecycleState = 'VERIFIED_VALID';
+          missingWhatEn = 'None — verified evidence on file';
+          missingWhatAr = 'لا يوجد — الدليل معتمد ومكتمل في الملف';
+          reasonEn = `Verified on file (Doc ref: ${docRef || 'On file'})${item.expiryDate ? `; valid until ${item.expiryDate}` : ''}.`;
+          reasonAr = `معتمد في الملف (المرجع: ${docRef || 'متوفر'})${item.expiryDate ? `؛ ساري حتى ${item.expiryDate}` : ''}.`;
+          nextActionEn = 'No action required.';
+          nextActionAr = 'لا يلزم اتخاذ إجراء حالياً.';
+        }
+      } else if (item.verificationState === 'PENDING_VERIFICATION') {
+        countBucket = 'UNVERIFIED_PENDING';
+        lifecycleState = 'EVIDENCE_SUBMITTED_PENDING';
+        missingWhatEn = 'Countersigned certificate / compliance verification';
+        missingWhatAr = 'شهادة إتمام موقعة / اعتماد قسم الجودة والامتثال';
+        const lapsedSuffixEn =
+          item.daysRemaining !== null && item.daysRemaining < 0 && item.expiryDate
+            ? ` Note: recorded expiry (${item.expiryDate}) has also elapsed.`
+            : '';
+        const lapsedSuffixAr =
+          item.daysRemaining !== null && item.daysRemaining < 0 && item.expiryDate
+            ? ` ملاحظة: تاريخ الانتهاء المسجل (${item.expiryDate}) قد انقضى أيضاً.`
+            : '';
+        reasonEn = `Training completion recorded${item.completedDate ? ` (${item.completedDate})` : ''} with uploaded ref ${docRef || 'on file'}, awaiting countersigned compliance verification.${lapsedSuffixEn}`;
+        reasonAr = `تم تسجيل إتمام التدريب${item.completedDate ? ` (${item.completedDate})` : ''} بالمرجع ${docRef || 'المسجل'}، وبانتظار الاعتماد النهائي.${lapsedSuffixAr}`;
+        nextActionEn = matchingTask
+          ? matchingTask.task.title
+          : `Obtain countersigned verification for ${item.requirementName}.`;
+        nextActionAr = matchingTask?.task.titleAr
+          ? matchingTask.task.titleAr
+          : `استكمال واعتماد شهادة ${item.requirementName}.`;
+      } else if (item.verificationState === 'REJECTED') {
+        countBucket = 'UNVERIFIED_PENDING';
+        lifecycleState = 'COMPLETED_EVIDENCE_MISSING';
+        missingWhatEn = 'Valid stamped replacement certificate (prior upload rejected)';
+        missingWhatAr = 'شهادة بديلة مختومة من جهة التدريب (تم رفض المستند السابق)';
+        reasonEn = `Training recorded on ${item.completedDate || 'file'}, but submitted evidence (${docRef || 'file'}) was rejected during compliance review.`;
+        reasonAr = `التدريب مسجل بتاريخ ${item.completedDate || 'المسجل'}، لكن المستند المرفوع (${docRef || 'الملف'}) رُفض أثناء المراجعة.`;
+        nextActionEn = matchingTask
+          ? matchingTask.task.title
+          : `Obtain stamped replacement certificate for ${item.requirementName}.`;
+        nextActionAr = matchingTask?.task.titleAr
+          ? matchingTask.task.titleAr
+          : `استلام شهادة بديلة مختومة لبند ${item.requirementName}.`;
+      } else if (item.verificationState === 'NO_EVIDENCE') {
+        countBucket = 'UNVERIFIED_PENDING';
+        lifecycleState = 'COMPLETED_EVIDENCE_MISSING';
+        missingWhatEn = 'Completion certificate, attendance register, or assessment evidence upload';
+        missingWhatAr = 'رفع شهادة الإتمام أو كشف الحضور أو دليل التقييم';
+        reasonEn = `Training record shows completion on ${item.completedDate || 'record'}, but zero linked evidence documents exist in the evidence ledger.`;
+        reasonAr = `يُظهر سجل التدريب الإتمام بتاريخ ${item.completedDate || 'مسجل'} دون وجود أي مستند دليل مرتبط في سجل الأدلة.`;
+        nextActionEn = matchingTask
+          ? matchingTask.task.title
+          : `Obtain and archive supporting completion certificate for ${item.requirementName}.`;
+        nextActionAr = matchingTask?.task.titleAr
+          ? matchingTask.task.titleAr
+          : `استلام وأرشفة شهادة الإتمام الداعمة لبند ${item.requirementName}.`;
+      } else {
+        countBucket = 'UNVERIFIED_PENDING';
+        lifecycleState = item.completedDate ? 'EVIDENCE_SUBMITTED_PENDING' : 'COMPLETED_EVIDENCE_MISSING';
+        missingWhatEn = 'Verified evidence record in compliance ledger';
+        missingWhatAr = 'سجل دليل معتمد في دفتر الامتثال الرسمي';
+        reasonEn = `Legacy credential/course entry${docRef ? ` (Ref: ${docRef})` : ''} has not been verified against the compliance evidence ledger; cannot be counted as verified valid or expired.`;
+        reasonAr = `سجل قديم${docRef ? ` (مرجع: ${docRef})` : ''} غير موثق بعد في سجل الأدلة الرسمي؛ ولا يُفترض أنه منتهٍ أو غير مستوفٍ دون تحقق.`;
+        nextActionEn = matchingTask
+          ? matchingTask.task.title
+          : `Record and verify supporting evidence for ${item.requirementName}.`;
+        nextActionAr = matchingTask?.task.titleAr
+          ? matchingTask.task.titleAr
+          : `توثيق واعتماد الدليل الداعم لبند ${item.requirementName}.`;
+      }
+
+      return {
+        recordId: item.recordId,
+        itemName: item.requirementName,
+        itemKind,
+        courseId,
+        courseCode,
+        source: item.source,
+        countBucket,
+        lifecycleState,
+        completedDate: item.completedDate || null,
+        expiryDate: item.expiryDate || null,
+        daysRemaining: item.daysRemaining,
+        verificationState: item.verificationState,
+        documentRef: docRef,
+        evidenceId: evId,
+        missingWhatEn,
+        missingWhatAr,
+        reasonEn,
+        reasonAr,
+        nextActionEn,
+        nextActionAr,
+        linkedTaskId: matchingTask?.task.id ?? null,
+        linkedTaskTitle: matchingTask
+          ? matchingTask.task.title
+          : null,
+      };
+    });
+
+    const validItems = detailedItems.filter((i) => i.countBucket === 'VALID').length;
+    const expiringSoonItems = detailedItems.filter((i) => i.countBucket === 'EXPIRING_SOON').length;
+    const expiredItems = detailedItems.filter((i) => i.countBucket === 'EXPIRED').length;
+    const pendingEvidenceCount = detailedItems.filter((i) => i.countBucket === 'UNVERIFIED_PENDING').length;
+
+    const supplementalNotices: S8CrewSupplementalNotice[] = [];
+
+    // Surface uncompleted training / remedial assessments / unscheduled training tasks separately from item buckets
+    const crewAssessments = hasAssessmentsSource
+      ? dataset.testResults.filter((a) => String(a.crewId) === crewIdStr)
+      : [];
+    const passedTestCodes = new Set(
+      crewAssessments.filter((a) => a.outcome === 'PASS').map((a) => a.testCode),
+    );
+    for (const a of crewAssessments) {
+      if ((a.outcome === 'FAIL' || a.outcome === 'REMEDIAL_REQUIRED') && !passedTestCodes.has(a.testCode)) {
+        const linkedTask = openCrewTasks.find((row) => row.task.assessmentId === a.id);
+        supplementalNotices.push({
+          id: `asm-remedial:${a.id}`,
+          itemName: a.testName,
+          lifecycleState: 'TRAINING_NOT_COMPLETED',
+          detailEn: `${a.outcome === 'FAIL' ? 'Assessment failed' : 'Remedial required'} on ${a.date} (${a.score}%)${a.remedialScheduled ? ' · Remedial scheduled' : ' · Remedial booking pending'}.`,
+          detailAr: `${a.outcome === 'FAIL' ? 'لم يجتز التقييم' : 'يتطلب تدريباً علاجياً'} بتاريخ ${a.date} (${a.score}%)${a.remedialScheduled ? ' · تم جدولة التدريب العلاجي' : ' · بانتظار جدولة التدريب العلاجي'}.`,
+          nextActionEn: linkedTask?.task.title || `Schedule and complete remedial training/retake for ${a.testName}.`,
+          nextActionAr: linkedTask?.task.titleAr || `جدولة وإتمام التدريب العلاجي أو إعادة الاختبار لبند ${a.testName}.`,
+          linkedTaskId: linkedTask?.task.id ?? null,
+        });
+      }
+    }
+
+    for (const row of openCrewTasks) {
+      if (row.context.scopeType === 'COURSE_UNSCHEDULED') {
+        const subjectName = row.context.courseName || row.task.subject || row.task.title;
+        supplementalNotices.push({
+          id: `task-unsched:${row.task.id}`,
+          itemName: subjectName,
+          lifecycleState: 'TRAINING_NOT_COMPLETED',
+          detailEn: `New recurrent training seat not yet completed/scheduled (Deadline: ${row.dueDate || 'Unset'}).`,
+          detailAr: `التدريب الدوري الجديد غير مجدول أو غير مكتمل بعد (الموعد النهائي: ${row.dueDate || 'غير محدد'}).`,
+          nextActionEn: row.task.title,
+          nextActionAr: row.task.titleAr || row.task.title,
+          linkedTaskId: row.task.id,
+        });
+      }
+    }
+
+    if (detailedItems.length === 0) {
+      supplementalNotices.push({
+        id: `not-assessed:${crewIdStr}`,
+        itemName: 'Qualification Ledger Coverage',
+        lifecycleState: 'NOT_ASSESSED_OR_NA',
+        detailEn: hasVerifiedTrainingSource
+          ? 'No qualification or training items recorded for this crew member in the active snapshot (not assumed expired or non-compliant).'
+          : 'Verified training and evidence sources are unavailable in this snapshot; individual requirements are not assessed.',
+        detailAr: hasVerifiedTrainingSource
+          ? 'لا توجد بنود تأهيل أو تدريب مسجلة لهذا الفرد في اللقطة الحالية (ولا يُفترض أنها منتهية أو مخالفة).'
+          : 'مصادر التدريب والأدلة المعتمدة غير متوفرة في اللقطة الحالية؛ لم يتم تقييم المتطلبات الفردية.',
+        nextActionEn: hasVerifiedTrainingSource
+          ? 'Confirm crew onboarding or training applicability before assigning requirements.'
+          : 'Connect verified training and evidence collections to evaluate individual items.',
+        nextActionAr: hasVerifiedTrainingSource
+          ? 'تأكيد نطاق تطبيق متطلبات التدريب لهذا الفرد قبل إسناد المهام.'
+          : 'ربط سجلات التدريب والأدلة المعتمدة لتقييم البنود الفردية.',
+        linkedTaskId: null,
+      });
+    }
 
     let readinessStatus: S8QualificationStatus = 'AWAITING_EVIDENCE';
     if (c.status !== 'Active') {
       readinessStatus = 'INELIGIBLE';
     } else if (expiredItems > 0) {
       readinessStatus = 'EXPIRED';
-    } else if (pendingEvidenceCount > 0 || verifiedItems.length === 0) {
+    } else if (pendingEvidenceCount > 0 || validItems + expiringSoonItems === 0) {
       readinessStatus = 'AWAITING_EVIDENCE';
     } else if (expiringSoonItems > 0) {
       readinessStatus = 'EXPIRING_SOON';
@@ -736,13 +1267,19 @@ export function computeS8Report(
       readinessStatus = 'ELIGIBLE';
     }
 
-    const futureDates = verifiedItems
-      .map((i) => i.expiryDate)
-      .filter((d) => isValidIsoDate(d))
+    const upcomingVerifiedDates = detailedItems
+      .filter(
+        (i) =>
+          (i.countBucket === 'VALID' || i.countBucket === 'EXPIRING_SOON') &&
+          i.expiryDate &&
+          isValidIsoDate(i.expiryDate) &&
+          (i.daysRemaining === null || i.daysRemaining >= 0),
+      )
+      .map((i) => i.expiryDate as string)
       .sort();
 
     return {
-      crewId: String(c.id),
+      crewId: crewIdStr,
       staffId: c.staffId,
       name: c.name,
       nameAr: c.nameAr || c.name,
@@ -751,13 +1288,15 @@ export function computeS8Report(
       fleet: c.fleet,
       crewStatus: c.status,
       readinessStatus,
-      totalItems: crewItems.length,
+      totalItems: detailedItems.length,
       validItems,
       expiringSoonItems,
       expiredItems,
       pendingEvidenceCount,
-      openTasksCount: openTasksCountForCrew,
-      nextExpiryDate: futureDates[0] || null,
+      openTasksCount: openCrewTasks.length,
+      nextExpiryDate: upcomingVerifiedDates[0] || null,
+      items: detailedItems,
+      supplementalNotices,
     };
   });
 
@@ -815,6 +1354,21 @@ export function computeS8Report(
           const inProgress = inProgressSet.size;
           const notStarted = Math.max(0, enrolled - completed - inProgress);
           const completionPct = enrolled > 0 ? Number(((completed / enrolled) * 100).toFixed(1)) : 0;
+          const rosterMembers: S8CohortMemberRef[] = [...enrolledSet].map((cid) => {
+            const crew = crewMap.get(cid);
+            const bucket: S8CohortMemberRef['bucket'] = completedSet.has(cid)
+              ? 'COMPLETED'
+              : inProgressSet.has(cid)
+                ? 'IN_PROGRESS'
+                : 'NOT_STARTED';
+            return {
+              crewId: cid,
+              staffId: crew?.staffId || cid,
+              name: crew?.name || cid,
+              nameAr: crew?.nameAr || crew?.name || cid,
+              bucket,
+            };
+          });
           return {
             programmeId: p.id,
             code: p.code,
@@ -828,6 +1382,7 @@ export function computeS8Report(
             notStarted,
             completionPct,
             targetDate: p.targetDate || '',
+            rosterMembers,
           };
         })
     : [];
@@ -1034,23 +1589,45 @@ export function computeS8Report(
       }
 
       // Compute full vs partial vs zero session attendance per enrolled crew across completed sessions
-      let fullAttendanceCrewCount = 0;
-      let partialAttendanceCrewCount = 0;
-      let zeroAttendanceCrewCount = 0;
-
-      if (completedSes.length > 0) {
-        const loggedCompleted = completedSes.filter((s) => Array.isArray(s.attendedCrewIds));
-        if (loggedCompleted.length > 0) {
-          for (const cid of enrolledIds) {
-            const attendedInCount = loggedCompleted.filter((s) =>
-              (s.attendedCrewIds || []).includes(cid),
-            ).length;
-            if (attendedInCount === loggedCompleted.length) fullAttendanceCrewCount += 1;
-            else if (attendedInCount > 0) partialAttendanceCrewCount += 1;
-            else zeroAttendanceCrewCount += 1;
-          }
+      const crewAttendanceRoster: S8ClassCrewAttendanceEntry[] = [];
+      const loggedCompleted = completedSes.filter((s) => Array.isArray(s.attendedCrewIds));
+      for (const cid of enrolledIds) {
+        const crew = crewMap.get(cid);
+        if (completedSes.length > 0 && loggedCompleted.length > 0) {
+          const attendedSessions = loggedCompleted.filter((s) =>
+            (s.attendedCrewIds || []).includes(cid),
+          ).length;
+          const classification: S8ClassCrewAttendanceEntry['classification'] =
+            attendedSessions === loggedCompleted.length
+              ? 'FULL'
+              : attendedSessions > 0
+                ? 'PARTIAL'
+                : 'ZERO';
+          crewAttendanceRoster.push({
+            crewId: cid,
+            staffId: crew?.staffId || cid,
+            crewName: crew?.name || cid,
+            crewNameAr: crew?.nameAr || crew?.name || cid,
+            attendedSessions,
+            totalCompletedSessions: loggedCompleted.length,
+            classification,
+          });
+        } else {
+          crewAttendanceRoster.push({
+            crewId: cid,
+            staffId: crew?.staffId || cid,
+            crewName: crew?.name || cid,
+            crewNameAr: crew?.nameAr || crew?.name || cid,
+            attendedSessions: 0,
+            totalCompletedSessions: 0,
+            classification: 'PENDING',
+          });
         }
       }
+
+      const fullAttendanceCrewCount = crewAttendanceRoster.filter((e) => e.classification === 'FULL').length;
+      const partialAttendanceCrewCount = crewAttendanceRoster.filter((e) => e.classification === 'PARTIAL').length;
+      const zeroAttendanceCrewCount = crewAttendanceRoster.filter((e) => e.classification === 'ZERO').length;
 
       const sortedDates = rawSesForClass.map((s) => s.date).filter(Boolean).sort();
       const sessionDateSpan =
@@ -1081,6 +1658,7 @@ export function computeS8Report(
         partialAttendanceCrewCount,
         zeroAttendanceCrewCount,
         sessionDateSpan,
+        crewAttendanceRoster,
       };
     });
 
@@ -1432,10 +2010,10 @@ export function computeS8Report(
       available: hasVerifiedTrainingSource,
       missingDependency: hasVerifiedTrainingSource
         ? null
-        : 'Requires S4 trainingRecords + verified evidence (unverified crew.creds excluded)',
+        : 'Requires training records and verified completion evidence (unverified legacy entries excluded)',
       missingDependencyAr: hasVerifiedTrainingSource
         ? null
-        : 'يتطلب سجلات التدريب S4 + أدلة معتمدة (تُستبعد السجلات غير الموثقة)',
+        : 'يتطلب سجلات التدريب والأدلة المعتمدة (تُستبعد السجلات غير الموثقة)',
     },
     {
       metricKey: 'programmes',
@@ -1443,7 +2021,7 @@ export function computeS8Report(
       missingDependency:
         hasProgrammesSource && dataset.programmes.some((p) => p.enrolledCrewIds.length > 0)
           ? null
-          : 'Requires S4/S3 programmes collection with enrolledCrewIds',
+          : 'Requires programmes collection with enrolled crew rosters',
       missingDependencyAr:
         hasProgrammesSource && dataset.programmes.some((p) => p.enrolledCrewIds.length > 0)
           ? null
@@ -1455,7 +2033,7 @@ export function computeS8Report(
       missingDependency:
         resourceAvgUtilisationPct !== null
           ? null
-          : 'Requires explicit room dailyAvailableHours & venue capacity',
+          : 'Requires explicit room dailyAvailableHours and venue capacity',
       missingDependencyAr:
         resourceAvgUtilisationPct !== null
           ? null
@@ -1467,18 +2045,18 @@ export function computeS8Report(
       missingDependency:
         hasAttributedTasks && dataset.tasks.some((t) => Boolean(t.department?.trim()))
           ? null
-          : 'Requires S5 tasks with explicit department & due-date attribution',
+          : 'Requires tasks with explicit department and due-date attribution',
       missingDependencyAr:
         hasAttributedTasks && dataset.tasks.some((t) => Boolean(t.department?.trim()))
           ? null
-          : 'يتطلب مهام S5 مع تحديد الإدارة وتاريخ الاستحقاق',
+          : 'يتطلب المهام مع تحديد الإدارة وتاريخ الاستحقاق',
     },
     {
       metricKey: 'assessments',
       available: hasAssessmentsSource,
       missingDependency: hasAssessmentsSource
         ? null
-        : 'Requires testResults assessment outcome records',
+        : 'Requires assessment outcome records',
       missingDependencyAr: hasAssessmentsSource
         ? null
         : 'يتطلب سجلات نتائج التقييم والاختبارات',
@@ -1488,10 +2066,10 @@ export function computeS8Report(
       available: hasEvidenceAuditSource,
       missingDependency: hasEvidenceAuditSource
         ? null
-        : 'Requires S4 trainingRecords, evidence, and qualStates collections',
+        : 'Requires training records, evidence ledger, and qualification state collections',
       missingDependencyAr: hasEvidenceAuditSource
         ? null
-        : 'يتطلب مجموعات السجلات والأدلة وحالات التأهيل S4',
+        : 'يتطلب مجموعات السجلات والأدلة وحالات التأهيل',
     },
     {
       metricKey: 'classes_attendance',

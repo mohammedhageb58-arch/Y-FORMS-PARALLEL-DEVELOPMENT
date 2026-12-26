@@ -38,15 +38,17 @@ const liveDataset = normalizeYFormsSnapshot(window.Store?._db?.() ?? {}, {
 
 ---
 
-## 2. Operational Hierarchy & Data Contracts (`classes`, `sessions`, `tasks`)
+## 2. Operational Hierarchy, Task Context & Crew Transparency (`classes`, `sessions`, `tasks`, `items`)
 
-S8 models the airline training hierarchy cleanly without flattening tasks into sessions:
+S8 models the airline training hierarchy cleanly without flattening tasks into sessions or hiding items behind summary counts:
 
-1. **Courses** (`courses[]`): Curriculum definitions (e.g., `crs-101` `A320 Recurrent Ground`).
-2. **Classes / Batches** (`classes[]` — `S8ClassRecord`): Distinct scheduled cohorts per course (`A320-RG-26B1` Dec 2026 vs. `A320-RG-27B1` Jan 2027), carrying `courseId`, `courseName`, `location`, `defaultRoom`, `leadInstructor`, `enrolledCrewIds[]`, and `status`.
+1. **Courses** (`courses[]`): Curriculum definitions (e.g., `C101` `A320 Recurrent Ground`, `C103` `CRM`).
+2. **Classes / Batches** (`classes[]` — `S8ClassRecord`): Distinct scheduled cohorts per course (`A320-RG-26B1` Dec 2026 vs. `A320-RG-27B1` Jan 2027), carrying `crewAttendanceRoster` (`FULL` / `PARTIAL` / `ZERO`) matching summary table counts 1:1.
 3. **Training Sessions** (`sessions[]` — `S8SessionRecord`): Individual classroom or simulator blocks belonging to a class via `classId` + `sessionNumber`, tracking `traineeIds[]`, `attendedCrewIds[]`, `absentCrewIds[]`, `originalDate`/`rescheduleHistory[]`, and `cancellationReason`.
-4. **Tasks** (`tasks[]` — `S8TaskRecord`): Explicit `scopeType` (`CLASS_SESSION`, `CLASS`, `CREW_REQUIREMENT`, `COURSE_UNSCHEDULED`, `DEPARTMENTAL`), foreign links (`courseId`, `classId`, `sessionId`, `evidenceId`, `fssReqId`, `assessmentId`), and explicit `classAssignmentNote` explaining why a task has `UNASSIGNED_CLASS` or `NOT_APPLICABLE` rather than fabricating a fake class.
-   - **Critical Date Distinction**: `task.dueDate` (`Task Deadline`) is strictly separated from `session.date` (`Linked Training Session Date`).
+4. **Tasks** (`tasks[]` — `S8TaskRecord`): Explicit `scopeType` (`CLASS_SESSION`, `CLASS`, `CREW_REQUIREMENT`, `EVIDENCE_FOLLOWUP`, `COURSE_UNSCHEDULED`, `DEPARTMENTAL`), `trainingRecordId`, `hist[]` audit history, and honest 5-entity separation (`Course`, `Class / Batch`, `Session`, `Training Date`, `Evidence`) built via pure `detailBuilders.ts` (`buildS8TaskWorkspaceDetail`).
+   - **Critical Date Distinction**: `task.dueDate` (`Task Deadline`) is strictly separated from `session.date` (`Scheduled Training Date`) and `training.completed` (`Previously Completed Training Date`).
+5. **Crew Compliance Transparency** (`crewComplianceRows[].items` & `supplementalNotices`): Reconciles `validItems + expiringSoonItems + expiredItems + pendingEvidenceCount === totalItems === items.length` across 7 localized lifecycle states (`TRAINING_NOT_COMPLETED`, `COMPLETED_EVIDENCE_MISSING`, `EVIDENCE_SUBMITTED_PENDING`, `VERIFIED_VALID`, `VERIFIED_EXPIRING`, `VERIFIED_EXPIRED`, `NOT_ASSESSED_OR_NA`) without ever treating missing data as expired.
+6. **Pure Detail Builders** (`src/modules/s8-reporting/detailBuilders.ts`): Exports `buildS8TaskWorkspaceDetail`, `buildS8CrewStatusDetail`, `buildS8ClassRosterDetail`, and `buildS8ProgrammeRosterDetail` for host reuse and automated Node test verification.
 
 ---
 

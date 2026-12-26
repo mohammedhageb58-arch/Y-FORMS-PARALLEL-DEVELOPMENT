@@ -21,6 +21,12 @@ import {
   formatS8TaskWorkspaceHeadline,
   getTaskDueState,
 } from '../src/modules/s8-reporting/engine.ts';
+import {
+  buildS8ClassRosterDetail,
+  buildS8CrewStatusDetail,
+  buildS8ProgrammeRosterDetail,
+  buildS8TaskWorkspaceDetail,
+} from '../src/modules/s8-reporting/detailBuilders.ts';
 import { S8_I18N } from '../src/modules/s8-reporting/i18n.ts';
 
 const fixturePath = path.resolve(process.cwd(), 'src/fixtures/s8.reporting.synthetic.json');
@@ -463,3 +469,278 @@ test('S8 task-title standard: every synthetic task uses single-action short titl
   assert.equal(S8_I18N.en.taskStates.ON_HOLD, 'On Hold');
   assert.equal(S8_I18N.ar.taskStates.ON_HOLD, 'معلقة');
 });
+
+test('S8 Task Workspace usability: Priority A-D structure, 5-entity separation, and zero dev leaks', () => {
+  const ds = normalizeYFormsSnapshot(syntheticJson);
+  const report = computeS8Report(ds);
+  const deptLabel = (id) => id;
+
+  // 1. SYN-TSK-12: Priority A/B/C/D verification
+  const tsk12Row = report.taskViewRows.find((r) => r.task.id === 'SYN-TSK-12');
+  assert.ok(tsk12Row);
+  const detail12En = buildS8TaskWorkspaceDetail(tsk12Row, 'en', {
+    departmentLabel: deptLabel(tsk12Row.task.department),
+    crewList: ds.crew,
+  });
+  assert.equal(detail12En.kicker, S8_I18N.en.taskWorkspace.priorityAHeading);
+  assert.equal(detail12En.disclosure?.defaultOpen, false);
+  const aMap12 = new Map(detail12En.identityGrid?.map((f) => [f.label, f.value]));
+  assert.equal(aMap12.get(S8_I18N.en.taskWorkspace.crewLabel), S8_I18N.en.taskWorkspace.departmentalScope);
+  assert.equal(aMap12.get(S8_I18N.en.taskWorkspace.dueDateLabel), '2026-12-14');
+  assert.equal(aMap12.get(S8_I18N.en.taskWorkspace.scheduleStateLabel), S8_I18N.en.taskStates.DONE);
+
+  const bSec12 = detail12En.sections[0];
+  assert.equal(bSec12.heading, S8_I18N.en.taskWorkspace.priorityBHeading);
+  const bMap12 = new Map(bSec12.fields.map((f) => [f.label, f.value]));
+  assert.equal(bMap12.get(S8_I18N.en.taskWorkspace.courseLabel), 'A320 Recurrent Ground');
+  assert.equal(bMap12.get(S8_I18N.en.taskWorkspace.courseIdentityLabel), 'C101');
+  assert.equal(
+    bMap12.get(S8_I18N.en.taskWorkspace.classBatchLabel),
+    'A320-RG-26B1 · A320 Recurrent Ground — Dec Batch 1',
+  );
+  assert.ok(bMap12.get(S8_I18N.en.taskWorkspace.sessionLabel)?.includes('Session #1 (08:00–13:00)'));
+  assert.equal(bMap12.get(S8_I18N.en.taskWorkspace.trainingDateLabel), '2026-12-08');
+
+  // 2. SYN-TSK-03: Evidence Follow-Up (CRM / C103) — honest non-duplicating fields
+  const tsk03Row = report.taskViewRows.find((r) => r.task.id === 'SYN-TSK-03');
+  assert.ok(tsk03Row);
+  const detail03En = buildS8TaskWorkspaceDetail(tsk03Row, 'en', {
+    departmentLabel: deptLabel(tsk03Row.task.department),
+    crewList: ds.crew,
+  });
+  const bMap03 = new Map(detail03En.sections[0].fields.map((f) => [f.label, f.value]));
+  const cMap03 = new Map(detail03En.sections[1].fields.map((f) => [f.label, f.value]));
+
+  assert.equal(bMap03.get(S8_I18N.en.taskWorkspace.courseLabel), 'CRM');
+  assert.equal(bMap03.get(S8_I18N.en.taskWorkspace.courseIdentityLabel), 'C103');
+  assert.equal(
+    bMap03.get(S8_I18N.en.taskWorkspace.classBatchLabel),
+    'Not recorded in historical training data',
+  );
+  assert.equal(
+    bMap03.get(S8_I18N.en.taskWorkspace.sessionLabel),
+    'Not recorded in historical training data',
+  );
+  assert.equal(
+    bMap03.get(S8_I18N.en.taskWorkspace.trainingDateLabel),
+    '2025-12-01 (Previously completed training)',
+  );
+  assert.notEqual(
+    bMap03.get(S8_I18N.en.taskWorkspace.trainingDateLabel),
+    bMap03.get(S8_I18N.en.taskWorkspace.classBatchLabel),
+  );
+  assert.equal(
+    cMap03.get(S8_I18N.en.taskWorkspace.actionTypeLabel),
+    S8_I18N.en.taskWorkspace.actionPurposeFollowup,
+  );
+  assert.ok(cMap03.get(S8_I18N.en.taskWorkspace.evidenceStateLabel)?.includes('SYN-CRM-2025-219'));
+  assert.equal(detail03En.disclosure?.defaultOpen, false);
+  const auditSec03 = detail03En.disclosure?.sections.find(
+    (s) => s.heading === S8_I18N.en.taskWorkspace.auditHistoryLabel,
+  );
+  assert.ok(auditSec03 && auditSec03.fields.length >= 2);
+
+  // 3. SYN-TSK-02: New Training Assignment (no historical class or training date)
+  const tsk02Row = report.taskViewRows.find((r) => r.task.id === 'SYN-TSK-02');
+  assert.ok(tsk02Row);
+  const detail02En = buildS8TaskWorkspaceDetail(tsk02Row, 'en', { crewList: ds.crew });
+  const bMap02 = new Map(detail02En.sections[0].fields.map((f) => [f.label, f.value]));
+  const cMap02 = new Map(detail02En.sections[1].fields.map((f) => [f.label, f.value]));
+  assert.equal(
+    cMap02.get(S8_I18N.en.taskWorkspace.actionTypeLabel),
+    S8_I18N.en.taskWorkspace.actionPurposeNew,
+  );
+  assert.equal(
+    bMap02.get(S8_I18N.en.taskWorkspace.trainingDateLabel),
+    'Not scheduled (new training booking required)',
+  );
+  assert.equal(bMap02.get(S8_I18N.en.taskWorkspace.classBatchLabel), 'Not yet scheduled (no class assigned)');
+
+  // 4. SYN-TSK-11: Non-classroom credential
+  const tsk11Row = report.taskViewRows.find((r) => r.task.id === 'SYN-TSK-11');
+  assert.ok(tsk11Row);
+  const detail11En = buildS8TaskWorkspaceDetail(tsk11Row, 'en', { crewList: ds.crew });
+  const bMap11 = new Map(detail11En.sections[0].fields.map((f) => [f.label, f.value]));
+  assert.equal(
+    bMap11.get(S8_I18N.en.taskWorkspace.classBatchLabel),
+    'Not applicable (non-classroom credential)',
+  );
+
+  // 5. Zero developer/stage leaks across ALL task & crew drawers in EN and AR
+  const devLeakRegex = /(?:host callback|single-file|npm test|SHA-256|GitHub|\bS4\b|\bS5\b)/i;
+  for (const loc of ['en', 'ar']) {
+    for (const row of report.taskViewRows) {
+      const detail = buildS8TaskWorkspaceDetail(row, loc, { crewList: ds.crew });
+      assert.equal(
+        devLeakRegex.test(JSON.stringify(detail)),
+        false,
+        `Developer text leaked in ${row.task.id} (${loc})`,
+      );
+    }
+    for (const crewRow of report.crewComplianceRows) {
+      const crewDetail = buildS8CrewStatusDetail(crewRow, loc, { taskRows: report.taskViewRows });
+      assert.equal(
+        devLeakRegex.test(JSON.stringify(crewDetail)),
+        false,
+        `Developer text leaked in ${crewRow.crewId} (${loc})`,
+      );
+    }
+  }
+});
+
+test('S8 Crew Status transparency: 100% count reconciliation, Capt. Mansoor Al-Qubati, expiry safety, and 7 lifecycle states', () => {
+  const ds = normalizeYFormsSnapshot(syntheticJson);
+  const report = computeS8Report(ds);
+
+  // 1. Every crew row reconciles summary counts with underlying items 100%
+  for (const crew of report.crewComplianceRows) {
+    assert.equal(
+      crew.validItems + crew.expiringSoonItems + crew.expiredItems + crew.pendingEvidenceCount,
+      crew.totalItems,
+      `Sum of buckets must equal totalItems for ${crew.crewId}`,
+    );
+    assert.equal(
+      crew.items.length,
+      crew.totalItems,
+      `items.length must equal totalItems for ${crew.crewId}`,
+    );
+    for (const bucket of ['VALID', 'EXPIRING_SOON', 'EXPIRED', 'UNVERIFIED_PENDING']) {
+      const matchingCount = crew.items.filter((i) => i.countBucket === bucket).length;
+      const expectedCount =
+        bucket === 'VALID'
+          ? crew.validItems
+          : bucket === 'EXPIRING_SOON'
+            ? crew.expiringSoonItems
+            : bucket === 'EXPIRED'
+              ? crew.expiredItems
+              : crew.pendingEvidenceCount;
+      assert.equal(matchingCount, expectedCount, `${crew.crewId} mismatch on bucket ${bucket}`);
+    }
+  }
+
+  // 2. SYN-C02: Capt. Mansoor Al-Qubati explicit item identification
+  const mansoor = report.crewComplianceRows.find((c) => c.crewId === 'SYN-C02');
+  assert.ok(mansoor);
+  assert.equal(mansoor.name, 'Capt. Mansoor Al-Qubati');
+  assert.equal(mansoor.expiringSoonItems, 1);
+  assert.equal(mansoor.pendingEvidenceCount, 1);
+  assert.equal(mansoor.expiredItems, 0);
+  assert.equal(mansoor.validItems, 0);
+  assert.equal(mansoor.totalItems, 2);
+  assert.equal(mansoor.nextExpiryDate, '2027-01-10');
+
+  const simItem = mansoor.items.find((i) => i.countBucket === 'EXPIRING_SOON');
+  assert.ok(simItem);
+  assert.equal(simItem.itemName, 'A320 LPC Simulator');
+  assert.equal(simItem.lifecycleState, 'VERIFIED_EXPIRING');
+  assert.equal(simItem.expiryDate, '2027-01-10');
+  assert.equal(simItem.documentRef, 'SYN-SIM-2026-088');
+
+  const crmItem = mansoor.items.find((i) => i.countBucket === 'UNVERIFIED_PENDING');
+  assert.ok(crmItem);
+  assert.equal(crmItem.itemName, 'CRM');
+  assert.equal(crmItem.courseCode, 'C103');
+  assert.equal(crmItem.lifecycleState, 'EVIDENCE_SUBMITTED_PENDING');
+  assert.equal(crmItem.documentRef, 'SYN-CRM-2025-219');
+  assert.equal(crmItem.linkedTaskId, 'SYN-TSK-03');
+  assert.match(crmItem.missingWhatEn, /countersigned|countersignature/i);
+
+  const enrollmentNotice = mansoor.supplementalNotices.find(
+    (n) => n.lifecycleState === 'TRAINING_NOT_COMPLETED',
+  );
+  assert.ok(enrollmentNotice);
+  assert.equal(enrollmentNotice.linkedTaskId, 'SYN-TSK-02');
+
+  const mansoorDrawer = buildS8CrewStatusDetail(mansoor, 'en', { taskRows: report.taskViewRows });
+  assert.equal(mansoorDrawer.summaryFilters?.find((f) => f.id === 'ALL')?.count, 2);
+  assert.equal(mansoorDrawer.summaryFilters?.find((f) => f.id === 'EXPIRING_SOON')?.count, 1);
+  assert.equal(mansoorDrawer.summaryFilters?.find((f) => f.id === 'UNVERIFIED_PENDING')?.count, 1);
+  assert.equal(mansoorDrawer.detailCards?.length, 2);
+  assert.ok((mansoorDrawer.noticeCards?.length ?? 0) >= 1);
+
+  // 3. SYN-C07: Capt. Rami Al-Awlaqi expired item identified explicitly, nextExpiryDate stays null
+  const rami = report.crewComplianceRows.find((c) => c.crewId === 'SYN-C07');
+  assert.ok(rami);
+  assert.equal(rami.expiredItems, 1);
+  assert.equal(rami.nextExpiryDate, null);
+  assert.ok(rami.items.some((i) => i.lifecycleState === 'VERIFIED_EXPIRED' && i.countBucket === 'EXPIRED'));
+
+  // 4. Crew with zero training/evidence records must NOT fabricate expired items and must emit NOT_ASSESSED_OR_NA
+  const zeroRecordDs = normalizeYFormsSnapshot({
+    ...syntheticJson,
+    crew: [
+      {
+        id: 'SYN-ZERO-CREW',
+        staffId: 'YE-9999',
+        name: 'F/O Adel Al-Yafai',
+        nameAr: 'ضابط أول عادل اليافعي',
+        rank: 'First Officer',
+        fleet: 'A320',
+        status: 'Active',
+        email: 'adel.alyafai@example.invalid',
+      },
+    ],
+    training: [],
+    evidence: [],
+    assessments: [],
+    tasks: [],
+  });
+  const zeroReport = computeS8Report(zeroRecordDs);
+  const zeroCrew = zeroReport.crewComplianceRows[0];
+  assert.ok(zeroCrew);
+  assert.equal(zeroCrew.expiredItems, 0);
+  assert.equal(zeroCrew.totalItems, 0);
+  assert.ok(zeroCrew.supplementalNotices.some((n) => n.lifecycleState === 'NOT_ASSESSED_OR_NA'));
+
+  // 5. All 7 lifecycle states exist in EN and AR without raw enums
+  const expectedStates = [
+    'TRAINING_NOT_COMPLETED',
+    'COMPLETED_EVIDENCE_MISSING',
+    'EVIDENCE_SUBMITTED_PENDING',
+    'VERIFIED_VALID',
+    'VERIFIED_EXPIRING',
+    'VERIFIED_EXPIRED',
+    'NOT_ASSESSED_OR_NA',
+  ];
+  for (const loc of ['en', 'ar']) {
+    for (const state of expectedStates) {
+      const label = S8_I18N[loc].crewStatus.lifecycleStates[state];
+      assert.ok(label && label.trim().length > 0, `Missing lifecycleState ${state} in ${loc}`);
+      assert.equal(/[A-Z0-9]+_[A-Z0-9]+/.test(label), false, `Raw enum in ${loc}: ${label}`);
+    }
+  }
+});
+
+test('S8 Class & Programme rosters reconcile summary counts 100%', () => {
+  const ds = normalizeYFormsSnapshot(syntheticJson);
+  const report = computeS8Report(ds);
+
+  const cls01 = report.classRows.find((c) => c.classId === 'SYN-CLS-01');
+  assert.ok(cls01);
+  assert.equal(cls01.enrolledCrewCount, 3);
+  assert.equal(cls01.fullAttendanceCrewCount, 2);
+  assert.equal(cls01.partialAttendanceCrewCount, 1);
+  assert.equal(cls01.crewAttendanceRoster.length, 3);
+  const partialMember = cls01.crewAttendanceRoster.find((m) => m.classification === 'PARTIAL');
+  assert.equal(partialMember?.crewName, 'F/O Hani Al-Shami');
+
+  const cls01Detail = buildS8ClassRosterDetail(cls01, 'en', 'PARTIAL');
+  assert.equal(cls01Detail.initialFilterId, 'PARTIAL');
+  assert.equal(cls01Detail.detailCards?.length, 3);
+
+  for (const prog of report.programmeRows) {
+    assert.equal(
+      prog.completed + prog.inProgress + prog.notStarted,
+      prog.enrolled,
+      `Programme ${prog.id} counts do not sum to enrolled`,
+    );
+    assert.equal(
+      prog.rosterMembers.length,
+      prog.enrolled,
+      `Programme ${prog.id} rosterMembers length mismatch`,
+    );
+    const progDetail = buildS8ProgrammeRosterDetail(prog, 'ar');
+    assert.equal(progDetail.detailCards?.length, prog.enrolled);
+  }
+});
+

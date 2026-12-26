@@ -146,14 +146,26 @@ export interface S8Dictionary {
     readonly workspaceHeading: string;
     readonly operationalContextHeading: string;
     readonly traceabilityHeading: string;
+    readonly priorityAHeading: string;
+    readonly priorityBHeading: string;
+    readonly priorityCHeading: string;
+    readonly priorityDHeading: string;
     readonly scopeLabel: string;
+    readonly actionTypeLabel: string;
+    readonly actionPurposeFollowup: string;
+    readonly actionPurposeNew: string;
+    readonly actionPurposeAdmin: string;
+    readonly whatToDoLabel: string;
     readonly deliverableLabel: string;
+    readonly evidenceStateLabel: string;
     readonly subjectLabel: string;
     readonly courseLabel: string;
+    readonly courseIdentityLabel: string;
     readonly classBatchLabel: string;
     readonly classStatusLabel: string;
     readonly sessionLabel: string;
     readonly sessionDateLabel: string;
+    readonly trainingDateLabel: string;
     readonly originalSessionDateLabel: string;
     readonly locationRoomLabel: string;
     readonly instructorLabel: string;
@@ -172,12 +184,51 @@ export interface S8Dictionary {
     readonly linkedEvidenceLabel: string;
     readonly linkedAssessmentLabel: string;
     readonly linkedFssLabel: string;
-    readonly canonicalRouteLabel: string;
+    readonly auditHistoryLabel: string;
+    readonly auditEmptyLabel: string;
     readonly unassignedLabel: string;
     readonly notApplicableLabel: string;
     readonly missingInSourceLabel: string;
     readonly crewTag: string;
     readonly deptTag: string;
+  };
+  readonly crewStatus: {
+    readonly summaryFilterAll: string;
+    readonly summaryFilterValid: string;
+    readonly summaryFilterExpiring: string;
+    readonly summaryFilterExpired: string;
+    readonly summaryFilterPending: string;
+    readonly itemsSectionTitle: string;
+    readonly noticesSectionTitle: string;
+    readonly noMatchingItems: string;
+    readonly missingWhatLabel: string;
+    readonly reasonLabel: string;
+    readonly nextActionLabel: string;
+    readonly completedDateLabel: string;
+    readonly expiryDateLabel: string;
+    readonly docRefLabel: string;
+    readonly openLinkedTaskLabel: string;
+    readonly lifecycleStates: {
+      readonly TRAINING_NOT_COMPLETED: string;
+      readonly COMPLETED_EVIDENCE_MISSING: string;
+      readonly EVIDENCE_SUBMITTED_PENDING: string;
+      readonly VERIFIED_VALID: string;
+      readonly VERIFIED_EXPIRING: string;
+      readonly VERIFIED_EXPIRED: string;
+      readonly NOT_ASSESSED_OR_NA: string;
+    };
+  };
+  readonly rosters: {
+    readonly classAll: string;
+    readonly classFull: string;
+    readonly classPartial: string;
+    readonly classZero: string;
+    readonly progAll: string;
+    readonly progCompleted: string;
+    readonly progInProgress: string;
+    readonly progNotStarted: string;
+    readonly sessionsAttendedSuffix: string;
+    readonly pendingSessionsLabel: string;
   };
   readonly taskStates: {
     readonly OVERDUE: string;
@@ -221,7 +272,7 @@ export const S8_I18N: Readonly<Record<S8Locale, S8Dictionary>> = {
     stateLoading: 'Loading',
     stateEmpty: 'Empty',
     stateError: 'Error',
-    statePartialUnavailable: 'Live-Partial (Missing S4/S5)',
+    statePartialUnavailable: 'Live-Partial (Incomplete Sources)',
     filters: {
       searchPlaceholder: 'Search crew ID, course, class, session, instructor, task...',
       fleet: 'Fleet',
@@ -361,41 +412,92 @@ export const S8_I18N: Readonly<Record<S8Locale, S8Dictionary>> = {
       overdueMetaSuffix: 'overdue',
     },
     taskWorkspace: {
-      workspaceHeading: 'Task Workspace',
-      operationalContextHeading: 'Linked Course, Class & Session Identity',
-      traceabilityHeading: 'Source Traceability & Read-Only Navigation',
+      workspaceHeading: 'Task Identity',
+      operationalContextHeading: 'Training Identification',
+      traceabilityHeading: 'Technical & Audit Details',
+      priorityAHeading: 'Task Identity',
+      priorityBHeading: 'Training Identification',
+      priorityCHeading: 'Required Action & Evidence',
+      priorityDHeading: 'Technical & Audit Details',
       scopeLabel: 'Operational Scope',
+      actionTypeLabel: 'Action Type',
+      actionPurposeFollowup: 'Evidence Follow-Up (Previously Completed Training)',
+      actionPurposeNew: 'New Training Assignment',
+      actionPurposeAdmin: 'Operational / Compliance Administration',
+      whatToDoLabel: 'What Department Must Do',
       deliverableLabel: 'Expected Deliverable',
+      evidenceStateLabel: 'Completion Evidence',
       subjectLabel: 'Training / Compliance Subject',
       courseLabel: 'Course',
+      courseIdentityLabel: 'Course Code / Identity',
       classBatchLabel: 'Class / Batch',
       classStatusLabel: 'Class Status',
-      sessionLabel: 'Session Occurrence',
-      sessionDateLabel: 'Training Session Date & Time',
+      sessionLabel: 'Session',
+      sessionDateLabel: 'Session Date & Time',
+      trainingDateLabel: 'Training Date',
       originalSessionDateLabel: 'Original Date (Before Reschedule)',
       locationRoomLabel: 'Location & Room',
       instructorLabel: 'Instructor / Examiner',
       rosterLabel: 'Trainee Group / Roster',
-      attendanceLabel: 'Session Attendance / Status',
-      crewLabel: 'Affected / Responsible Crew',
+      attendanceLabel: 'Session Attendance',
+      crewLabel: 'Affected Crew Member',
       departmentalScope: 'Departmental Deliverable (No Individual Crew)',
-      departmentLabel: 'Department',
-      dueDateLabel: 'Task Deadline (Due Date)',
-      completedAtLabel: 'Task Completed Timestamp',
+      departmentLabel: 'Responsible Department',
+      dueDateLabel: 'Task Deadline',
+      completedAtLabel: 'Task Completed On',
       workflowStatusLabel: 'Workflow Status',
       scheduleStateLabel: 'Schedule State',
       priorityLabel: 'Priority',
-      originLabel: 'Source Origin',
-      sourceRefLabel: 'Linked Source Record',
-      linkedEvidenceLabel: 'Linked Evidence',
-      linkedAssessmentLabel: 'Linked Assessment',
+      originLabel: 'Created By / Origin',
+      sourceRefLabel: 'Source Record Reference',
+      linkedEvidenceLabel: 'Linked Evidence Record',
+      linkedAssessmentLabel: 'Linked Assessment Record',
       linkedFssLabel: 'Linked FSS Request',
-      canonicalRouteLabel: 'Canonical Task Navigation',
-      unassignedLabel: 'Unassigned (No class/session scheduled)',
+      auditHistoryLabel: 'Audit History',
+      auditEmptyLabel: 'No prior audit events recorded',
+      unassignedLabel: 'Not yet scheduled',
       notApplicableLabel: 'Not applicable',
-      missingInSourceLabel: 'Missing in source record',
+      missingInSourceLabel: 'Not recorded in source data',
       crewTag: 'Crew',
       deptTag: 'Departmental',
+    },
+    crewStatus: {
+      summaryFilterAll: 'All Items',
+      summaryFilterValid: 'Verified Valid',
+      summaryFilterExpiring: 'Expiring Soon',
+      summaryFilterExpired: 'Expired',
+      summaryFilterPending: 'Unverified / Pending',
+      itemsSectionTitle: 'Identified Qualifications, Courses & Documents',
+      noticesSectionTitle: 'Open Training Actions & Coverage Notes',
+      noMatchingItems: 'No underlying qualification items fall in the selected count bucket.',
+      missingWhatLabel: 'Missing Item / Evidence',
+      reasonLabel: 'Verification Status & Reason',
+      nextActionLabel: 'Required Next Action',
+      completedDateLabel: 'Completed Date',
+      expiryDateLabel: 'Expiry Date',
+      docRefLabel: 'Document Ref',
+      openLinkedTaskLabel: 'Inspect Linked Task',
+      lifecycleStates: {
+        TRAINING_NOT_COMPLETED: 'Training Not Completed',
+        COMPLETED_EVIDENCE_MISSING: 'Completed — Evidence Missing',
+        EVIDENCE_SUBMITTED_PENDING: 'Evidence Submitted — Pending Verification',
+        VERIFIED_VALID: 'Verified Valid',
+        VERIFIED_EXPIRING: 'Verified — Expiring Soon',
+        VERIFIED_EXPIRED: 'Verified — Expired',
+        NOT_ASSESSED_OR_NA: 'Not Assessed / Not Applicable',
+      },
+    },
+    rosters: {
+      classAll: 'Enrolled Crew',
+      classFull: 'Full Attendance',
+      classPartial: 'Partial Attendance',
+      classZero: 'Zero Attendance',
+      progAll: 'Enrolled Cohort',
+      progCompleted: 'Completed',
+      progInProgress: 'In Progress',
+      progNotStarted: 'Not Started',
+      sessionsAttendedSuffix: 'completed session(s) attended',
+      pendingSessionsLabel: 'Completed session attendance not yet logged',
     },
     taskStates: {
       OVERDUE: 'Overdue',
@@ -437,7 +539,7 @@ export const S8_I18N: Readonly<Record<S8Locale, S8Dictionary>> = {
     stateLoading: 'جار التحميل',
     stateEmpty: 'فارغ',
     stateError: 'خطأ',
-    statePartialUnavailable: 'مصادر غير متوفرة',
+    statePartialUnavailable: 'مصادر حية غير مكتملة',
     filters: {
       searchPlaceholder: 'ابحث بالرقم الوظيفي، الدورة، الصف، الجلسة، المدرب، المهمة...',
       fleet: 'الأسطول',
@@ -539,7 +641,7 @@ export const S8_I18N: Readonly<Record<S8Locale, S8Dictionary>> = {
     },
     taskOrigins: {
       RULES_ENGINE: 'محرك القواعد التلقائي',
-      BRAIN: 'مولد المهام الذكي',
+      BRAIN: 'مولد المهام',
       manual: 'إدخال يدوي',
       Unspecified: 'مصدر غير محدد',
     },
@@ -577,41 +679,92 @@ export const S8_I18N: Readonly<Record<S8Locale, S8Dictionary>> = {
       overdueMetaSuffix: 'متأخرة',
     },
     taskWorkspace: {
-      workspaceHeading: 'تفاصيل ومهام التنفيذ',
-      operationalContextHeading: 'هوية الدورة والصف والجلسة المرتبطة',
-      traceabilityHeading: 'المصدر المرجعي والانتقال الآمن (قراءة فقط)',
+      workspaceHeading: 'هوية المهمة',
+      operationalContextHeading: 'بيانات التدريب المرتبط',
+      traceabilityHeading: 'التفاصيل التقنية وسجل التدقيق',
+      priorityAHeading: 'هوية المهمة',
+      priorityBHeading: 'بيانات التدريب المرتبط',
+      priorityCHeading: 'الإجراء المطلوب والدليل',
+      priorityDHeading: 'التفاصيل التقنية وسجل التدقيق',
       scopeLabel: 'النطاق التشغيلي للمهمة',
+      actionTypeLabel: 'نوع الإجراء',
+      actionPurposeFollowup: 'متابعة دليل تدريب مكتمل مسبقاً',
+      actionPurposeNew: 'تكليف بتدريب جديد',
+      actionPurposeAdmin: 'إجراء تشغيلي / تنظيمي',
+      whatToDoLabel: 'المطلوب من الإدارة تنفيذه',
       deliverableLabel: 'المخرج المتوقع',
+      evidenceStateLabel: 'حالة دليل الإتمام',
       subjectLabel: 'الموضوع التدريبي / التنظيمي',
       courseLabel: 'الدورة التدريبية',
+      courseIdentityLabel: 'رمز وهوية الدورة',
       classBatchLabel: 'الصف / الدفعة التدريبية',
       classStatusLabel: 'حالة الصف / الدفعة',
       sessionLabel: 'الجلسة المحددة',
       sessionDateLabel: 'تاريخ ووقت الجلسة الفعلي',
+      trainingDateLabel: 'تاريخ التدريب',
       originalSessionDateLabel: 'التاريخ الأصلي قبل التأجيل',
       locationRoomLabel: 'الموقع والقاعة',
       instructorLabel: 'المدرب / الممتحن',
       rosterLabel: 'مجموعة المتدربين / القائمة الاسمية',
-      attendanceLabel: 'حالة الحضور / الجلسة',
+      attendanceLabel: 'حالة الحضور',
       crewLabel: 'فرد الطاقم المعني',
       departmentalScope: 'مخرج إداري (دون ارتباط بفرد طاقم محدد)',
       departmentLabel: 'الإدارة المسؤولة',
-      dueDateLabel: 'الموعد النهائي للمهمة (الاستحقاق)',
+      dueDateLabel: 'الموعد النهائي للمهمة',
       completedAtLabel: 'تاريخ إتمام المهمة الإدارية',
       workflowStatusLabel: 'حالة سير العمل',
       scheduleStateLabel: 'حالة الجدولة',
       priorityLabel: 'الأولوية',
       originLabel: 'مصدر المهمة',
-      sourceRefLabel: 'السجل المصدري المرتبط',
-      linkedEvidenceLabel: 'الدليل المرتبط',
-      linkedAssessmentLabel: 'التقييم المرتبط',
+      sourceRefLabel: 'مرجع السجل المصدري',
+      linkedEvidenceLabel: 'سجل الدليل المرتبط',
+      linkedAssessmentLabel: 'سجل التقييم المرتبط',
       linkedFssLabel: 'طلب المحاكاة الخارجي المرتبط',
-      canonicalRouteLabel: 'مسار الانتقال إلى إدارة المهام الأصلية',
-      unassignedLabel: 'غير مخصص (لم يُجدول صف أو جلسة بعد)',
+      auditHistoryLabel: 'سجل التدقيق',
+      auditEmptyLabel: 'لا توجد أحداث تدقيق سابقة مسجلة',
+      unassignedLabel: 'غير مجدول بعد',
       notApplicableLabel: 'لا ينطبق',
-      missingInSourceLabel: 'مفقود في السجل المصدري',
+      missingInSourceLabel: 'غير مسجل في البيانات المصدرية',
       crewTag: 'فردي',
       deptTag: 'إداري',
+    },
+    crewStatus: {
+      summaryFilterAll: 'جميع البنود',
+      summaryFilterValid: 'ساري موثق',
+      summaryFilterExpiring: 'ينتهي قريباً',
+      summaryFilterExpired: 'منتهي',
+      summaryFilterPending: 'غير موثق / معلق',
+      itemsSectionTitle: 'المؤهلات والدورات والمستندات المحددة',
+      noticesSectionTitle: 'إجراءات التدريب المفتوحة وملاحظات التغطية',
+      noMatchingItems: 'لا توجد بنود تأهيل تطابق التصنيف المحدد.',
+      missingWhatLabel: 'البند / الدليل المفقود',
+      reasonLabel: 'حالة التحقق والسبب',
+      nextActionLabel: 'الإجراء التالي المطلوب',
+      completedDateLabel: 'تاريخ الإتمام',
+      expiryDateLabel: 'تاريخ الانتهاء',
+      docRefLabel: 'مرجع المستند',
+      openLinkedTaskLabel: 'فتح المهمة المرتبطة',
+      lifecycleStates: {
+        TRAINING_NOT_COMPLETED: 'التدريب غير مكتمل',
+        COMPLETED_EVIDENCE_MISSING: 'مكتمل — الدليل مفقود',
+        EVIDENCE_SUBMITTED_PENDING: 'دليل مرفوع — بانتظار الاعتماد',
+        VERIFIED_VALID: 'معتمد وساري المفعول',
+        VERIFIED_EXPIRING: 'معتمد — ينتهي قريباً',
+        VERIFIED_EXPIRED: 'معتمد — منتهي الصلاحية',
+        NOT_ASSESSED_OR_NA: 'غير مقيم / لا ينطبق',
+      },
+    },
+    rosters: {
+      classAll: 'المسجلون',
+      classFull: 'حضور كامل',
+      classPartial: 'حضور جزئي',
+      classZero: 'غائب',
+      progAll: 'المنتسبون',
+      progCompleted: 'مكتمل',
+      progInProgress: 'قيد التنفيذ',
+      progNotStarted: 'لم يبدأ',
+      sessionsAttendedSuffix: 'جلسات مكتملة تم حضورها',
+      pendingSessionsLabel: 'لم يُسجل حضور الجلسات المكتملة بعد',
     },
     taskStates: {
       OVERDUE: 'متأخرة',

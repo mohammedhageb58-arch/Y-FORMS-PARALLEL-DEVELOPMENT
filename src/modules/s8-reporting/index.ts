@@ -11,6 +11,7 @@ export const s8ModuleDescriptor: ModuleDescriptor = {
 
 export * from './adapter.ts';
 export * from './engine.ts';
+export * from './detailBuilders.ts';
 export * from './i18n.ts';
 export {
   S8ReportingWorkspace,
@@ -25,6 +26,9 @@ export { S8StateNotice } from './components/S8StateNotice.tsx';
 export {
   S8DrillDownDrawer,
   type S8DrillDownDetail,
+  type S8DrillDownDetailCard,
+  type S8DrillDownDisclosure,
   type S8DrillDownField,
   type S8DrillDownSection,
+  type S8DrillDownSummaryFilter,
 } from './components/S8DrillDownDrawer.tsx';

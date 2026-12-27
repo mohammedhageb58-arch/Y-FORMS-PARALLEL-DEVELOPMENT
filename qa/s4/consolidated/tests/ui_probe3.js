@@ -1,0 +1,9 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844}});await c.route('**/*',r=>/^(file|data):/.test(r.request().url())?r.continue():r.abort());const p=await c.newPage();
+await p.goto('file:///home/claude/s5b/work/yforms_s2_build.html');await p.waitForTimeout(1500);await p.fill('#lgId','82900');await p.fill('#lgPw',process.env.YF_TEST_PW);await p.click('#loginForm button[type=submit]');await p.waitForTimeout(3500);
+await p.evaluate(()=>document.querySelector('#tabs [data-tab="settings"]').click());await p.waitForTimeout(800);
+const r=await p.evaluate(()=>{const g=i=>document.getElementById(i);const out={n:document.querySelectorAll('#yfAiCfg').length,cards:document.querySelectorAll('#yfS2Card').length};
+const t=g('yfAiCfg');t.value='{bad';g('yfAiSave').click();out.bad=g('yfAiMsg').innerText.slice(0,20);
+const j=JSON.parse(JSON.stringify(YAI.get()));t.value=JSON.stringify(j);out.same=(t===g('yfAiCfg'));out.valNow=g('yfAiCfg').value.slice(0,20);
+window.__e=[];window.addEventListener('error',e=>window.__e.push(e.message));const o=YAI.save;YAI.save=function(x){out.called=1;const rr=o.apply(this,arguments);out.rr=JSON.stringify(rr).slice(0,300);return rr};g('yfAiSave').click();out.errs=window.__e;try{YS2UI.paint();out.afterPaint=g('yfAiMsg').innerHTML.length}catch(e){out.paintErr=e.message};try{YPTRMS.toast('x');out.toastOk=1}catch(e){out.toastErr=e.message};out.msgHtml=g('yfAiMsg').innerHTML.slice(0,60);out.saveBtnSame=1;out.onclickSrc=String(g('yfAiSave').onclick).slice(0,200);out.good=(g('yfAiMsg')||{}).innerText;try{out.r=JSON.stringify(YAI.save(JSON.parse(g('yfAiCfg').value))).slice(0,200)}catch(e){out.err=e.message};out.stored2=!!localStorage.getItem('YFORMS_AIPROV');out.stored=!!localStorage.getItem('YFORMS_AIPROV');return out});
+console.log(JSON.stringify(r));await b.close()})();

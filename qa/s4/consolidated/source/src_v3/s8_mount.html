@@ -1,0 +1,26 @@
+
+<div id="yf-s8-operational-intelligence-workspace" style="margin-top:24px">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+    <div>
+      <h3 style="margin:0 0 4px;font-size:18px;font-weight:700;color:#0f172a">Stage S8 — Operational Intelligence &amp; Live Analytics</h3>
+      <p style="margin:0;font-size:13px;color:#64748b">Unified 10-domain reporting engine with count reconciliation, formula-safe CSV exports, and bilingual English / Arabic support.</p>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn btn-tonal sm" id="s8LangBtn" style="font-weight:600">EN / العربية</button>
+      <button class="btn btn-primary sm" id="s8RefreshBtn"><i data-lucide="refresh-cw" class="ico"></i>Refresh Analytics</button>
+    </div>
+  </div>
+  <div id="s8KpiStripContainer" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:20px"></div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div style="display:flex;border-bottom:1px solid #e2e8f0;background:#f8fafc;overflow-x:auto" id="s8DomainTabs">
+      <button class="s8-dtab active" data-s8dom="overview" style="padding:12px 18px;border:0;background:transparent;font-weight:600;font-size:13px;cursor:pointer;border-bottom:2px solid #0A1E46">Overview</button>
+      <button class="s8-dtab" data-s8dom="crew" style="padding:12px 18px;border:0;background:transparent;font-weight:500;font-size:13px;cursor:pointer;color:#64748b">Crew Qualifications</button>
+      <button class="s8-dtab" data-s8dom="expiring" style="padding:12px 18px;border:0;background:transparent;font-weight:500;font-size:13px;cursor:pointer;color:#64748b">Expiring &amp; Expired</button>
+      <button class="s8-dtab" data-s8dom="tasks" style="padding:12px 18px;border:0;background:transparent;font-weight:500;font-size:13px;cursor:pointer;color:#64748b">Tasks &amp; Overdue</button>
+      <button class="s8-dtab" data-s8dom="classes" style="padding:12px 18px;border:0;background:transparent;font-weight:500;font-size:13px;cursor:pointer;color:#64748b">Classes &amp; Attendance</button>
+      <button class="s8-dtab" data-s8dom="bottlenecks" style="padding:12px 18px;border:0;background:transparent;font-weight:500;font-size:13px;cursor:pointer;color:#64748b">Department Bottlenecks</button>
+      <button class="s8-dtab" data-s8dom="assessments" style="padding:12px 18px;border:0;background:transparent;font-weight:500;font-size:13px;cursor:pointer;color:#64748b">Assessments &amp; Gaps</button>
+    </div>
+    <div id="s8DomainContent" style="padding:20px"></div>
+  </div>
+</div>

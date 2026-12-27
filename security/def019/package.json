@@ -1,0 +1,2 @@
+{"name":"yforms-def019-security","private":true,"type":"commonjs","scripts":{"gen":"node tools/gen_rules.js","check":"node tools/gen_rules.js --check && node tests/sim_runner.js","test:emulator":"firebase emulators:exec --only database --project demo-yforms-rules-test \"node --test tests/emulator.test.mjs\""},
+ "devDependencies":{"@firebase/rules-unit-testing":"PIN-AT-INSTALL","firebase":"PIN-AT-INSTALL","firebase-admin":"PIN-AT-INSTALL","firebase-tools":"PIN-AT-INSTALL"}}

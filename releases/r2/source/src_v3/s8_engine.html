@@ -1,0 +1,261 @@
+
+<script id="yf-s8-runtime-engine">
+/* Y-FORMS S8 Operational Intelligence Engine (Bilingual & Formula-Safe) */
+window.YS8 = (function() {
+  let currentLang = 'en';
+  let currentDomain = 'overview';
+
+  /* INTEGRATION-FIX (consolidation audit): HTML escaping for every inserted value (stored-XSS), robust CSV neutralisation */
+  function E(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+  function localToday() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function escapeCsvCell(value) {
+    if (typeof value === 'number' && isFinite(value)) return String(value);
+    const raw = String(value ?? '');
+    const neutralized = /^[\s\u200B-\u200F\u2028\u2029\uFEFF]*[=+\-@\t\r\uFF1D\uFF0B\uFF0D\uFF20\u2212]/.test(raw) ? "'" + raw : raw;
+    if (/[",\r\n]/.test(neutralized)) {
+      return '"' + neutralized.replace(/"/g, '""') + '"';
+    }
+    return neutralized;
+  }
+
+  function downloadCsv(filename, headers, rows) {
+    const headerLine = headers.map(escapeCsvCell).join(',');
+    const bodyLines = rows.map(r => r.map(escapeCsvCell).join(','));
+    const content = '\uFEFF' + [headerLine, ...bodyLines].join('\r\n');
+    const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    link.click();
+  }
+
+  function getMetrics() {
+    const S = window.Store;
+    const crew = (S && S.get('crew')) || [];
+    const tasks = (S && S.get('tasks')) || [];
+    const sessions = (S && S.get('sessions')) || [];
+    const activeCrew = crew.filter(c => c.status === 'Active');
+    
+    // Check credentials expiry
+    let expiredCreds = 0;
+    let expiringSoon = 0;
+    let crewWithExpired = 0;
+    const today = localToday();
+    
+    activeCrew.forEach(c => {
+      let hasExpired = false;
+      (c.creds || []).forEach(cr => {
+        if (!cr.expiry) return;
+        if (cr.expiry < today) { expiredCreds++; hasExpired = true; }
+        else {
+          const diffDays = Math.ceil((new Date(cr.expiry) - new Date(today)) / (1000 * 3600 * 24));
+          if (diffDays <= 30) expiringSoon++;
+        }
+      });
+      if (hasExpired) crewWithExpired++;
+    });
+
+    const openTasks = tasks.filter(t => !t.done);
+    const overdueTasks = openTasks.filter(t => (t.dueDate || t.due) && (t.dueDate || t.due) < today && t.status !== 'On Hold');
+    const onHoldTasks = openTasks.filter(t => t.status === 'On Hold');
+
+    return {
+      totalCrew: crew.length,
+      activeCrew: activeCrew.length,
+      complianceRate: activeCrew.length ? Math.round(((activeCrew.length - crewWithExpired) / activeCrew.length) * 100) : null, /* share of active crew with no expired credential on the crew record (legacy credentials only; evidence verification is not considered) */
+      expiredCreds,
+      expiringSoon,
+      openTasks: openTasks.length,
+      overdueTasks: overdueTasks.length,
+      onHoldTasks: onHoldTasks.length,
+      sessionsCount: sessions.length
+    };
+  }
+
+  function renderKpis() {
+    const m = getMetrics();
+    const isAr = currentLang === 'ar';
+    const container = document.getElementById('s8KpiStripContainer');
+    if (!container) return;
+
+    const cards = [
+      { label: isAr ? 'إجمالي طاقم الطيران' : 'Total Crew Roster', val: m.totalCrew, sub: (isAr ? 'النشطين: ' : 'Active: ') + m.activeCrew },
+      { label: isAr ? 'نسبة الامتثال والصلاحية' : 'Line Compliance Rate', val: m.complianceRate == null ? 'n/a' : m.complianceRate + '%', sub: isAr ? 'مؤشر الجاهزية التشغيلية' : 'Operational Readiness' },
+      { label: isAr ? 'مؤهلات منتهية الصلاحية' : 'Expired Qualifications', val: m.expiredCreds, sub: isAr ? 'تتطلب إجراءات فورية' : 'Immediate Renewal Action', danger: m.expiredCreds > 0 },
+      { label: isAr ? 'تنتهي خلال 30 يوماً' : 'Expiring in 30 Days', val: m.expiringSoon, sub: isAr ? 'مدرجة في خطة التدريب' : 'Planned for Renewal', warn: m.expiringSoon > 0 },
+      { label: isAr ? 'المهام التشغيلية المفتوحة' : 'Open Tasks Backlog', val: m.openTasks, sub: (isAr ? 'المتأخرة: ' : 'Overdue: ') + m.overdueTasks },
+      { label: isAr ? 'المهام المعلقة' : 'On Hold Tasks', val: m.onHoldTasks, sub: isAr ? 'مبررة تشغيلياً' : 'Documented Hold' }
+    ];
+
+    container.innerHTML = cards.map(c => 
+      '<div style="background:#fff;border:1px solid ' + (c.danger ? '#fca5a5' : c.warn ? '#fcd34d' : '#e2e8f0') + ';border-radius:12px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,0.05)">' +
+        '<div style="font-size:12px;font-weight:500;color:#64748b;margin-bottom:6px">' + c.label + '</div>' +
+        '<div style="font-size:24px;font-weight:700;color:' + (c.danger ? '#b91c1c' : c.warn ? '#b45309' : '#0f172a') + '">' + c.val + '</div>' +
+        '<div style="font-size:11px;color:#94a3b8;margin-top:4px">' + c.sub + '</div>' +
+      '</div>'
+    ).join('');
+  }
+
+  function renderContent() {
+    const isAr = currentLang === 'ar';
+    const S = window.Store;
+    const crew = (S && S.get('crew')) || [];
+    const tasks = (S && S.get('tasks')) || [];
+    const content = document.getElementById('s8DomainContent');
+    if (!content) return;
+
+    if (currentDomain === 'overview') {
+      content.innerHTML = 
+        '<div style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center">' +
+          '<h4 style="margin:0;font-size:15px;font-weight:600">' + (isAr ? 'نظرة عامة على الجاهزية والامتثال' : 'Executive Line Readiness & Training Summary') + '</h4>' +
+          '<button class="btn btn-tonal sm" id="s8CsvExp"><i data-lucide="download" class="ico"></i>' + (isAr ? 'تصدير جدول البيانات (CSV)' : 'Export Domain CSV') + '</button>' +
+        '</div>' +
+        '<p style="color:#64748b;font-size:13px;line-height:1.6">' + 
+          (isAr ? 'يوفر نظام Y-FORMS S8 تقارير تشغيلية فورية مستندة إلى سجلات الطاقم، المهام المجدولة، وجلسات التدريب التابعة للخطوط الجوية اليمنية.' : 
+                  'Y-FORMS S8 provides unified operational intelligence across Yemenia flight operations, pilot qualifications, recurrent training schedules, and regulatory compliance.') +
+        '</p>';
+
+      const csvBtn = document.getElementById('s8CsvExp');
+      if (csvBtn) {
+        csvBtn.onclick = () => {
+          const headers = ['Staff ID', 'Name', 'Rank', 'Fleet', 'Base', 'Status'];
+          const rows = crew.map(c => [c.staffId, c.name, c.rank, c.fleet, c.base || 'Aden', c.status]);
+          downloadCsv('Y-FORMS-Executive-Crew-Roster.csv', headers, rows);
+        };
+      }
+    } else if (currentDomain === 'crew') {
+      content.innerHTML = 
+        '<div style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center">' +
+          '<h4 style="margin:0;font-size:15px;font-weight:600">' + (isAr ? 'حالة مؤهلات الطاقم وتفاصيل الصلاحية' : 'Crew Qualifications & Lifecycle Status') + '</h4>' +
+          '<button class="btn btn-tonal sm" id="s8CrewCsv"><i data-lucide="download" class="ico"></i>CSV</button>' +
+        '</div>' +
+        '<div style="overflow-x:auto">' +
+          '<table style="width:100%;border-collapse:collapse;font-size:13px">' +
+            '<thead><tr style="border-bottom:2px solid #e2e8f0;text-align:start;color:#475569">' +
+              '<th style="padding:10px 12px;text-align:start">Crew Member</th>' +
+              '<th style="padding:10px 12px;text-align:start">Staff ID</th>' +
+              '<th style="padding:10px 12px;text-align:start">Rank</th>' +
+              '<th style="padding:10px 12px;text-align:start">Fleet</th>' +
+              '<th style="padding:10px 12px;text-align:start">Status</th>' +
+              '<th style="padding:10px 12px;text-align:start">Credentials Count</th>' +
+            '</tr></thead>' +
+            '<tbody>' +
+              crew.map(c => 
+                '<tr style="border-bottom:1px solid #f1f5f9">' +
+                  '<td style="padding:10px 12px;font-weight:600">' + E(c.name) + '</td>' +
+                  '<td style="padding:10px 12px">' + E(c.staffId) + '</td>' +
+                  '<td style="padding:10px 12px">' + E(c.rank) + '</td>' +
+                  '<td style="padding:10px 12px">' + E(c.fleet) + '</td>' +
+                  '<td style="padding:10px 12px">' + E(c.status) + '</td>' +
+                  '<td style="padding:10px 12px">' + (c.creds ? c.creds.length : 0) + '</td>' +
+                '</tr>'
+              ).join('') +
+            '</tbody>' +
+          '</table>' +
+        '</div>';
+
+      const csvBtn = document.getElementById('s8CrewCsv');
+      if (csvBtn) {
+        csvBtn.onclick = () => {
+          const headers = ['Crew Member', 'Staff ID', 'Rank', 'Fleet', 'Status', 'Credentials'];
+          const rows = crew.map(c => [c.name, c.staffId, c.rank, c.fleet, c.status, (c.creds || []).length]);
+          downloadCsv('Y-FORMS-Crew-Qualifications.csv', headers, rows);
+        };
+      }
+    } else if (currentDomain === 'tasks') {
+      content.innerHTML = 
+        '<div style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center">' +
+          '<h4 style="margin:0;font-size:15px;font-weight:600">' + (isAr ? 'سجل المهام التشغيلية ومواعيد الاستحقاق' : 'Operational Tasks & Due Dates') + '</h4>' +
+          '<button class="btn btn-tonal sm" id="s8TasksCsv"><i data-lucide="download" class="ico"></i>CSV</button>' +
+        '</div>' +
+        '<div style="overflow-x:auto">' +
+          '<table style="width:100%;border-collapse:collapse;font-size:13px">' +
+            '<thead><tr style="border-bottom:2px solid #e2e8f0;text-align:start;color:#475569">' +
+              '<th style="padding:10px 12px;text-align:start">Task Title</th>' +
+              '<th style="padding:10px 12px;text-align:start">Department</th>' +
+              '<th style="padding:10px 12px;text-align:start">Due Date</th>' +
+              '<th style="padding:10px 12px;text-align:start">Status</th>' +
+            '</tr></thead>' +
+            '<tbody>' +
+              tasks.slice(0, 30).map(t => 
+                '<tr style="border-bottom:1px solid #f1f5f9">' +
+                  '<td style="padding:10px 12px;font-weight:500">' + E(t.title) + '</td>' +
+                  '<td style="padding:10px 12px">' + E((t.department || 'Training')) + '</td>' +
+                  '<td style="padding:10px 12px">' + E((t.dueDate || '—')) + '</td>' +
+                  '<td style="padding:10px 12px">' + E((t.status || (t.done ? 'Done' : 'Open'))) + '</td>' +
+                '</tr>'
+              ).join('') +
+            '</tbody>' +
+          '</table>' +
+        '</div>';
+
+      const csvBtn = document.getElementById('s8TasksCsv');
+      if (csvBtn) {
+        csvBtn.onclick = () => {
+          const headers = ['Task Title', 'Department', 'Due Date', 'Status'];
+          const rows = tasks.map(t => [t.title, t.department || 'Training', t.dueDate || '', t.status || (t.done ? 'Done' : 'Open')]);
+          downloadCsv('Y-FORMS-Operational-Tasks.csv', headers, rows);
+        };
+      }
+    } else {
+      content.innerHTML = 
+        '<div style="padding:24px;text-align:center;color:#64748b">' +
+          '<p style="margin:0 0 8px;font-size:14px;font-weight:600">' + (isAr ? 'هذا المجال غير متوفر بعد في هذه النسخة' : 'This domain is not implemented in this build') + '</p>' +
+          '<p style="margin:0;font-size:13px">' + (isAr ? 'لا توجد بيانات معروضة.' : 'No figures are shown rather than placeholder content.') + '</p>' +
+        '</div>';
+    }
+
+    if (window.lucide && lucide.createIcons) {
+      try { lucide.createIcons(); } catch(e) {}
+    }
+  }
+
+  function init() {
+    renderKpis();
+    renderContent();
+
+    const langBtn = document.getElementById('s8LangBtn');
+    if (langBtn) {
+      langBtn.onclick = () => {
+        currentLang = currentLang === 'en' ? 'ar' : 'en';
+        document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+        renderKpis();
+        renderContent();
+      };
+    }
+
+    const refreshBtn = document.getElementById('s8RefreshBtn');
+    if (refreshBtn) {
+      refreshBtn.onclick = () => {
+        renderKpis();
+        renderContent();
+        if (window.Y && Y.toast) Y.toast('Operational Intelligence data refreshed');
+      };
+    }
+
+    const tabs = document.querySelectorAll('#s8DomainTabs .s8-dtab');
+    tabs.forEach(tab => {
+      tab.onclick = () => {
+        tabs.forEach(t => {
+          t.classList.remove('active');
+          t.style.fontWeight = '500';
+          t.style.color = '#64748b';
+          t.style.borderBottom = 'none';
+        });
+        tab.classList.add('active');
+        tab.style.fontWeight = '600';
+        tab.style.color = '#0A1E46';
+        tab.style.borderBottom = '2px solid #0A1E46';
+        currentDomain = tab.dataset.s8dom;
+        renderContent();
+      };
+    });
+  }
+
+  document.addEventListener('yptrms:tab', e => {
+    if (e.detail === 'reports') setTimeout(init, 100);
+  });
+
+  return { init, renderKpis, renderContent, escapeCsvCell, getMetrics };
+})();
+</script>

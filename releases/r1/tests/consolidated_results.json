@@ -1,0 +1,68 @@
+{
+ "build": "/home/claude/s5b/work/yforms_consolidated_build.html",
+ "results": [
+  {
+   "id": "CO-1",
+   "cls": "HEADLESS",
+   "name": "no Google Fonts or any font/stylesheet request; the app starts offline without errors. Baseline cloud integrations still attempt requests at startup (recorded in the detail, not a font dependency)",
+   "pass": true,
+   "detail": "startup external requests: [\"https://unpkg.com/@supabase/supabase-js@2\",\"https://openrouter.ai/api/v1/models\"]"
+  },
+  {
+   "id": "CO-2",
+   "cls": "HEADLESS",
+   "name": "page loads and logs in without uncaught errors; S8 engine, rules, crew and design-system modules are present",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "CO-3",
+   "cls": "HEADLESS",
+   "name": "S8 workspace is visible in Reports & Audits at 390px with KPI figures and no horizontal overflow",
+   "pass": true,
+   "detail": "{\"vis\":true,\"sw\":390}"
+  },
+  {
+   "id": "CO-4",
+   "cls": "HEADLESS",
+   "name": "compliance rate is the share of active crew with no expired credential (a member with three expired credentials counts once)",
+   "pass": true,
+   "detail": "{\"shown\":\"67%\\nOperational\",\"txt\":\"Total Crew Roster|18|Active: 15|Line Compliance Rate|67%|Operational Readiness|Expired Qualifications|7|Immediate Renewal Action|Expiring in 30 Days|4|Planned for Renewal|Open Tasks Backlog|46|Overdue: 0|On Hold Tasks|0|Documented Hold\",\"want\":67}"
+  },
+  {
+   "id": "CO-5",
+   "cls": "HEADLESS",
+   "name": "stored markup in crew names and task titles is escaped in S8 tables (no script/handler execution)",
+   "pass": true,
+   "detail": "{\"fired\":0,\"rawImg\":false,\"escaped\":true}"
+  },
+  {
+   "id": "CO-6",
+   "cls": "HEADLESS",
+   "name": "CSV cells starting with = + - @ tab CR, even after spaces, NBSP, zero-width or newline, are neutralised; numbers stay numeric; quoting is correct",
+   "pass": true,
+   "detail": "[\"'=1+1\",\"' =1+1\",\"' =1+1\",\"'​=1\",\"\\\"'\\n=1+1\\\"\",\"'+1\",\"'-3\",\"'@SUM(1)\",\"plain\",\"\\\"a,b\\\"\",\"\\\"\\\"\\\"q\\\"\\\"\\\"\",\"-3.5\",\"0\"]"
+  },
+  {
+   "id": "CO-7",
+   "cls": "HEADLESS",
+   "name": "the crew CSV download works, has a UTF-8 BOM and CRLF rows, and no row starts a cell with a live formula character",
+   "pass": true,
+   "detail": "﻿Crew Member,Staff ID,Rank,Fleet,Status,Credentials\r\nCapt. Faisal Al-Hakimi,10110,CAPT,A320,Active,4\r\nCapt. Saleh Bamatr"
+  },
+  {
+   "id": "CO-8",
+   "cls": "HEADLESS",
+   "name": "Arabic mode: dir=rtl, KPI labels switch to Arabic, header alignment follows direction, no overflow (layout only; Arabic wording not linguistically reviewed; table headers are still English)",
+   "pass": true,
+   "detail": "{\"dir\":\"rtl\",\"txt\":\"إجمالي طاقم الطيران\\n19\\nالنشطين: 16\\nنسبة الامتثال والصلاحية\\n69%\\nمؤشر الجاهزية الت\",\"sw\":390,\"iw\":390,\"thAlign\":\"start\"}"
+  },
+  {
+   "id": "CO-9",
+   "cls": "HEADLESS",
+   "name": "no native browser dialog fired",
+   "pass": true,
+   "detail": "0"
+  }
+ ]
+}

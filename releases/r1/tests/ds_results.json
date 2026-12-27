@@ -1,0 +1,110 @@
+{
+ "build": "/home/claude/s5b/work/yforms_consolidated_build.html",
+ "results": [
+  {
+   "id": "DS-ST-yf-s4-crew-ui",
+   "cls": "STATIC",
+   "name": "no native alert/confirm/prompt in yf-s4-crew-ui",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "DS-ST-yf-s3-ui",
+   "cls": "STATIC",
+   "name": "no native alert/confirm/prompt in yf-s3-ui",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "DS-ST-yf-s4-tasks",
+   "cls": "STATIC",
+   "name": "no native alert/confirm/prompt in yf-s4-tasks",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "DS-ST-yf-s4-crew",
+   "cls": "STATIC",
+   "name": "no native alert/confirm/prompt in yf-s4-crew",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "DS-ST-yf-s3-rules",
+   "cls": "STATIC",
+   "name": "no native alert/confirm/prompt in yf-s3-rules",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "DS-ST-built",
+   "cls": "STATIC",
+   "name": "the built file contains no native alert/confirm/prompt call (local helper functions named confirm/prompt excluded)",
+   "pass": true,
+   "detail": "[]"
+  },
+  {
+   "id": "DS-ST-ext",
+   "cls": "STATIC",
+   "name": "design system makes no external request and names no web font",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "DS-1",
+   "cls": "HEADLESS",
+   "name": "dialog is a labelled modal, focuses its input, renders as a full-width bottom sheet at 390px with 44px controls",
+   "pass": true,
+   "detail": "{\"role\":\"dialog\",\"modal\":\"true\",\"lab\":true,\"focus\":\"INPUT\",\"sheet\":true,\"w\":390,\"iw\":390,\"fc\":44}"
+  },
+  {
+   "id": "DS-2",
+   "cls": "HEADLESS",
+   "name": "a required reason cannot be submitted empty: inline message, dialog stays open, nothing returned",
+   "pass": true,
+   "detail": "{\"open\":true,\"err\":\"This field is required.\",\"r\":null}"
+  },
+  {
+   "id": "DS-3",
+   "cls": "HEADLESS",
+   "name": "Enter submits a valid reason; value is returned (trimmed)",
+   "pass": true,
+   "detail": "{\"open\":false,\"r\":\"because\"}"
+  },
+  {
+   "id": "DS-4",
+   "cls": "HEADLESS",
+   "name": "a destructive confirmation is an alertdialog that focuses Cancel by default; Escape cancels and returns false",
+   "pass": true,
+   "detail": "{\"f0\":{\"role\":\"alertdialog\",\"focus\":\"Cancel\",\"danger\":true},\"f1\":{\"open\":false,\"c\":false}}"
+  },
+  {
+   "id": "DS-5",
+   "cls": "HEADLESS",
+   "name": "RTL: dialog uses logical alignment, stays inside the viewport, no horizontal overflow (layout only; Arabic wording not reviewed)",
+   "pass": true,
+   "detail": "{\"ta\":\"start\",\"sw\":390,\"iw\":390,\"inside\":true}"
+  },
+  {
+   "id": "DS-7",
+   "cls": "HEADLESS",
+   "name": "legacy synchronous confirmations: action does not run before approval, runs exactly once after Continue, and never runs after Cancel/Escape",
+   "pass": true,
+   "detail": "{\"t0\":null,\"t1\":1,\"t2\":1}"
+  },
+  {
+   "id": "DS-6",
+   "cls": "HEADLESS",
+   "name": "no native browser dialog fired during the suite",
+   "pass": true,
+   "detail": "0"
+  },
+  {
+   "id": "DS-ERR",
+   "cls": "HEADLESS",
+   "name": "no uncaught page errors",
+   "pass": true,
+   "detail": ""
+  }
+ ]
+}

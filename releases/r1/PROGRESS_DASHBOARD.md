@@ -1,4 +1,4 @@
-# Y-FORMS progress dashboard (Claude, lead developer)
+# Y-FORMS progress dashboard (Claude, lead developer) - update 2 (R1-C1)
 Branch `claude/remediation-r1`, started from frozen commit 8a1c5286 (candidate SHA-256 819a0ab0...). Percentages are my estimate against each stage's exit criteria and count only work with executed evidence. All evidence so far is headless Chromium / mocked endpoint; no real-device or live-cloud test exists.
 
 | Stage | Official name | Status | % | Evidence / gap |
@@ -18,7 +18,7 @@ Branch `claude/remediation-r1`, started from frozen commit 8a1c5286 (candidate S
 ## Work packages (this branch)
 | WP | Item | Status |
 |---|---|---|
-| A | Remaining 3 native dialogs, scalar edit controls | In progress |
+| A | Remaining 3 native dialogs, scalar edit controls | Completed with limitations (headless; Comms flows tested by shared-dialog unit probe, not by driving the Comms screens) |
 | B | First-sync reconciliation, duplicate prevention, recovery | Not started |
 | C | S8: ten domains + qualification-engine corrections | Not started |
 | D | Firebase auth + rules + emulator tests (no deployment) | Not started; emulator availability unknown |

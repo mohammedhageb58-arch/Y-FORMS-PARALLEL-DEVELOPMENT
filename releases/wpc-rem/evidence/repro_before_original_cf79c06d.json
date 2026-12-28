@@ -1,0 +1,25 @@
+{
+ "01 expired credential + REJECTED future training record": {
+  "crewState": "COMPLIANT",
+  "expiredItems": 0,
+  "complianceRate": "100%"
+ },
+ "02 filter fleet=B737 (2 crew, 1 B737)": {
+  "crewRows": 1,
+  "tasks": 2,
+  "simulatorRequests": 2
+ },
+ "03 room R 22:00-02:00 vs next-day 01:00-03:00": {
+  "doubleBookings": 0
+ },
+ "04 four soft-deleted records (rules, evidence, programmes, trainingRecords)": {
+  "countedAsIgnored": 0
+ },
+ "05 fleet=A320: other fleet has 1 invalid-date result; own result has malformed validUntil": {
+  "excludedResultsKpi": 1,
+  "validUntilCell": "\"\""
+ },
+ "06 three results, no testCode": {
+  "latestRows": 1
+ }
+}

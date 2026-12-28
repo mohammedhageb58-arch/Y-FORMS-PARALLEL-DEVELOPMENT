@@ -1,0 +1,26 @@
+// DEF-014 sync behaviour. HEADLESS with a MOCKED Firebase endpoint (route interception). NOT a live-cloud test.
+const {chromium}=require('playwright');const fs=require('fs');const R='/home/claude/s5b/';const BUILD=process.env.BUILD||R+'work/yforms_remediation_build.html';const RES=[];
+const T=(id,cls,name,ok,det)=>{RES.push({id,cls,name,pass:!!ok,detail:String(det||'').slice(0,400)});console.log((ok?'PASS ':'FAIL ')+id+' '+name+(ok?'':' :: '+String(det||'').slice(0,400)))};
+(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844}});
+let mode='ok',puts=[],gets=0;await c.route('**/*',r=>{const u=r.request().url();if(/^(file|data):/.test(u))return r.continue();if(/firebaseio\.com/.test(u)){if(r.request().method()==='PUT'){if(mode==='fail')return r.fulfill({status:500,body:'err'});puts.push(r.request().postData());return r.fulfill({status:200,contentType:'application/json',body:'{}'})}gets++;return r.fulfill({status:200,contentType:'application/json',body:'null'})}return r.abort()});
+const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+BUILD);await p.waitForTimeout(1500);await p.fill('#lgId','82900');await p.fill('#lgPw',''+process.env.YF_TEST_PW+'');await p.click('#loginForm button[type=submit]');await p.waitForTimeout(3500);
+if(await p.$('#yaOk')){await p.fill('#yaCur',''+process.env.YF_TEST_PW+'');await p.fill('#yaNew',''+process.env.YF_TEST_NEWPW+'');await p.fill('#yaCnf',''+process.env.YF_TEST_NEWPW+'');await p.click('#yaOk');await p.waitForTimeout(800)}
+const E=f=>p.evaluate(f);const st=()=>E(()=>({s:YSync.state(),pend:YSync.pending(),chip:(document.getElementById('yfSyncChip')||{}).textContent||'',f:YSync.failures()}));
+await p.waitForTimeout(5000);
+const s0=await st();T('SY-1','HEADLESS-MOCK','a visible sync status chip exists and reports a state',!!s0.chip&&['synced','pending','syncing','connecting'].includes(s0.s),JSON.stringify(s0));
+const n0=puts.length;await E(()=>{Store.add('crew',{name:'SyncProbe1',staffId:'SYP1',rank:'CAPT',group:'Flight',fleet:'A320',status:'Active',creds:[]})});await p.waitForTimeout(2500);
+const s1=await st();T('SY-2','HEADLESS-MOCK','a normal change is pushed to the (mocked) cloud and the pending flag clears',puts.length>n0&&s1.s==='synced'&&!s1.pend&&/SyncProbe1/.test(puts[puts.length-1]),JSON.stringify(s1)+' puts+'+(puts.length-n0));
+const n1=puts.length;await E(()=>{window.__skipCloudPush=true;try{Store.add('crew',{name:'SyncProbeBG',staffId:'SYPB',rank:'CAPT',group:'Flight',fleet:'A320',status:'Active',creds:[]})}finally{window.__skipCloudPush=false}});const sb=await st();await p.waitForTimeout(6500);const s2=await st();
+T('SY-3','HEADLESS-MOCK','a background (formerly skip-sync) write is no longer dropped: it shows as pending, then is pushed',sb.pend&&puts.length>n1&&/SyncProbeBG/.test(puts[puts.length-1])&&s2.s==='synced',JSON.stringify({sb,s2}));
+mode='fail';const n2=puts.length;await E(()=>{Store.add('crew',{name:'SyncProbeFail',staffId:'SYPF',rank:'CAPT',group:'Flight',fleet:'A320',status:'Active',creds:[]})});await p.waitForTimeout(2000);const s3=await st();
+T('SY-4','HEADLESS-MOCK','when the cloud rejects the write the status says retrying, the pending flag stays and local data is intact',s3.s==='retrying'&&s3.pend&&/retry/i.test(s3.chip)&&await E(()=>Store.get('crew').some(x=>x.name==='SyncProbeFail')),JSON.stringify(s3));
+mode='ok';await p.waitForTimeout(8000);const s4=await st();T('SY-5','HEADLESS-MOCK','after the cloud recovers the retry delivers the queued change and clears the pending flag',puts.length>n2&&/SyncProbeFail/.test(puts[puts.length-1])&&s4.s==='synced'&&!s4.pend,JSON.stringify(s4));
+await c.setOffline(true);await E(()=>{Store.add('crew',{name:'SyncProbeOff',staffId:'SYPO',rank:'CAPT',group:'Flight',fleet:'A320',status:'Active',creds:[]})});await p.waitForTimeout(1500);const s5=await st();const nOff=puts.length;
+T('SY-6','HEADLESS-MOCK','offline: the change is kept locally, the chip says it will sync when connected, nothing is lost',/offline/.test(s5.s)&&s5.pend&&await E(()=>JSON.parse(localStorage.getItem('YPTRMS_V1')).db.crew.some(x=>x.name==='SyncProbeOff')),JSON.stringify(s5));
+await c.setOffline(false);await p.waitForTimeout(7000);const s6=await st();T('SY-7','HEADLESS-MOCK','back online the queued offline change is pushed automatically',puts.length>nOff&&/SyncProbeOff/.test(puts[puts.length-1])&&s6.s==='synced',JSON.stringify(s6));
+// persisted pending flag survives reload
+mode='fail';await E(()=>{Store.add('crew',{name:'SyncProbeReload',staffId:'SYPR',rank:'CAPT',group:'Flight',fleet:'A320',status:'Active',creds:[]})});await p.waitForTimeout(1500);const pk=await E(()=>!!localStorage.getItem('YFORMS_SYNC_PENDING'));
+T('SY-8','HEADLESS-MOCK','the pending marker is persisted in localStorage so it survives a reload',pk,'');
+T('SY-ERR','HEADLESS','no uncaught page errors',errs.length===0,errs.join('|'));
+const pass=RES.filter(r=>r.pass).length;console.log('TOTAL '+pass+' pass '+(RES.length-pass)+' fail');fs.writeFileSync(R+'tests/sync_results.json',JSON.stringify({build:BUILD,class:'headless with mocked Firebase endpoint; not live cloud',results:RES},null,1));await b.close()})();

@@ -1,0 +1,35 @@
+{
+ "DEF-WPC-01": [
+  "WPC-01a",
+  "WPC-01c"
+ ],
+ "DEF-WPC-02": [
+  "D-12",
+  "WPC-02"
+ ],
+ "DEF-WPC-03": [
+  "WPC-03a",
+  "WPC-03b"
+ ],
+ "DEF-WPC-04": [
+  "WPC-04"
+ ],
+ "DEF-WPC-05a": [
+  "D-12",
+  "WPC-05a",
+  "WPC-05b"
+ ],
+ "DEF-WPC-05c": [
+  "WPC-05c"
+ ],
+ "DEF-WPC-06": [
+  "WPC-06"
+ ],
+ "S8-9 wiring": [
+  "S8-9"
+ ],
+ "D-3 sessions": [
+  "D-3",
+  "WPC-04"
+ ]
+}

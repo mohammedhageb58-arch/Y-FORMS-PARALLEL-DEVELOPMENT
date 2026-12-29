@@ -1,0 +1,63 @@
+{
+ "S1": null,
+ "S2": {
+  "total": 11,
+  "completed_impl": 10,
+  "partial": 1,
+  "outstanding": 0,
+  "blocked": 0,
+  "implemented": 95.5,
+  "verified_self": 90.9,
+  "verified_independent": 4.5,
+  "accepted": 36.4
+ },
+ "S3": {
+  "total": 10,
+  "completed_impl": 7,
+  "partial": 2,
+  "outstanding": 0,
+  "blocked": 1,
+  "implemented": 80.0,
+  "verified_self": 65.0,
+  "verified_independent": 0.0,
+  "accepted": 0.0
+ },
+ "S4": {
+  "total": 12,
+  "completed_impl": 8,
+  "partial": 2,
+  "outstanding": 1,
+  "blocked": 1,
+  "implemented": 75.0,
+  "verified_self": 70.8,
+  "verified_independent": 0.0,
+  "accepted": 0.0
+ },
+ "S5": {
+  "total": 6,
+  "completed_impl": 4,
+  "partial": 1,
+  "outstanding": 1,
+  "blocked": 0,
+  "implemented": 75.0,
+  "verified_self": 66.7,
+  "verified_independent": 0.0,
+  "accepted": 0.0
+ },
+ "S6": null,
+ "S7": null,
+ "S8": {
+  "total": 12,
+  "completed_impl": 11,
+  "partial": 0,
+  "outstanding": 1,
+  "blocked": 0,
+  "implemented": 91.7,
+  "verified_self": 91.7,
+  "verified_independent": 45.8,
+  "accepted": 45.8
+ },
+ "S9": null,
+ "S10": null,
+ "S11": null
+}

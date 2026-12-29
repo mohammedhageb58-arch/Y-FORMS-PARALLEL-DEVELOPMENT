@@ -1,0 +1,147 @@
+{
+ "build": "/home/claude/s5b/work/yforms_consolidated_build.html",
+ "total": 20,
+ "pass": 20,
+ "results": [
+  {
+   "id": "R-001",
+   "cls": "HEADLESS",
+   "name": "DEF-001 equal-revision conflict keeps the local record, quarantines the remote copy in syncConflicts; a higher revision still wins",
+   "pass": true,
+   "detail": "{\"e1\":\"local\",\"e2\":\"b\",\"q\":[\"e1\"]}"
+  },
+  {
+   "id": "R-001b",
+   "cls": "HEADLESS",
+   "name": "DEF-001 a remote copy cannot re-activate a locally non-active crew member (recorded as conflict)",
+   "pass": true,
+   "detail": "{\"s\":\"Inactive\",\"q\":1}"
+  },
+  {
+   "id": "R-002",
+   "cls": "HEADLESS",
+   "name": "DEF-002 tampering with actor name or role, or deleting a middle entry, is detected; restoring the data verifies again",
+   "pass": true,
+   "detail": "{\"ok0\":true,\"t1\":true,\"ok1\":true,\"t2\":true,\"t3\":true,\"ok2\":true}"
+  },
+  {
+   "id": "R-002c",
+   "cls": "HEADLESS",
+   "name": "DEF-002 compatibility: a history chain written by the QA candidate (old hash format) verifies in the remediation build and new entries chain onto it",
+   "pass": true,
+   "detail": "{\"oldOk\":true,\"cmp\":{\"before\":0,\"after\":0,\"n\":6,\"hv\":2},\"n\":5}"
+  },
+  {
+   "id": "R-003",
+   "cls": "HEADLESS",
+   "name": "DEF-003 a crew member with linked records cannot be permanently deleted; Archive keeps every record (status Inactive, archived stamp); an unreferenced record can still be deleted",
+   "pass": true,
+   "detail": "{\"refs\":1,\"stillThere\":true,\"arch\":{\"name\":\"RefA\",\"staffId\":\"RZRefA\",\"rank\":\"CAPT\",\"group\":\"Flight\",\"fleet\":\"A320\",\"status\":\"Inactive\",\"creds\":[],\"id\":\"2cp890o\",\"reason\":\"Archived\",\"archivedAt\":\"2026-12-27T06:50:22.517Z\",\"archivedBy\":\"82900\"},\"assignKept\":1,\"freeRemoved\":true,\"noOrphans\":false}"
+  },
+  {
+   "id": "R-003b",
+   "cls": "HEADLESS",
+   "name": "DEF-003 integrity diagnostics report orphaned evidence",
+   "pass": true,
+   "detail": "{\"codes\":[\"ORPHAN_EVIDENCE\"],\"keys\":[\"ok\",\"count\",\"issues\"]}"
+  },
+  {
+   "id": "R-003c",
+   "cls": "STATIC",
+   "name": "DEF-003 delete guard and Archive dialog are present in the build",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "R-004",
+   "cls": "HEADLESS",
+   "name": "DEF-004 a non-administrator crew-permission user can record evidence (RECORDED) but cannot verify or edit it, via the crew module or directly",
+   "pass": true,
+   "detail": "{\"managerCan\":true,\"status\":\"RECORDED\",\"directPutBlocked\":true,\"verifyBlocked\":true,\"stillRecorded\":\"RECORDED\"}"
+  },
+  {
+   "id": "R-005",
+   "cls": "HEADLESS",
+   "name": "DEF-005 unparseable stored state is preserved byte-for-byte under a quarantine key and flagged before defaults are used",
+   "pass": true,
+   "detail": "{\"k\":[\"YPTRMS_V1_CORRUPT_1798354222932\"],\"f\":\"YPTRMS_V1_CORRUPT_1798354222932\"}"
+  },
+  {
+   "id": "R-006",
+   "cls": "HEADLESS",
+   "name": "DEF-006 a retired rule leaves activeRules and is no longer evaluated; its history stays readable",
+   "pass": true,
+   "detail": "{\"a\":true,\"b2\":false,\"cur\":\"RETIRED\"}"
+  },
+  {
+   "id": "R-007",
+   "cls": "HEADLESS",
+   "name": "DEF-007 on a fresh store the approver configuration separates proposer and approver by default (fail-closed)",
+   "pass": true,
+   "detail": "{\"sep\":true}"
+  },
+  {
+   "id": "R-008",
+   "cls": "HEADLESS",
+   "name": "DEF-008 Staff ID uniqueness ignores spacing, case and - _ . / separators; own record excluded; a different ID is free",
+   "pass": true,
+   "detail": "{\"a\":{\"name\":\"Sid\",\"staffId\":\"SYN1001\",\"rank\":\"CAPT\",\"group\":\"Flight\",\"fleet\":\"A320\",\"status\":\"Active\",\"creds\":[],\"id\":\"pbarfch\"},\"b\":{\"name\":\"Sid\",\"staffId\":\"SYN1001\",\"rank\":\"CAPT\",\"group\":\"Flight\",\"fleet\":\"A320\",\"status\":\"Active\",\"creds\":[],\"id\":\"pbarfch\"},\"c\":{\"name\":\"Sid\",\"staffId\":\"SYN1001\",\"rank\":\"CAPT\",\"group\":\"Flight\",\"fleet\":\"A320\",\"status\":\"Active\",\"creds\":[],\"id\":\"pbarfch\"},\"own\":null,\""
+  },
+  {
+   "id": "R-009s",
+   "cls": "STATIC",
+   "name": "DEF-009/DEF-012 hooks: duplicate passport/credential numbers block the save; a number without expiry blocks the save with a message",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "R-010",
+   "cls": "HEADLESS",
+   "name": "DEF-010 a storage-quota error never deletes GitHub sync configuration; only the disposable cache may be evicted",
+   "pass": true,
+   "detail": "{\"gh\":true,\"cfg\":true,\"cache\":false}"
+  },
+  {
+   "id": "R-011",
+   "cls": "STATIC",
+   "name": "DEF-011 the verification handler calls YS4.refresh() (the dead \"&&0\" is gone)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "R-017",
+   "cls": "HEADLESS",
+   "name": "DEF-017 an identical open proposal is reused, a different one supersedes the older (one open proposal per crew/rule)",
+   "pass": true,
+   "detail": "{\"same\":true,\"open\":1,\"sup\":1}"
+  },
+  {
+   "id": "R-018",
+   "cls": "HEADLESS",
+   "name": "DEF-018 inline base64 / oversized document references are refused; a normal reference is accepted",
+   "pass": true,
+   "detail": "{\"a\":\"document_ref must be a reference (number, filename or location), not embedded file data\",\"b\":\"document_ref is limited to 256 characters\",\"c\":\"\"}"
+  },
+  {
+   "id": "R-015",
+   "cls": "HEADLESS",
+   "name": "DEF-015 a correction needs a reason, creates a linked new version, keeps the original (values, number, evidence links) and does not change any qualification state; unchanged edits create nothing",
+   "pass": true,
+   "detail": "{\"noReason\":true,\"noOp\":true,\"ok\":true,\"currentCount\":1,\"currentIsNew\":true,\"correction\":\"2026-12-27T06:50:31.947Z\",\"chain\":true,\"evidenceKept\":true,\"qualUnchanged\":true,\"historyOk\":true,\"hist\":true,\"assignChain\":true,\"integrity\":true}"
+  },
+  {
+   "id": "R-016",
+   "cls": "HEADLESS",
+   "name": "DEF-016 integrity diagnostics flag drift between the crew record and its current assignment (diagnostic only, nothing changed)",
+   "pass": true,
+   "detail": "{\"drift\":true}"
+  },
+  {
+   "id": "R-ERR",
+   "cls": "HEADLESS",
+   "name": "no uncaught page errors during the suite",
+   "pass": true,
+   "detail": ""
+  }
+ ]
+}

@@ -1,0 +1,333 @@
+{
+ "results": [
+  {
+   "id": "S3-ST-1",
+   "cls": "STATIC",
+   "name": "engine logic (outside the labelled synthetic demo rules) has no airline names, fleet codes or numeric requirement defaults",
+   "pass": true,
+   "detail": "scan"
+  },
+  {
+   "id": "S3-ST-2",
+   "cls": "STATIC",
+   "name": "no key material in engine source",
+   "pass": true,
+   "detail": "scan"
+  },
+  {
+   "id": "S3-ST-3",
+   "cls": "STATIC",
+   "name": "fresh install holds zero rules (nothing invented)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "S3-DT-1",
+   "cls": "HEADLESS",
+   "name": "expiry arithmetic matches reference vectors (calendar/rolling, early window keeps/resets anchor, leap day) and rejects invalid dates",
+   "pass": true,
+   "detail": "{\"a\":\"2026-09-30\",\"b\":\"2027-03-31\",\"c\":\"2026-11-30\",\"d\":\"2028-02-28\",\"e\":\"2027-04-01\",\"g\":\"2025-02-28\",\"bad\":false,\"ok\":true}"
+  },
+  {
+   "id": "S3-RV-1",
+   "cls": "HEADLESS",
+   "name": "validation: VERIFIED_YEMENIA needs recorded evidence; bad status and unsourced synthetic rules rejected; good rule accepted",
+   "pass": true,
+   "detail": "{\"noEv\":true,\"badStatus\":true,\"synNoSrc\":true,\"good\":true,\"verifiedOk\":true}"
+  },
+  {
+   "id": "S3-RV-2",
+   "cls": "HEADLESS",
+   "name": "versioning: edit creates version 2 linking supersedes/superseded_by; version 1 content preserved; history chain valid",
+   "pass": true,
+   "detail": "{\"a\":{\"ok\":true,\"id\":\"xv4bzf2kdlz4k\",\"version\":1},\"b\":{\"ok\":true,\"id\":\"x4btem8s7lz4m\",\"version\":2},\"n\":2,\"sup\":true,\"v\":[1,2],\"chain\":{\"entries\":4,\"tampered\":[]},\"title0\":\"Test validity\"}"
+  },
+  {
+   "id": "S3-PM-1",
+   "cls": "HEADLESS",
+   "name": "non-administrator cannot save rules or approve (application-level control only)",
+   "pass": true,
+   "detail": "{\"r\":{\"ok\":false,\"errors\":[\"Administrator permission required\"]},\"exists\":false,\"ap\":{\"ok\":false,\"errors\":[\"Your role is not configured as an approver (application-level control only)\"]}}"
+  },
+  {
+   "id": "S3-EV-1",
+   "cls": "HEADLESS",
+   "name": "current credential -> ELIGIBLE with explanation",
+   "pass": true,
+   "detail": "Eligible - Scenario validity. Valid until 2027-12-01 (342 day(s) left); source: existing crew record (no evidence document linked)."
+  },
+  {
+   "id": "S3-EV-2",
+   "cls": "HEADLESS",
+   "name": "expiry inside confirmed warning window -> still ELIGIBLE, flagged EXPIRING, renewal need raised",
+   "pass": true,
+   "detail": "EXPIRING 17"
+  },
+  {
+   "id": "S3-EV-3",
+   "cls": "HEADLESS",
+   "name": "expired credential -> INELIGIBLE naming expiry date",
+   "pass": true,
+   "detail": "Not eligible - Scenario validity. Expired on 2026-10-01 (84 day(s) ago); source: existing crew record (no evidence document linked)."
+  },
+  {
+   "id": "S3-EV-4",
+   "cls": "HEADLESS",
+   "name": "no record at all -> AWAITING_VERIFICATION (cannot be established), NOT ineligible, with evidence need",
+   "pass": true,
+   "detail": "[{\"kind\":\"OBTAIN_EVIDENCE\",\"target\":\"CREW\"}]"
+  },
+  {
+   "id": "S3-EV-5",
+   "cls": "HEADLESS",
+   "name": "fleet outside applicability -> NOT_APPLICABLE with the reason shown",
+   "pass": true,
+   "detail": "Not applicable - Scenario validity. fleet OTHER is not in the applicable list (TESTFLEET)"
+  },
+  {
+   "id": "S3-GT-1",
+   "cls": "HEADLESS",
+   "name": "REFERENCE_UNVALIDATED rule is explained but never operational (state REFERENCE_ONLY, no needs)",
+   "pass": true,
+   "detail": "{\"state\":\"REFERENCE_ONLY\",\"rs\":\"NOT_OPERATIONAL\",\"codes\":[\"REFERENCE_UNVALIDATED\"],\"needs\":[],\"prov\":false}"
+  },
+  {
+   "id": "S3-GT-2",
+   "cls": "HEADLESS",
+   "name": "DRAFT rule: AWAITING_VERIFICATION, provisional, only a rule-verification need (even though the credential is expired)",
+   "pass": true,
+   "detail": "{\"state\":\"AWAITING_VERIFICATION\",\"rs\":\"EXPIRED\",\"codes\":[\"RULE_NOT_VERIFIED\",\"EXPIRED\"],\"needs\":[\"VERIFY_RULE\",\"ARRANGE_RENEWAL\"],\"prov\":true}"
+  },
+  {
+   "id": "S3-GT-3",
+   "cls": "HEADLESS",
+   "name": "rule without applicability -> AWAITING_VERIFICATION + obtain-information need (nothing assumed)",
+   "pass": true,
+   "detail": "{\"state\":\"AWAITING_VERIFICATION\",\"rs\":\"UNKNOWN\",\"codes\":[\"APPLICABILITY_MISSING\"],\"needs\":[\"OBTAIN_INFORMATION\"],\"prov\":false}"
+  },
+  {
+   "id": "S3-GT-4",
+   "cls": "HEADLESS",
+   "name": "open source conflict -> AWAITING_VERIFICATION + resolve-conflict need (engine does not choose)",
+   "pass": true,
+   "detail": "{\"state\":\"AWAITING_VERIFICATION\",\"rs\":\"UNKNOWN\",\"codes\":[\"RULE_CONFLICT_OPEN\"],\"needs\":[\"RESOLVE_CONFLICT\"],\"prov\":false}"
+  },
+  {
+   "id": "S3-GT-5",
+   "cls": "HEADLESS",
+   "name": "unverified validity period -> provisional, AWAITING_VERIFICATION with obtain-information need",
+   "pass": true,
+   "detail": "{\"state\":\"AWAITING_VERIFICATION\",\"rs\":\"CURRENT\",\"codes\":[\"PARAM_UNVERIFIED\",\"CURRENT\"],\"needs\":[\"OBTAIN_INFORMATION\"],\"prov\":true}"
+  },
+  {
+   "id": "S3-EVD-1",
+   "cls": "HEADLESS",
+   "name": "evidence required: recorded-but-unverified -> AWAITING (unsupported) with sign-off need; after human verification -> ELIGIBLE",
+   "pass": true,
+   "detail": "[{\"state\":\"AWAITING_VERIFICATION\",\"rs\":\"UNSUPPORTED_EVIDENCE\",\"codes\":[\"CURRENT\",\"EVIDENCE_UNSUPPORTED\"],\"needs\":[\"VERIFY_EVIDENCE\"],\"prov\":false},{\"state\":\"ELIGIBLE\",\"rs\":\"CURRENT\",\"codes\":[\"CURRENT\"],\"needs\":[],\"prov\":false}]"
+  },
+  {
+   "id": "S3-EVD-2",
+   "cls": "HEADLESS",
+   "name": "rejected evidence is ignored and reported; invalid calendar date (2026-02-30) refused",
+   "pass": true,
+   "detail": "{\"state\":\"AWAITING_VERIFICATION\",\"rs\":\"MISSING_EVIDENCE\",\"codes\":[\"EVIDENCE_REJECTED\",\"EVIDENCE_MISSING\"],\"needs\":[\"OBTAIN_EVIDENCE\"],\"prov\":false}"
+  },
+  {
+   "id": "S3-PRE-1",
+   "cls": "HEADLESS",
+   "name": "prerequisite met -> eligible; prerequisite expired -> dependent INELIGIBLE naming it; prerequisite unestablished -> AWAITING",
+   "pass": true,
+   "detail": "[\"ELIGIBLE\",\"INELIGIBLE\",\"AWAITING_VERIFICATION\"]"
+  },
+  {
+   "id": "S3-PRE-2",
+   "cls": "HEADLESS",
+   "name": "prerequisite cycle and unknown prerequisite terminate and ask for configuration correction",
+   "pass": true,
+   "detail": "[[\"PREREQUISITE_CYCLE\",\"PREREQUISITE_UNVERIFIED\",\"CURRENT\"],[\"PREREQUISITE_UNKNOWN\",\"CURRENT\"]]"
+  },
+  {
+   "id": "S3-REC-1",
+   "cls": "HEADLESS",
+   "name": "recency: 3 verified events in window -> eligible; event outside window not counted -> not met",
+   "pass": true,
+   "detail": "[\"ELIGIBLE\",\"INELIGIBLE\"]"
+  },
+  {
+   "id": "S3-TK-1",
+   "cls": "HEADLESS",
+   "name": "tasks: plan produces department tasks (rule-level) and crew tasks; dry run creates none; second apply creates none (fingerprint dedupe)",
+   "pass": true,
+   "detail": "{\"n\":27,\"dry\":27,\"created\":27,\"second\":0,\"dept\":7,\"crew\":20}"
+  },
+  {
+   "id": "S3-TK-2",
+   "cls": "HEADLESS",
+   "name": "titles come only from formatTaskTitle: no ids/rule codes, none starts with the banned vague verbs; carry lifecycle_stage",
+   "pass": true,
+   "detail": "{\"ids\":false,\"banned\":false,\"stages\":[\"Verification\",\"Evidence\",\"Planning\"]}"
+  },
+  {
+   "id": "S3-TK-3",
+   "cls": "HEADLESS",
+   "name": "unverified (DRAFT) rule produces verification work only; reference rule produces none",
+   "pass": true,
+   "detail": "[\"VERIFY_RULE\"]"
+  },
+  {
+   "id": "S3-TK-4",
+   "cls": "HEADLESS",
+   "name": "running the engine never modifies crew records; evaluation is deterministic",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "S3-AP-1",
+   "cls": "HEADLESS",
+   "name": "status change: engine only PROPOSES; same-admin approval denied by default (DEF-007); non-admin approval refused; admin approval recorded with approver/time; cannot be decided twice; history chain intact",
+   "pass": true,
+   "detail": "{\"proposed\":true,\"unchangedAfterPropose\":true,\"staffApprove\":false,\"stillProposed\":true,\"sameAdminDenied\":true,\"adminApprove\":true,\"final\":\"APPROVED/TEST_STATUS/82900\",\"twice\":false,\"hist\":2,\"chain\":true}"
+  },
+  {
+   "id": "S3-IM-1",
+   "cls": "HEADLESS",
+   "name": "editing a rule does not rewrite stored evaluation snapshots (they keep rule_version) and does not touch evidence; new evaluations use the new version",
+   "pass": true,
+   "detail": "{\"v1\":1,\"sameSnap\":true,\"nowVersion\":2,\"evCount\":8,\"counts\":{\"NOT_APPLICABLE\":165,\"AWAITING_VERIFICATION\":46,\"REFERENCE_ONLY\":4,\"ELIGIBLE\":5,\"INELIGIBLE\":8}}"
+  },
+  {
+   "id": "S3-PF-1",
+   "cls": "HEADLESS",
+   "name": "performance: full evaluation of ~320 crew x all rules under 3 seconds (headless desktop Chromium; not measured on a phone)",
+   "pass": true,
+   "detail": "{\"ms\":25,\"n\":3828,\"crew\":322}"
+  },
+  {
+   "id": "S3-UI-1",
+   "cls": "HEADLESS",
+   "name": "Rules card visible to administrator; no horizontal overflow at 390px",
+   "pass": true,
+   "detail": "{\"card\":true,\"sw\":390,\"iw\":390}"
+  },
+  {
+   "id": "S3-UI-2",
+   "cls": "HEADLESS",
+   "name": "real mouse: invalid JSON rejected, IMMEDIATE valid second click stores rule version 1 and lists it",
+   "pass": true,
+   "detail": "Not valid JSON: Expected prope{\"stored\":true,\"listed\":true}"
+  },
+  {
+   "id": "S3-UI-3",
+   "cls": "HEADLESS",
+   "name": "loading demonstration rules stores 3 labelled SYNTHETIC_DEMO rules",
+   "pass": true,
+   "detail": "{\"demo\":3,\"txt\":true}"
+  },
+  {
+   "id": "S3-UI-4",
+   "cls": "HEADLESS",
+   "name": "Explain eligibility shows each rule, its state and the reasons with fact class",
+   "pass": true,
+   "detail": "Ui test requirement · Eligible\n• Valid until 2027-07-25 (210 day(s) left); source: existing crew record (no evidence document linked). [confirmed]\nDemo: medical certificate validity · Eligible\n• Valid"
+  },
+  {
+   "id": "S3-UI-5",
+   "cls": "HEADLESS",
+   "name": "Evaluate all crew reports counts and the number of tasks that would be generated",
+   "pass": true,
+   "detail": "1276 evaluations as of 2026-12-27: Eligible 22 · Awaiting verification 1251 · Not eligible 3\nTasks that would be generated: 1257"
+  },
+  {
+   "id": "S3-UI-6",
+   "cls": "HEADLESS",
+   "name": "Generate tasks creates tasks; pressing it again creates no duplicates",
+   "pass": true,
+   "detail": "{\"first\":4,\"second\":4}"
+  },
+  {
+   "id": "S3-UI-7",
+   "cls": "HEADLESS",
+   "name": "generated tasks are counted in the dashboard Tasks to Do list (badge >= generated open tasks) without overflow at 390px",
+   "pass": true,
+   "detail": "{\"cnt\":\"55 open\",\"ours\":4,\"sw\":390,\"iw\":390}"
+  },
+  {
+   "id": "S3-UI-8",
+   "cls": "HEADLESS",
+   "name": "Rules card removed for a non-administrator role (application-level only)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "S3-BR-1",
+   "cls": "HEADLESS",
+   "name": "Task Generator reconcile (Brain9) does not purge or alter engine-generated tasks",
+   "pass": true,
+   "detail": "{\"before\":4,\"after\":4}"
+  },
+  {
+   "id": "S3-AC-1",
+   "cls": "HEADLESS",
+   "name": "approver roles configurable: default Administrator only; Manager denied until configured, then allowed with rationale; Staff still denied; Read-Only/empty rejected; non-admin cannot change settings",
+   "pass": true,
+   "detail": "{\"defaults\":\"{\\\"roles\\\":[\\\"Admin\\\"],\\\"require_rationale\\\":true,\\\"separate_proposer\\\":false}\",\"mgrDefault\":false,\"cfgStaffDenied\":true,\"readOnlyRejected\":true,\"emptyRejected\":true,\"set\":true,\"mgrNoRationale\":false,\"mgrOk\":true,\"staffAfter\":false,\"rec\":\"APPROVED/Manager/true\",\"sepSet\":true,\"sepBlocked"
+  },
+  {
+   "id": "S3-AC-2",
+   "cls": "HEADLESS",
+   "name": "optional separation of proposer/approver enforced when configured; denied attempts are written to the hash-chained history; chain valid",
+   "pass": true,
+   "detail": "{\"sep\":true,\"den\":6,\"chain\":true}"
+  },
+  {
+   "id": "S3-TT-1",
+   "cls": "HEADLESS",
+   "name": "formatTaskTitle is deterministic, normalises whitespace, and REJECTS missing components (no \"undefined\"/partial titles); unknown kinds rejected",
+   "pass": true,
+   "detail": "{\"ok\":\"Arrange renewal of Medical certificate for Test Person\",\"same\":true,\"noName\":true,\"noTitle\":true,\"noDecision\":true,\"unknownKind\":true,\"deptNoName\":true}"
+  },
+  {
+   "id": "S3-FE-1",
+   "cls": "HEADLESS",
+   "name": "form editor: VERIFIED_YEMENIA without recorded evidence is refused with the reason shown, nothing stored",
+   "pass": true,
+   "detail": "VERIFIED_YEMENIA requires verification.evidence_ref, approved_by and approved_on (YYYY-MM-DD): no rule is verified witho"
+  },
+  {
+   "id": "S3-FE-2",
+   "cls": "HEADLESS",
+   "name": "form editor (real mouse, immediately after the refusal): corrected form stores version 1 with interval, selected applicability, prerequisite and source authority",
+   "pass": true,
+   "detail": "{\"v\":1,\"iv\":{\"value\":12,\"unit\":\"CALENDAR_MONTHS\",\"basis\":\"CONFIRMED\"},\"ap\":{\"fleets\":[\"A320\"],\"ranks\":[],\"groups\":[]},\"pre\":[\"DEMO.LICENCE\"],\"st\":\"DRAFT\",\"src\":\"PROPOSED\"}"
+  },
+  {
+   "id": "S3-FE-3",
+   "cls": "HEADLESS",
+   "name": "editing an existing rule through the form loads its values and stores version 2 (version 1 retained and linked)",
+   "pass": true,
+   "detail": "{\"n\":2,\"t\":\"Form editor requirement edited\",\"link\":true,\"keptInterval\":12}"
+  },
+  {
+   "id": "S3-FE-4",
+   "cls": "HEADLESS",
+   "name": "pending proposals are listed in Settings and can be approved with a rationale by an authorised user",
+   "pass": true,
+   "detail": "{\"pid\":\"xgt7h1w1dm6yp\",\"state\":\"APPROVED\",\"note\":\"ui rationale\"}"
+  },
+  {
+   "id": "S3-FE-5",
+   "cls": "HEADLESS",
+   "name": "form editor and approvals render at 390px with no horizontal overflow",
+   "pass": true,
+   "detail": "{\"sw\":390,\"iw\":390}"
+  },
+  {
+   "id": "S3-ER-1",
+   "cls": "HEADLESS",
+   "name": "no page errors during the S3 scenarios",
+   "pass": true,
+   "detail": ""
+  }
+ ]
+}

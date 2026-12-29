@@ -1,0 +1,1151 @@
+{
+  "audit_metadata": {
+    "audit_date": "2026-12-29",
+    "auditor": "Gemini (Independent Project Auditor)",
+    "acceptance_authority": "ChatGPT / Project Owner",
+    "repository": "mohammedhageb58-arch/Y-FORMS-PARALLEL-DEVELOPMENT",
+    "weights_basis": "Approved 26 December 2026 11-Stage Weights (sum = 100.0%)",
+    "scoring_scale": {
+      "1.0": "Complete / Executed & Passed / Formally Accepted",
+      "0.5": "Partial / Conditional / Headless-or-Mock-Only / Unmerged Across Branches",
+      "0.0": "Confirmed Not Implemented / Not Executed / Failed / Blocked / Not Accepted",
+      "null": "Unscored (missing formal stage exit definition or primary acceptance record absent from accessible repository; NOT treated as 0%)"
+    },
+    "branches_audited": {
+      "main": "8a1c5286ae25f6780ca91e320414502525c8ea2d",
+      "qualification/crew-decision-record": "13ae9951 (merged PR #1 a5d1fb1)",
+      "claude/remediation-r1": "0780f450102263a4f7d5ad1fce886a41a28ece77",
+      "claude/wpc-s8": "0813827441ef0fdd4a87107bd5bc741cfd973c2f",
+      "claude/wpc-s8-remediation": "06d00af63e3456b6df435c6fd29ce2e03a47cb82",
+      "claude/wpc-s8-rem2": "361376c6e8918428d6e2ed37136f394625094c9e",
+      "claude/progress-audit": "4e72af16c88b760f08510ea4df99e957b180ecb9"
+    }
+  },
+  "stages": [
+    {
+      "id": "S1",
+      "name": "Maintenance & Foundation",
+      "weight": 6.0
+    },
+    {
+      "id": "S2",
+      "name": "Core System Remediation",
+      "weight": 10.0
+    },
+    {
+      "id": "S3",
+      "name": "Training Governance & Core Workflow",
+      "weight": 10.0
+    },
+    {
+      "id": "S4",
+      "name": "Configuration & Rules",
+      "weight": 10.0
+    },
+    {
+      "id": "S5",
+      "name": "Major Functional Implementation",
+      "weight": 11.0
+    },
+    {
+      "id": "S6",
+      "name": "Data Integrity & Reliability",
+      "weight": 10.0
+    },
+    {
+      "id": "S7",
+      "name": "User Experience & Interface",
+      "weight": 8.0
+    },
+    {
+      "id": "S8",
+      "name": "Reporting & Records Management",
+      "weight": 11.0
+    },
+    {
+      "id": "S9",
+      "name": "Proportional Security & Permissions",
+      "weight": 9.0
+    },
+    {
+      "id": "S10",
+      "name": "Integration & End-to-End Verification",
+      "weight": 9.0
+    },
+    {
+      "id": "S11",
+      "name": "Release, Showcase & Handover",
+      "weight": 6.0
+    }
+  ],
+  "deliverables": [
+    {
+      "id": "S1-01",
+      "stage": "S1",
+      "weight": 1.5,
+      "title": "Baseline stabilization (v1.0.0.0 / 5B-S3 migrations, F2/F6/F7/F9/F10 repairs, offline system fonts)",
+      "implemented": 1.0,
+      "verified_dev": 1.0,
+      "verified_independent": 0.5,
+      "accepted": null,
+      "completed_today": false,
+      "last_updated": "2026-12-27",
+      "evidence": "Y-FORMS_5B-S3_build.html (e1ad6b1a), consolidated_suite CO-1 (2026-12-29), Claude s2_suite 48/48 claim (external base/Y-FORMS_v1.0.0.0.html absent from repo).",
+      "remaining": "Commit baseline v1.0.0.0 for independent s2_suite reproduction; supply primary owner/ChatGPT S1-S2 acceptance record."
+    },
+    {
+      "id": "S1-02",
+      "stage": "S1",
+      "weight": 1.5,
+      "title": "Core S2 data layer (12 collections, schema 1->2, MIG-0001, hash-chained history, AI registry, Settings card)",
+      "implemented": 1.0,
+      "verified_dev": 1.0,
+      "verified_independent": 0.5,
+      "accepted": null,
+      "completed_today": false,
+      "last_updated": "2026-12-27",
+      "evidence": "source/src_v3/yf-s2-core.js, yf-s2-ai.js, yf-s2-ui.js; R-002/S4-HI-1/CR-HI-1 verified on r1_c1 & wpc-rem2; standalone s2_suite blocked without external base HTML.",
+      "remaining": "Independent s2_suite T-MIG/T-UI execution against baseline; formal acceptance record."
+    },
+    {
+      "id": "S1-03",
+      "stage": "S1",
+      "weight": 1.5,
+      "title": "Isolated parallel workspace, architecture boundaries & TS/Node test harness (npm test 48/48, tsc)",
+      "implemented": 1.0,
+      "verified_dev": 1.0,
+      "verified_independent": 1.0,
+      "accepted": 1.0,
+      "completed_today": false,
+      "last_updated": "2026-12-29",
+      "evidence": "README.md, docs/ARCHITECTURE_BOUNDARIES.md, tests/workspace-boundary.test.mjs; npm test 48/48 & tsc --noEmit (0 errors) re-verified 2026-12-29; merged on main (41fa3c9, a5d1fb1).",
+      "remaining": ""
+    },
+    {
+      "id": "S1-04",
+      "stage": "S1",
+      "weight": 1.5,
+      "title": "Formal S1 master-plan exit checklist & external baseline archive (missing/unconfirmed in repository)",
+      "implemented": null,
+      "verified_dev": null,
+      "verified_independent": null,
+      "accepted": null,
+      "completed_today": false,
+      "last_updated": "2026-12-29",
+      "evidence": "Neither primary S1 master-plan checklist nor base/Y-FORMS_v1.0.0.0.html is committed in repo; unscored rather than treated as 0%.",
+      "remaining": "Provide approved S1 baseline exit checklist and commit external baseline file if required."
+    },
+    {
+      "id": "S2-01",
+      "stage": "S2",
+      "weight": 2.0,
+      "title": "Critical QA remediation: DEF-002 (audit hash/chain), DEF-003 (delete FK block/archive), DEF-004 (client {allow:true})",
+      "implemented": 1.0,
+      "verified_dev": 1.0,
+      "verified_independent": 1.0,
+      "accepted": 0.0,
+      "completed_today": false,
+      "last_updated": "2026-12-29",
+      "evidence": "remediation_suite R-002/002c/003/003b/003c/004 independently passed on r1_c1 (2026-12-29) & wpc-rem2.",
+      "remaining": "Formal ChatGPT acceptance of consolidated remediation; live Archive UI click path."
+    },
+    {
+      "id": "S2-02",
+      "stage": "S2",
+      "weight": 1.5,
+      "title": "Governance & validation fixes: DEF-006 (retired rules), DEF-007 (fail-closed proposer), DEF-017, DEF-018",
+      "implemented": 1.0,
+      "verified_dev": 1.0,
+      "verified_independent": 1.0,
+      "accepted": 0.0,
+      "completed_today": false,
+      "last_updated": "2026-12-29",
+      "evidence": "remediation_suite R-006/007/017/018 independently passed on r1_c1 (2026-12-29) & wpc-rem2.",
+      "remaining": "Formal ChatGPT acceptance."
+    },
+    {
+      "id": "S2-03",
+      "stage": "S2",
+      "weight": 1.5,
+      "title": "Validation & refresh fixes: DEF-008 (normSid), DEF-009/012 (form hooks), DEF-011 (YS4.refresh)",
+      "implemented": 0.5,
+      "verified_dev": 0.5,
+      "verified_independent": 0.5,
+      "accepted": 0.0,
+      "completed_today": false,
+      "last_updated": "2026-12-29",
+      "evidence": "R-008/009s/011 pass; however DEF-009/012 tested via static hook check only (no E2E form test) & DEF-011 training-evidence rule link remains unbridged.",
+      "remaining": "End-to-end crew form validation tests for DEF-009/012; bridge training evidence to YRules if required."
+    },
+    {
+      "id": "S2-04",
+      "stage": "S2",
+      "weight": 2.5,
+      "title": "WP-A (R1-C1): Eliminate remaining 3 native dialogs (DEF-013 via YDS) & DEF-016 scalar assignment sync",
+      "implemented": 1.0,
+      "verified_dev": 0.5,
+      "verified_independent": 0.5,
+      "accepted": 0.0,
+      "completed_today": true,
+      "last_updated": "2026-12-29",
+      "evidence": "releases/r1/yforms_r1_c1.html (0480205e, carried into wpc-rem2); independently verified ds_suite 15/15 & wpa_suite 4/4 on 2026-12-29. Comms flows verified via YDS probe rather than full Comms screen E2E; db.crew scalar lock deferred.",
+      "remaining": "Drive Comms screens E2E; lock/sync scalar edits if required; obtain formal ChatGPT WP-A acceptance."
+    },
+    {
+      "id": "S2-05",
+      "stage": "S2",
+      "weight": 2.5,
+      "title": "DEF-015 immutable linked record corrections (correct(), versionsOf(), supersedes link, required reason)",
+      "implemented": 0.5,
+      "verified_dev": 0.5,
+      "verified_independent": 0.5,
+      "accepted": 0.0,
+      "completed_today": false,
+      "last_updated": "2026-12-29",
+      "evidence": "R-015 passed independently on r1_c1 (2026-12-29) & wpc-rem2; covers assignments & trainingRecords only (evidence & qualStates retain non-versioned admin edits).",
+      "remaining": "Decide whether evidence/qualStates require supersedesId versioning; formal ChatGPT acceptance."
+    },
+    {
+      "id": "S3-01",
+      "stage": "S3",
+      "weight": 3.0,
+      "title": "YRules versioned rule store, multi-status evaluator & cycle-safe recursive prerequisites",
+      "implemented": 1.0,
+      "verified_dev": 1.0,
+      "verified_independent": 1.0,
+      "accepted": 0.0,
+      "completed_today": false,
+      "last_updated": "2026-12-29",
+      "evidence": "source/src_v3/yf-s3-rules.js; s3_suite 47/47 independently passed on r1_c1 (2026-12-29) & wpc-rem2 (2 justified S3 expectations adapted).",
+      "remaining": "Formal ChatGPT acceptance of post-remediation S3 workflow."
+    },
+    {
+      "id": "S3-02",
+      "stage": "S3",
+      "weight": 2.5,
+      "title": "Human approval governance (PROPOSED->APPROVED->CONFIRMED, fail-closed proposer separation, Crew Decision Record)",
+      "implemented": 1.0,
+      "verified_dev": 1.0,
+      "verified_independent": 1.0,
+      "accepted": 0.5,
+      "completed_today": false,
+      "last_updated": "2026-12-29",
+      "evidence": "s3_suite 47/47 + crew-decision-record.test.mjs 3/3 passed 2026-12-29; PR #1 (a5d1fb1) merged isolated TS module, single-file approval UI awaiting formal acceptance.",
+      "remaining": "Formal ChatGPT acceptance of integrated single-file approval workflow."
+    },
+    {
+      "id": "S3-03",
+      "stage": "S3",
+      "weight": 2.5,
+      "title": "Evidence verification lifecycle (RECORDED/VERIFIED/REJECTED, non-admin proposal vs admin confirm, verification tasks)",
+      "implemented": 0.5,
+      "verified_dev": 0.5,
+      "verified_independent": 0.5,
+      "accepted": 0.0,
+      "completed_today": false,
+      "last_updated": "2026-12-27",
+      "evidence": "Verified in s3_suite & Gemini S4 QA (51823429); addTrainingEvidence still sets rule_id:'' isolated from YRules and non-admin approver matrix relies on DEF-019 client/server rules.",
+      "remaining": "Clarify training-record vs rule-level evidence linkage; complete approver role integration."
+    },
+    {
+      "id": "S3-04",
+      "stage": "S3",
+      "weight": 2.0,
+      "title": "Stored evaluation snapshots & governance audit UI ('run with store')",
+      "implemented": 0.5,
+      "verified_dev": 0.0,
+      "verified_independent": 0.0,
+      "accepted": 0.0,
+      "completed_today": false,
+      "last_updated": "2026-12-29",
+      "evidence": "Claude ledger S3-08: engine snapshot partial, UI not built and unverified.",
+      "remaining": "Build evaluation snapshot storage UI and add tests."
+    },
+    {
+      "id": "S4-01",
+      "stage": "S4",
+      "weight": 2.0,
+      "title": "Configurable aircraft types (YCrew.addAircraftType empty by default; variants & alias mapping unimplemented)",
+      "implemented": 0.5,
+      "verified_dev": 0.5,
+      "verified_independent": 0.5,
+      "accepted": 0.0,
+      "completed_today": false,
+      "last_updated": "2026-12-27",
+      "evidence": "crew_suite & Gemini S4 QA S4-TC-013 confirmed flat aircraftTypes table without variants/aliases.",
+      "remaining": "Aircraft variant & legacy alias model if required by Yemenia."
+    },
+    {
+      "id": "S4-02",
+      "stage": "S4",
+      "weight": 2.0,
+      "title": "Configurable crew ranks (currently hardcoded YRank.ROLES; owner decision BLOCKED)",
+      "implemented": 0.0,
+      "verified_dev": 0.0,
+      "verified_independent": 0.0,
+      "accepted": 0.0,
+      "completed_today": false,
+      "last_updated": "2026-12-29",
+      "evidence": "S4-TC-001 verified current family map; Claude S4-12 confirms configurable ranks NOT built and blocked on owner decision.",
+      "remaining": "Owner decision on rank configurability and implementation."
+    },
+    {
+      "id": "S4-03",
+      "stage": "S4",
+      "weight": 2.5,
+      "title": "OM-D comparative governance analysis & 48-item reference register (688-row Deliverable E external)",
+      "implemented": 0.5,
+      "verified_dev": 0.5,
+      "verified_independent": 0.5,
+      "accepted": 0.0,
+      "completed_today": false,
+      "last_updated": "2026-12-26",
+      "evidence": "docs/OMD_* (5 files, 8365394) + 48-item comparative register in yf-s3-rules.js; full 688-row extraction unavailable in repo.",
+      "remaining": "Supply verified Yemenia OM-D regulatory inputs and reconcile comparative gaps."
+    },
+    {
+      "id": "S4-04",
+      "stage": "S4",
+      "weight": 2.5,
+      "title": "Yemenia VERIFIED_YEMENIA operational rule library & A320 compliance module (BLOCKED on owner inputs)",
+      "implemented": 0.0,
+      "verified_dev": 0.0,
+      "verified_independent": 0.0,
+      "accepted": 0.0,
+      "completed_today": false,
+      "last_updated": "2026-12-29",
+      "evidence": "Only synthetic demo rules exist; A320/Yemenia verified rule set blocked on airline regulatory evidence (Claude S3-10).",
+      "remaining": "Owner supply & sign-off of Yemenia VERIFIED regulatory rules."
+    },
+    {
+      "id": "S4-05",
+      "stage": "S4",
+      "weight": 1.0,
+      "title": "Airline business policy configuration decisions (REQ-AMB-01..04 expiry/evidence rules & D-1..D-13 policy)",
+      "implemented": 0.0,
+      "verified_dev": 0.0,
+      "verified_independent": 0.0,
+      "accepted": 0.0,
+      "completed_today": false,
+      "last_updated": "2026-12-29",
+      "evidence": "Documented in WP-C REM2 Section 5.3 & security/def019/UNRESOLVED_AUTHORIZATION_DECISIONS.md; zero formal owner sign-offs.",
+      "remaining": "Owner/Yemenia policy approvals across REQ-AMB-01..04 and D-1..D-13."
+    },
+    {
+      "id": "S5-01",
+      "stage": "S5",
+      "weight": 3.5,
+      "title": "Crew profiles, effective-dated assignments, structured training records & unified read model (yf-s4-crew / crew-ui)",
+      "implemented": 1.0,
+      "verified_dev": 1.0,
+      "verified_independent": 0.5,
+      "accepted": 0.0,
+      "completed_today": false,
+      "last_updated": "2026-12-29",
+      "evidence": "Gemini S4 QA 40/40 on 51823429; crew_ui2 36/36 & crew_suite 23/24 runtime on r1_c1 (2026-12-29) & wpc-rem2; CR-ST-2 static mismatch + multi-base dual-role assignment limitation (S4-TC-011).",
+      "remaining": "Confirm multi-base instructor assignment rules; align static suite checks; formal acceptance."
+    },
+    {
+      "id": "S5-02",
+      "stage": "S5",
+      "weight": 3.0,
+      "title": "Rules-to-Tasks generator pipeline (yf-s4-tasks / Brain9, formatTaskTitle, 8 views incl. On Hold, deduplication)",
+      "implemented": 1.0,
+      "verified_dev": 1.0,
+      "verified_independent": 0.5,
+      "accepted": 0.0,
+      "completed_today": false,
+      "last_updated": "2026-12-29",
+      "evidence": "s4_suite 29/30 runtime PASS on r1_c1 (2026-12-29) & wpc-rem2 (+ S4-ST-1 static mismatch); Gemini S5 42-case QA plan remains 0/42 executed against live S5.",
+      "remaining": "Execute Gemini S5 QA plan (42 cases); reconcile S4-ST-1 static source expectation; formal acceptance."
+    },
+    {
+      "id": "S5-03a",
+      "stage": "S5",
+      "weight": 1.0,
+      "title": "Consolidation of legacy auto:* task generators with Brain9 engine",
+      "implemented": 0.0,
+      "verified_dev": 0.0,
+      "verified_independent": 0.0,
+      "accepted": 0.0,
+      "completed_today": false,
+      "last_updated": "2026-12-29",
+      "evidence": "Legacy auto:* generators still run in parallel with Brain9 overlap-skip (Claude S5-05).",
+      "remaining": "Decommission/consolidate legacy auto:* task generators."
+    },
+    {
+      "id": "S5-03b",
+      "stage": "S5",
+      "weight": 1.0,
+      "title": "Interactive workflow actions on engine-generated tasks (complete/assign/hold E2E)",
+      "implemented": 0.5,
+      "verified_dev": 0.0,
+      "verified_independent": 0.0,
+      "accepted": 0.0,
+      "completed_today": false,
+      "last_updated": "2026-12-29",
+      "evidence": "Partial task actions in UI; untargeted by E2E task-lifecycle suite (Claude S5-06).",
+      "remaining": "Complete interactive workflow coverage and E2E test suite."
+    },
+    {
+      "id": "S5-04",
+      "stage": "S5",
+      "weight": 1.5,
+      "title": "Scheduling & Execution planner (Stage 2A sessions/rosters vs missing classes[] & headcount-only schema limits)",
+      "implemented": 0.5,
+      "verified_dev": 0.0,
+      "verified_independent": 0.5,
+      "accepted": 0.0,
+      "completed_today": false,
+      "last_updated": "2026-12-29",
+      "evidence": "Baseline Stage 2A planner inspected in WP-C REM2 audit (L892-903, L2061, L2263); not integrated with S3/S4/S5; lacks classId/fleet/category on headcount-only sessions (BASE-LIM-01/02).",
+      "remaining": "Integrate planner with rules/classes/rosters and resolve headcount-only session schema."
+    },
+    {
+      "id": "S5-05",
+      "stage": "S5",
+      "weight": 1.0,
+      "title": "Assessment & Qualification execution engine (beyond approval workflow & S8 read-only display)",
+      "implemented": 0.5,
+      "verified_dev": 0.0,
+      "verified_independent": 0.0,
+      "accepted": 0.0,
+      "completed_today": false,
+      "last_updated": "2026-12-29",
+      "evidence": "Approval workflow exists; standalone assessment/exam recording module unintegrated.",
+      "remaining": "Integrate assessment recording with rules/tasks and add test coverage."
+    },
+    {
+      "id": "S6-01",
+      "stage": "S6",
+      "weight": 2.0,
+      "title": "Conflict quarantine & local storage resilience (DEF-001 equal-rev/status guard, DEF-005 corrupt backup, DEF-010 quota guard)",
+      "implemented": 1.0,
+      "verified_dev": 1.0,
+      "verified_independent": 1.0,
+      "accepted": 0.0,
+      "completed_today": false,
+      "last_updated": "2026-12-29",
+      "evidence": "remediation_suite R-001/001b/005/010 independently passed on r1_c1 (2026-12-29) & wpc-rem2.",
+      "remaining": "Formal ChatGPT acceptance."
+    },
+    {
+      "id": "S6-02",
+      "stage": "S6",
+      "weight": 2.0,
+      "title": "DEF-014 non-blocking background push hook (YSync retry backoff, status chip, offline queue)",
+      "implemented": 1.0,
+      "verified_dev": 0.5,
+      "verified_independent": 0.5,
+      "accepted": 0.0,
+      "completed_today": false,
+      "last_updated": "2026-12-29",
+      "evidence": "sync_suite 9/9 PASS independently on r1_c1 (2026-12-29) & wpc-rem2 using mocked Firebase HTTP route only.",
+      "remaining": "Live Firebase cloud sync, multi-tab contention, and real two-device verification."
+    },
+    {
+      "id": "S6-03",
+      "stage": "S6",
+      "weight": 2.5,
+      "title": "WP-B (R1-C2): First-sync reconciliation, Staff-ID duplicate hold, recovery snapshot & admin review queue",
+      "implemented": 0.5,
+      "verified_dev": 0.5,
+      "verified_independent": 0.5,
+      "accepted": 0.5,
+      "completed_today": false,
+      "last_updated": "2026-12-28",
+      "evidence": "releases/r2/yforms_r1_c2.html (34ac5cd8) on claude/remediation-r1 ONLY (absent from wpc-rem2 & main); Gemini verified firstsync 9/9 MOCK + FS-5/FS-6 Admin pass (WP-B_FS5_FS6_INVESTIGATION_REPORT.md); conditional acceptance reported by owner message.",
+      "remaining": "Merge WP-B with WP-C REM2; fix DEF-WPB-AUTH-01 (addLocal/mark admin guard); run live multi-device Firebase sync."
+    },
+    {
+      "id": "S6-04",
+      "stage": "S6",
+      "weight": 2.0,
+      "title": "MIG-0002 migration derivation, checksum, rollback reversal & YCrew.integrity() diagnostics",
+      "implemented": 1.0,
+      "verified_dev": 1.0,
+      "verified_independent": 1.0,
+      "accepted": 0.0,
+      "completed_today": false,
+      "last_updated": "2026-12-29",
+      "evidence": "crew_suite runtime 23/23 & R-016 independently passed on r1_c1 (2026-12-29) & wpc-rem2.",
+      "remaining": "Formal ChatGPT acceptance; align CR-ST-2 static check."
+    },
+    {
+      "id": "S6-05",
+      "stage": "S6",
+      "weight": 1.5,
+      "title": "Crew import end-to-end pipeline & duplicate Staff ID rejection on import",
+      "implemented": 0.0,
+      "verified_dev": 0.0,
+      "verified_independent": 0.0,
+      "accepted": 0.0,
+      "completed_today": false,
+      "last_updated": "2026-12-29",
+      "evidence": "Claude S4-10 confirms import E2E & duplicate Staff ID rejection on import are NOT implemented.",
+      "remaining": "Build & test E2E import validation."
+    },
+    {
+      "id": "S7-01",
+      "stage": "S7",
+      "weight": 2.5,
+      "title": "Shared design-system dialogs (YDS yf-ds.js: ARIA modal, Tab trap, 44px targets, 390px sheet, logical RTL)",
+      "implemented": 1.0,
+      "verified_dev": 1.0,
+      "verified_independent": 1.0,
+      "accepted": 0.0,
+      "completed_today": true,
+      "last_updated": "2026-12-29",
+      "evidence": "ds_suite 15/15 independently passed on r1_c1 (2026-12-29) & wpc-rem2.",
+      "remaining": "Formal ChatGPT acceptance."
+    },
+    {
+      "id": "S7-02",
+      "stage": "S7",
+      "weight": 2.0,
+      "title": "Records & Assignments UI (crew_ui2: keyboard tabs, live regions, focus retention, 320-1280px & RTL zero overflow)",
+      "implemented": 1.0,
+      "verified_dev": 1.0,
+      "verified_independent": 1.0,
+      "accepted": 0.0,
+      "completed_today": false,
+      "last_updated": "2026-12-29",
+      "evidence": "crew_ui2_suite 36/36 & crew_ui2_new_suite 22/22 runtime PASS on r1_c1 (2026-12-29) & wpc-rem2 (UB-1/UB-2 static archived-path mismatch only).",
+      "remaining": "Formal ChatGPT acceptance."
+    },
+    {
+      "id": "S7-03",
+      "stage": "S7",
+      "weight": 2.0,
+      "title": "Shared Apple/macOS design system & RTL layout parity across remaining core app screens",
+      "implemented": 0.0,
+      "verified_dev": 0.0,
+      "verified_independent": 0.0,
+      "accepted": 0.0,
+      "completed_today": false,
+      "last_updated": "2026-12-29",
+      "evidence": "Only YDS dialogs, crew_ui2 Records, and S8 panel use the shared design system; Dashboard/Crew/Planner/Comms/Settings legacy UI unconverted (W5).",
+      "remaining": "Apply shared design tokens & RTL fixes across remaining application tabs."
+    },
+    {
+      "id": "S7-04",
+      "stage": "S7",
+      "weight": 1.5,
+      "title": "Physical device testing (iPhone Safari / iPad), screen-reader audit & native Arabic terminology review",
+      "implemented": 0.0,
+      "verified_dev": 0.0,
+      "verified_independent": 0.0,
+      "accepted": 0.0,
+      "completed_today": false,
+      "last_updated": "2026-12-29",
+      "evidence": "Zero physical mobile/tablet runs, zero screen-reader passes, and zero native Arabic linguistic sign-offs exist.",
+      "remaining": "Execute physical iPhone/iPad testing and native Arabic review."
+    },
+    {
+      "id": "S8-01",
+      "stage": "S8",
+      "weight": 2.5,
+      "title": "S8 Reporting Contracts, EN/AR dictionaries (252 keys) & TypeScript reference engine (src/modules/s8-reporting)",
+      "implemented": 1.0,
+      "verified_dev": 1.0,
+      "verified_independent": 1.0,
+      "accepted": 0.5,
+      "completed_today": false,
+      "last_updated": "2026-12-29",
+      "evidence": "tests/s8-reporting.test.mjs 13/13 + tsc verified 2026-12-29; contract remains 'draft-unverified' pending policy decisions.",
+      "remaining": "Confirm Yemenia data semantics in s8-reporting.contract.ts."
+    },
+    {
+      "id": "S8-02",
+      "stage": "S8",
+      "weight": 4.5,
+      "title": "WP-C REM2 (yforms_wpc_rem2.html): 11 views, D-1..D-13, DEF-WPC-01..11 fixes, CSV safety, XSS, 390px EN/AR",
+      "implemented": 1.0,
+      "verified_dev": 1.0,
+      "verified_independent": 1.0,
+      "accepted": 0.5,
+      "completed_today": true,
+      "last_updated": "2026-12-29",
+      "evidence": "releases/wpc-rem2/yforms_wpc_rem2.html (dba1ff9e, commit 361376c on 2026-12-29); Gemini verified 67/67 s8_suite, 28/28 mutations killed (incl. WPC-09d), 0 XSS, 0 layout/touch violations (WP-C_REM2_INDEPENDENT_VERIFICATION_REPORT.md -> CONDITIONAL PASS).",
+      "remaining": "Formal ChatGPT acceptance conditional on owner/Yemenia policy decisions & 4 findings closure."
+    },
+    {
+      "id": "S8-03",
+      "stage": "S8",
+      "weight": 2.5,
+      "title": "Close the 4 documented WP-C REM2 findings (REQ-AMB-01 7/7 demo sessions, REM2-IMP-01 k_depts, REM2-IMP-02 blank crew ID, REM2-IMP-03 blank room)",
+      "implemented": 0.0,
+      "verified_dev": 0.0,
+      "verified_independent": 0.0,
+      "accepted": 0.0,
+      "completed_today": false,
+      "last_updated": "2026-12-29",
+      "evidence": "All 4 findings independently reproduced & documented on 2026-12-29 in WP-C_REM2_INDEPENDENT_VERIFICATION_REPORT.md.",
+      "remaining": "Resolve REQ-AMB-01 (owner Option A/B/C decision) & fix REM2-IMP-01..03 (+ minor REM2-IMP-04)."
+    },
+    {
+      "id": "S8-04",
+      "stage": "S8",
+      "weight": 1.5,
+      "title": "S8 large-dataset (>1,000 crew) performance benchmark, print CSS & native Arabic wording review",
+      "implemented": 0.0,
+      "verified_dev": 0.0,
+      "verified_independent": 0.0,
+      "accepted": 0.0,
+      "completed_today": false,
+      "last_updated": "2026-12-29",
+      "evidence": "Explicitly marked untested in REM2_HANDOFF.md and WP-C_REM2_INDEPENDENT_VERIFICATION_REPORT.md.",
+      "remaining": "Run >1,000 crew performance test, print layout check, and native Arabic review."
+    },
+    {
+      "id": "S9-01",
+      "stage": "S9",
+      "weight": 2.5,
+      "title": "Client-side RBAC & credential hardening (YAccess/isAdmin guard vs hardcoded defaults, YExposed & DEF-WPB-AUTH-01)",
+      "implemented": 0.5,
+      "verified_dev": 0.5,
+      "verified_independent": 0.5,
+      "accepted": 0.0,
+      "completed_today": false,
+      "last_updated": "2026-12-28",
+      "evidence": "Client role checks verified via R-004/UI-PM-1/2; however DEF-WPB-AUTH-01 (YSyncReview.addLocal/mark unguarded) & client-side hashes/default password remain open.",
+      "remaining": "Guard YSyncReview.addLocal/mark; remove hardcoded credentials/hashes in production auth cutover."
+    },
+    {
+      "id": "S9-02",
+      "stage": "S9",
+      "weight": 2.5,
+      "title": "DEF-019 draft server-side rules package (security/def019/: matrix.json DRAFT, gen_rules.js, sim_runner 777/777)",
+      "implemented": 1.0,
+      "verified_dev": 1.0,
+      "verified_independent": 1.0,
+      "accepted": 0.0,
+      "completed_today": true,
+      "last_updated": "2026-12-29",
+      "evidence": "claude/remediation-r1 commit 0780f45; gen_rules.js --check & sim_runner.js 777/777 independently passed on 2026-12-29. Marked DRAFT_UNAPPROVED.",
+      "remaining": "Owner approval of matrix.json (D-1..D-13); resolve mismatch with main's database.rules.json/firestore.rules."
+    },
+    {
+      "id": "S9-03",
+      "stage": "S9",
+      "weight": 2.0,
+      "title": "Firebase Auth identity / token integration in client application",
+      "implemented": 0.0,
+      "verified_dev": 0.0,
+      "verified_independent": 0.0,
+      "accepted": 0.0,
+      "completed_today": false,
+      "last_updated": "2026-12-29",
+      "evidence": "App currently syncs unauthenticated /yptrms_state.json without Firebase Auth tokens; auth integration not built.",
+      "remaining": "Owner decision D-4/D-5; implement Firebase Auth sign-in/token flow in app."
+    },
+    {
+      "id": "S9-04",
+      "stage": "S9",
+      "weight": 2.0,
+      "title": "Firebase RTDB Emulator suite (emulator.test.mjs) & live security rules deployment/verification",
+      "implemented": 0.0,
+      "verified_dev": 0.0,
+      "verified_independent": 0.0,
+      "accepted": 0.0,
+      "completed_today": false,
+      "last_updated": "2026-12-29",
+      "evidence": "emulator.test.mjs could not run locally (java: not found, deps uninstalled); 0 live Firebase rules deployed or tested.",
+      "remaining": "Run emulator.test.mjs with JRE + Firebase Emulator; deploy approved rules to Firebase project & verify live."
+    },
+    {
+      "id": "S10-01",
+      "stage": "S10",
+      "weight": 3.5,
+      "title": "Unified integrated build combining WP-A + WP-B + WP-C REM2 + DEF-019 on a single branch/artifact",
+      "implemented": 0.0,
+      "verified_dev": 0.0,
+      "verified_independent": 0.0,
+      "accepted": 0.0,
+      "completed_today": false,
+      "last_updated": "2026-12-29",
+      "evidence": "main stops at 819a0ab0; remediation-r1 has WP-A+WP-B+def019 (no WP-C); wpc-s8-rem2 has WP-A+WP-C REM2 (YSyncReview: 0, no def019); local /home/claude/s5b pre-REM2 unpublished.",
+      "remaining": "Merge WP-B + WP-C REM2 + DEF-019 client auth into one integrated candidate and verify together."
+    },
+    {
+      "id": "S10-02",
+      "stage": "S10",
+      "weight": 2.5,
+      "title": "Cross-module headless regression & independent QA verification (S4 40/40, S5 0/42, WP-A 214, WP-B 9/9, REM2 275)",
+      "implemented": 1.0,
+      "verified_dev": 0.5,
+      "verified_independent": 0.5,
+      "accepted": 0.0,
+      "completed_today": true,
+      "last_updated": "2026-12-29",
+      "evidence": "S4 40/40 QA (51823429 NO-GO), WP-B 9/9 MOCK (r1_c2), REM2 275 runtime + 67 S8 + 28 mutations (wpc-rem2), WP-A 214 runtime (r1_c1 on 2026-12-29); S5 42-case plan 0/42 executed; 48 s2_suite blocked & 3 static mismatches.",
+      "remaining": "Execute suites on unified integrated build; close S5 42-case QA gap; resolve 3 static-source mismatches."
+    },
+    {
+      "id": "S10-03",
+      "stage": "S10",
+      "weight": 3.0,
+      "title": "Live Firebase multi-client cloud sync E2E & real physical device / multi-tab testing",
+      "implemented": 0.0,
+      "verified_dev": 0.0,
+      "verified_independent": 0.0,
+      "accepted": 0.0,
+      "completed_today": false,
+      "last_updated": "2026-12-29",
+      "evidence": "All browser sync tests used mocked route interception only; 0 real-device or live-cloud multi-client runs exist.",
+      "remaining": "Execute multi-device live Firebase E2E and physical device test protocol."
+    },
+    {
+      "id": "S11-01",
+      "stage": "S11",
+      "weight": 2.0,
+      "title": "Technical handover documentation & audit packages (branch handoffs, integration guides, progress audit)",
+      "implemented": 0.5,
+      "verified_dev": 0.5,
+      "verified_independent": 0.5,
+      "accepted": 0.0,
+      "completed_today": false,
+      "last_updated": "2026-12-29",
+      "evidence": "Valid branch handoffs exist (r1/r2/wpc/rem1/rem2, S8_INTEGRATION_GUIDE, def019/DEPLOYMENT); early YFORMS_POST_DEVELOPMENT_REVIEW_PACKAGE.md (public/yforms_review_package.zip) prematurely claimed RELEASE READY and was disproven; local Gemini reports not synced to GitHub.",
+      "remaining": "Replace stale/premature release package with unified post-integration handover & sync reports to GitHub."
+    },
+    {
+      "id": "S11-02",
+      "stage": "S11",
+      "weight": 2.0,
+      "title": "Integrated 3 Jan 2027 Showcase Release Candidate, validated demo seed (REQ-AMB-01) & formal release sign-off",
+      "implemented": 0.0,
+      "verified_dev": 0.0,
+      "verified_independent": 0.0,
+      "accepted": 0.0,
+      "completed_today": false,
+      "last_updated": "2026-12-29",
+      "evidence": "No unified showcase build exists; demo sessions vanish 7->0 when filtered by A320/Flight (REQ-AMB-01); no ChatGPT final release sign-off.",
+      "remaining": "Assemble unified Showcase RC, validate showcase demo scenario end-to-end, obtain ChatGPT release sign-off."
+    },
+    {
+      "id": "S11-03",
+      "stage": "S11",
+      "weight": 2.0,
+      "title": "Formal S11 master-plan showcase/handover exit criteria (not defined in accessible repo records)",
+      "implemented": null,
+      "verified_dev": null,
+      "verified_independent": null,
+      "accepted": null,
+      "completed_today": false,
+      "last_updated": "2026-12-29",
+      "evidence": "No formal S11 master-plan deliverable checklist exists in accessible repo; unscored rather than treated as 0%.",
+      "remaining": "Obtain owner/ChatGPT formal S11 showcase sign-off criteria."
+    }
+  ],
+  "stage_summary": {
+    "S1": {
+      "name": "Maintenance & Foundation",
+      "weight_pct": 6.0,
+      "deliverable_count": 4,
+      "completed_today_count": 0,
+      "implemented": {
+        "earned_project_weight": 4.5,
+        "confirmed_gap_project_weight": 0.0,
+        "unscored_project_weight": 1.5,
+        "stage_scored_pct": 100.0,
+        "stage_floor_pct": 75.0
+      },
+      "verified_dev": {
+        "earned_project_weight": 4.5,
+        "confirmed_gap_project_weight": 0.0,
+        "unscored_project_weight": 1.5,
+        "stage_scored_pct": 100.0,
+        "stage_floor_pct": 75.0
+      },
+      "verified_independent": {
+        "earned_project_weight": 3.0,
+        "confirmed_gap_project_weight": 1.5,
+        "unscored_project_weight": 1.5,
+        "stage_scored_pct": 66.67,
+        "stage_floor_pct": 50.0
+      },
+      "accepted": {
+        "earned_project_weight": 1.5,
+        "confirmed_gap_project_weight": 0.0,
+        "unscored_project_weight": 4.5,
+        "stage_scored_pct": 100.0,
+        "stage_floor_pct": 25.0
+      }
+    },
+    "S2": {
+      "name": "Core System Remediation",
+      "weight_pct": 10.0,
+      "deliverable_count": 5,
+      "completed_today_count": 1,
+      "implemented": {
+        "earned_project_weight": 8.0,
+        "confirmed_gap_project_weight": 2.0,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 80.0,
+        "stage_floor_pct": 80.0
+      },
+      "verified_dev": {
+        "earned_project_weight": 6.75,
+        "confirmed_gap_project_weight": 3.25,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 67.5,
+        "stage_floor_pct": 67.5
+      },
+      "verified_independent": {
+        "earned_project_weight": 6.75,
+        "confirmed_gap_project_weight": 3.25,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 67.5,
+        "stage_floor_pct": 67.5
+      },
+      "accepted": {
+        "earned_project_weight": 0.0,
+        "confirmed_gap_project_weight": 10.0,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 0.0,
+        "stage_floor_pct": 0.0
+      }
+    },
+    "S3": {
+      "name": "Training Governance & Core Workflow",
+      "weight_pct": 10.0,
+      "deliverable_count": 4,
+      "completed_today_count": 0,
+      "implemented": {
+        "earned_project_weight": 7.75,
+        "confirmed_gap_project_weight": 2.25,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 77.5,
+        "stage_floor_pct": 77.5
+      },
+      "verified_dev": {
+        "earned_project_weight": 6.75,
+        "confirmed_gap_project_weight": 3.25,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 67.5,
+        "stage_floor_pct": 67.5
+      },
+      "verified_independent": {
+        "earned_project_weight": 6.75,
+        "confirmed_gap_project_weight": 3.25,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 67.5,
+        "stage_floor_pct": 67.5
+      },
+      "accepted": {
+        "earned_project_weight": 1.25,
+        "confirmed_gap_project_weight": 8.75,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 12.5,
+        "stage_floor_pct": 12.5
+      }
+    },
+    "S4": {
+      "name": "Configuration & Rules",
+      "weight_pct": 10.0,
+      "deliverable_count": 5,
+      "completed_today_count": 0,
+      "implemented": {
+        "earned_project_weight": 2.25,
+        "confirmed_gap_project_weight": 7.75,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 22.5,
+        "stage_floor_pct": 22.5
+      },
+      "verified_dev": {
+        "earned_project_weight": 2.25,
+        "confirmed_gap_project_weight": 7.75,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 22.5,
+        "stage_floor_pct": 22.5
+      },
+      "verified_independent": {
+        "earned_project_weight": 2.25,
+        "confirmed_gap_project_weight": 7.75,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 22.5,
+        "stage_floor_pct": 22.5
+      },
+      "accepted": {
+        "earned_project_weight": 0.0,
+        "confirmed_gap_project_weight": 10.0,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 0.0,
+        "stage_floor_pct": 0.0
+      }
+    },
+    "S5": {
+      "name": "Major Functional Implementation",
+      "weight_pct": 11.0,
+      "deliverable_count": 6,
+      "completed_today_count": 0,
+      "implemented": {
+        "earned_project_weight": 8.25,
+        "confirmed_gap_project_weight": 2.75,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 75.0,
+        "stage_floor_pct": 75.0
+      },
+      "verified_dev": {
+        "earned_project_weight": 6.5,
+        "confirmed_gap_project_weight": 4.5,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 59.09,
+        "stage_floor_pct": 59.09
+      },
+      "verified_independent": {
+        "earned_project_weight": 4.0,
+        "confirmed_gap_project_weight": 7.0,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 36.36,
+        "stage_floor_pct": 36.36
+      },
+      "accepted": {
+        "earned_project_weight": 0.0,
+        "confirmed_gap_project_weight": 11.0,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 0.0,
+        "stage_floor_pct": 0.0
+      }
+    },
+    "S6": {
+      "name": "Data Integrity & Reliability",
+      "weight_pct": 10.0,
+      "deliverable_count": 5,
+      "completed_today_count": 0,
+      "implemented": {
+        "earned_project_weight": 7.25,
+        "confirmed_gap_project_weight": 2.75,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 72.5,
+        "stage_floor_pct": 72.5
+      },
+      "verified_dev": {
+        "earned_project_weight": 6.25,
+        "confirmed_gap_project_weight": 3.75,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 62.5,
+        "stage_floor_pct": 62.5
+      },
+      "verified_independent": {
+        "earned_project_weight": 6.25,
+        "confirmed_gap_project_weight": 3.75,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 62.5,
+        "stage_floor_pct": 62.5
+      },
+      "accepted": {
+        "earned_project_weight": 1.25,
+        "confirmed_gap_project_weight": 8.75,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 12.5,
+        "stage_floor_pct": 12.5
+      }
+    },
+    "S7": {
+      "name": "User Experience & Interface",
+      "weight_pct": 8.0,
+      "deliverable_count": 4,
+      "completed_today_count": 1,
+      "implemented": {
+        "earned_project_weight": 4.5,
+        "confirmed_gap_project_weight": 3.5,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 56.25,
+        "stage_floor_pct": 56.25
+      },
+      "verified_dev": {
+        "earned_project_weight": 4.5,
+        "confirmed_gap_project_weight": 3.5,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 56.25,
+        "stage_floor_pct": 56.25
+      },
+      "verified_independent": {
+        "earned_project_weight": 4.5,
+        "confirmed_gap_project_weight": 3.5,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 56.25,
+        "stage_floor_pct": 56.25
+      },
+      "accepted": {
+        "earned_project_weight": 0.0,
+        "confirmed_gap_project_weight": 8.0,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 0.0,
+        "stage_floor_pct": 0.0
+      }
+    },
+    "S8": {
+      "name": "Reporting & Records Management",
+      "weight_pct": 11.0,
+      "deliverable_count": 4,
+      "completed_today_count": 1,
+      "implemented": {
+        "earned_project_weight": 7.0,
+        "confirmed_gap_project_weight": 4.0,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 63.64,
+        "stage_floor_pct": 63.64
+      },
+      "verified_dev": {
+        "earned_project_weight": 7.0,
+        "confirmed_gap_project_weight": 4.0,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 63.64,
+        "stage_floor_pct": 63.64
+      },
+      "verified_independent": {
+        "earned_project_weight": 7.0,
+        "confirmed_gap_project_weight": 4.0,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 63.64,
+        "stage_floor_pct": 63.64
+      },
+      "accepted": {
+        "earned_project_weight": 3.5,
+        "confirmed_gap_project_weight": 7.5,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 31.82,
+        "stage_floor_pct": 31.82
+      }
+    },
+    "S9": {
+      "name": "Proportional Security & Permissions",
+      "weight_pct": 9.0,
+      "deliverable_count": 4,
+      "completed_today_count": 1,
+      "implemented": {
+        "earned_project_weight": 3.75,
+        "confirmed_gap_project_weight": 5.25,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 41.67,
+        "stage_floor_pct": 41.67
+      },
+      "verified_dev": {
+        "earned_project_weight": 3.75,
+        "confirmed_gap_project_weight": 5.25,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 41.67,
+        "stage_floor_pct": 41.67
+      },
+      "verified_independent": {
+        "earned_project_weight": 3.75,
+        "confirmed_gap_project_weight": 5.25,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 41.67,
+        "stage_floor_pct": 41.67
+      },
+      "accepted": {
+        "earned_project_weight": 0.0,
+        "confirmed_gap_project_weight": 9.0,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 0.0,
+        "stage_floor_pct": 0.0
+      }
+    },
+    "S10": {
+      "name": "Integration & End-to-End Verification",
+      "weight_pct": 9.0,
+      "deliverable_count": 3,
+      "completed_today_count": 1,
+      "implemented": {
+        "earned_project_weight": 2.5,
+        "confirmed_gap_project_weight": 6.5,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 27.78,
+        "stage_floor_pct": 27.78
+      },
+      "verified_dev": {
+        "earned_project_weight": 1.25,
+        "confirmed_gap_project_weight": 7.75,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 13.89,
+        "stage_floor_pct": 13.89
+      },
+      "verified_independent": {
+        "earned_project_weight": 1.25,
+        "confirmed_gap_project_weight": 7.75,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 13.89,
+        "stage_floor_pct": 13.89
+      },
+      "accepted": {
+        "earned_project_weight": 0.0,
+        "confirmed_gap_project_weight": 9.0,
+        "unscored_project_weight": 0,
+        "stage_scored_pct": 0.0,
+        "stage_floor_pct": 0.0
+      }
+    },
+    "S11": {
+      "name": "Release, Showcase & Handover",
+      "weight_pct": 6.0,
+      "deliverable_count": 3,
+      "completed_today_count": 0,
+      "implemented": {
+        "earned_project_weight": 1.0,
+        "confirmed_gap_project_weight": 3.0,
+        "unscored_project_weight": 2.0,
+        "stage_scored_pct": 25.0,
+        "stage_floor_pct": 16.67
+      },
+      "verified_dev": {
+        "earned_project_weight": 1.0,
+        "confirmed_gap_project_weight": 3.0,
+        "unscored_project_weight": 2.0,
+        "stage_scored_pct": 25.0,
+        "stage_floor_pct": 16.67
+      },
+      "verified_independent": {
+        "earned_project_weight": 1.0,
+        "confirmed_gap_project_weight": 3.0,
+        "unscored_project_weight": 2.0,
+        "stage_scored_pct": 25.0,
+        "stage_floor_pct": 16.67
+      },
+      "accepted": {
+        "earned_project_weight": 0.0,
+        "confirmed_gap_project_weight": 4.0,
+        "unscored_project_weight": 2.0,
+        "stage_scored_pct": 0.0,
+        "stage_floor_pct": 0.0
+      }
+    }
+  },
+  "overall_summary": {
+    "implemented": {
+      "confirmed_floor_pct": 56.75,
+      "confirmed_gap_pct": 39.75,
+      "unscored_weight_pct": 3.5,
+      "scored_weight_pct": 96.5,
+      "normalized_scored_pct": 58.81,
+      "possible_ceiling_pct": 60.25
+    },
+    "verified_dev": {
+      "confirmed_floor_pct": 50.5,
+      "confirmed_gap_pct": 46.0,
+      "unscored_weight_pct": 3.5,
+      "scored_weight_pct": 96.5,
+      "normalized_scored_pct": 52.33,
+      "possible_ceiling_pct": 54.0
+    },
+    "verified_independent": {
+      "confirmed_floor_pct": 46.5,
+      "confirmed_gap_pct": 50.0,
+      "unscored_weight_pct": 3.5,
+      "scored_weight_pct": 96.5,
+      "normalized_scored_pct": 48.19,
+      "possible_ceiling_pct": 50.0
+    },
+    "accepted": {
+      "confirmed_floor_pct": 7.5,
+      "confirmed_gap_pct": 86.0,
+      "unscored_weight_pct": 6.5,
+      "scored_weight_pct": 93.5,
+      "normalized_scored_pct": 8.02,
+      "possible_ceiling_pct": 14.0
+    }
+  }
+}

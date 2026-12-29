@@ -1,0 +1,312 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "authz": {
+      ".read": false,
+      ".write": false,
+      "users": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": false
+        }
+      },
+      "rolePerms": {
+        ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role",
+        ".write": false
+      }
+    },
+    "yforms": {
+      "v1": {
+        ".read": false,
+        ".write": false,
+        "meta": {
+          ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role",
+          ".write": false
+        },
+        "data": {
+          "crew": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "newData.exists() && auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/crew').val() === true"
+            }
+          },
+          "assignments": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "newData.exists() && !data.child('superseded_by').exists() && auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/crew').val() === true"
+            }
+          },
+          "trainingRecords": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "newData.exists() && !data.child('superseded_by').exists() && auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/crew').val() === true"
+            }
+          },
+          "sessions": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/sessions').val() === true"
+            }
+          },
+          "rosters": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/config').val() === true"
+            }
+          },
+          "msgs": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/comms').val() === true"
+            }
+          },
+          "inbound": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/comms').val() === true"
+            }
+          },
+          "sent": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            ".write": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/comms').val() === true",
+            ".validate": "newData.hasChildren(['_by','_at']) && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now"
+          },
+          "files": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/files').val() === true"
+            }
+          },
+          "forms": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/files').val() === true"
+            }
+          },
+          "tasks": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/tasks').val() === true"
+            }
+          },
+          "templates": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/config').val() === true"
+            }
+          },
+          "fleets": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/config').val() === true"
+            }
+          },
+          "rooms": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/config').val() === true"
+            }
+          },
+          "fss": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/config').val() === true"
+            }
+          },
+          "fssReqs": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/config').val() === true"
+            }
+          },
+          "contacts": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/config').val() === true"
+            }
+          },
+          "courses": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/config').val() === true"
+            }
+          },
+          "docTypes": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/config').val() === true"
+            }
+          },
+          "licenses": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/config').val() === true"
+            }
+          },
+          "venues": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/config').val() === true"
+            }
+          },
+          "departments": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/config').val() === true"
+            }
+          },
+          "aircraftTypes": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/config').val() === true"
+            }
+          },
+          "settings": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            ".write": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/config').val() === true",
+            ".validate": "newData.hasChildren(['_by','_at']) && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now"
+          },
+          "issued": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "newData.exists() && auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/tests').val() === true"
+            }
+          },
+          "tests": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "newData.exists() && auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/tests').val() === true"
+            }
+          },
+          "testResults": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "newData.exists() && auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/tests').val() === true"
+            }
+          },
+          "managers": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/users').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "newData.exists() && auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/users').val() === true"
+            }
+          },
+          "rules": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "newData.exists() && auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/official').val() === true"
+            }
+          },
+          "programmes": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "newData.exists() && auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/official').val() === true"
+            }
+          },
+          "reqInstances": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "newData.exists() && auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/official').val() === true"
+            }
+          },
+          "evidence": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "newData.exists() && auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/official').val() === true"
+            }
+          },
+          "qualStates": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "newData.exists() && auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/official').val() === true"
+            }
+          },
+          "restrictions": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "newData.exists() && auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/official').val() === true"
+            }
+          },
+          "formTemplates": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "newData.exists() && auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/official').val() === true"
+            }
+          },
+          "formRevisions": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "newData.exists() && auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/official').val() === true"
+            }
+          },
+          "orgConfig": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/view').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "newData.exists() && auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/official').val() === true"
+            }
+          },
+          "history": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/audit').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at','byUid','action']) && newData.child('id').val() === $id && newData.child('byUid').val() === auth.uid && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "!data.exists() && newData.exists() && auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role"
+            }
+          },
+          "audit": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/audit').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at','byUid','action']) && newData.child('id').val() === $id && newData.child('byUid').val() === auth.uid && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "!data.exists() && newData.exists() && auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role"
+            }
+          },
+          "migrations": {
+            ".read": "auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/audit').val() === true",
+            "$id": {
+              ".validate": "newData.hasChildren(['id','_by','_at']) && newData.child('id').val() === $id && newData.child('_by').val() === auth.uid && newData.child('_at').val() === now",
+              ".write": "!data.exists() && newData.exists() && auth != null && auth.token.role != null && root.child('authz/users/'+auth.uid+'/active').val() === true && root.child('authz/users/'+auth.uid+'/role').val() === auth.token.role && root.child('authz/rolePerms/'+auth.token.role+'/official').val() === true"
+            }
+          }
+        }
+      }
+    },
+    "yptrms_state": {
+      ".read": false,
+      ".write": false
+    }
+  }
+}

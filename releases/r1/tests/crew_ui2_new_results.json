@@ -1,0 +1,163 @@
+[
+ {
+  "id": "UF-1",
+  "cls": "HEADLESS",
+  "name": "typing in the search box keeps focus and caret in the box after every redraw (real keystrokes), and a search with no match shows an explicit empty message",
+  "pass": true,
+  "detail": "[\"ycFq\",\"fleet-not-there-zz\",18]"
+ },
+ {
+  "id": "UF-2",
+  "cls": "HEADLESS",
+  "name": "\"Clear filters\" restores the full list and the counter",
+  "pass": true,
+  "detail": "[[2,2],[2,2]]"
+ },
+ {
+  "id": "UF-3",
+  "cls": "HEADLESS",
+  "name": "kind filter shows only fleet assignments and hides empty sections",
+  "pass": true,
+  "detail": "[[1,2],[\"Fleet\",\"New assignment\"]]"
+ },
+ {
+  "id": "UF-4",
+  "cls": "HEADLESS",
+  "name": "status filter \"Ended only\" combines with the kind filter (migrated records have no end date, so none match)",
+  "pass": true,
+  "detail": "[0,2]"
+ },
+ {
+  "id": "UF-5",
+  "cls": "HEADLESS",
+  "name": "search is case-insensitive and matches assignment values",
+  "pass": true,
+  "detail": "[1,2]"
+ },
+ {
+  "id": "UF-6",
+  "cls": "HEADLESS",
+  "name": "using search and filters writes nothing: stored data is byte-identical before and after",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "UF-7",
+  "cls": "HEADLESS",
+  "name": "training verification filter shows only records with that derived status",
+  "pass": true,
+  "detail": "[[1,7],[\"Alpha Synthetic\"]]"
+ },
+ {
+  "id": "UF-8",
+  "cls": "HEADLESS",
+  "name": "category filter and search combine (course AND \"beta\")",
+  "pass": true,
+  "detail": "[[4,7],[1,7]]"
+ },
+ {
+  "id": "UF-9",
+  "cls": "HEADLESS",
+  "name": "switching view resets filters and shows that view's own filter controls",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "UF-10",
+  "cls": "HEADLESS",
+  "name": "evidence search by document reference and status filter work with counts",
+  "pass": true,
+  "detail": "[[1,1],[0,1],[0,1]]"
+ },
+ {
+  "id": "UC-1",
+  "cls": "HEADLESS",
+  "name": "records render as collapsed compact cards (summary shows name, category and expiry with a status chip); details and actions are inside",
+  "pass": true,
+  "detail": "{\"open\":0,\"cards\":7,\"hidden\":true}"
+ },
+ {
+  "id": "UC-2",
+  "cls": "HEADLESS",
+  "name": "a card opens from the keyboard (Enter on the focused summary) and its actions become visible",
+  "pass": true,
+  "detail": "1"
+ },
+ {
+  "id": "UA-1",
+  "cls": "HEADLESS",
+  "name": "every visible input and select has an accessible name; tabs expose aria-selected, a single roving tab stop, a labelled tabpanel; the result counter is a polite live region",
+  "pass": true,
+  "detail": "{\"bad\":[],\"sel\":1,\"rov\":1,\"panel\":true,\"live\":true}"
+ },
+ {
+  "id": "UA-2",
+  "cls": "HEADLESS",
+  "name": "no unnamed buttons in the Records view",
+  "pass": true,
+  "detail": "0"
+ },
+ {
+  "id": "UA-3",
+  "cls": "HEADLESS",
+  "name": "arrow, End and Home keys move between the Records views and keep keyboard focus on the selected tab",
+  "pass": true,
+  "detail": "[{\"sel\":\"evid\",\"foc\":\"ycT_evid\"},\"evid\",\"assign\"]"
+ },
+ {
+  "id": "UA-4",
+  "cls": "HEADLESS",
+  "name": "with dir=rtl: ArrowRight moves to the previous tab (mirrored), the filter bar stays inside the viewport, no horizontal overflow, text aligns to the start edge (layout only; Arabic wording not reviewed)",
+  "pass": true,
+  "detail": "[\"assign\",{\"inView\":true,\"w\":390,\"cw\":390,\"align\":\"start\"}]"
+ },
+ {
+  "id": "UL-320",
+  "cls": "HEADLESS",
+  "name": "no horizontal overflow at 320px on the Records view with filter bar and cards",
+  "pass": true,
+  "detail": "{\"a\":true,\"b\":true}"
+ },
+ {
+  "id": "UL-390",
+  "cls": "HEADLESS",
+  "name": "no horizontal overflow at 390px on the Records view with filter bar and cards",
+  "pass": true,
+  "detail": "{\"a\":true,\"b\":true}"
+ },
+ {
+  "id": "UL-768",
+  "cls": "HEADLESS",
+  "name": "no horizontal overflow at 768px on the Records view with filter bar and cards",
+  "pass": true,
+  "detail": "{\"a\":true,\"b\":true}"
+ },
+ {
+  "id": "UL-1280",
+  "cls": "HEADLESS",
+  "name": "no horizontal overflow at 1280px on the Records view with filter bar and cards",
+  "pass": true,
+  "detail": "{\"a\":true,\"b\":true}"
+ },
+ {
+  "id": "UB-1",
+  "cls": "STATIC",
+  "name": "backend module, S3 rules and S4 hooks are byte-identical to the QA candidate sources (only the UI module differs)",
+  "pass": true,
+  "detail": "2d839c41877e49a7 d74e0ef0c6455c64"
+ },
+ {
+  "id": "UB-2",
+  "cls": "STATIC",
+  "name": "the QA candidate in the shared-repo clone still has the protected hash",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "UE-1",
+  "cls": "HEADLESS",
+  "name": "no page errors",
+  "pass": true,
+  "detail": ""
+ }
+]

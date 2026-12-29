@@ -1,0 +1,4669 @@
+{
+ "class": "SIMULATED (own evaluator, not the Firebase emulator)",
+ "pass": 777,
+ "fail": 0,
+ "cases": [
+  {
+   "name": "MX read crew as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create crew as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read assignments as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create assignments as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read trainingRecords as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create trainingRecords as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read sessions as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create sessions as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read rosters as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create rosters as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read msgs as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create msgs as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read inbound as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create inbound as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read sent as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX write sent as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read files as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create files as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read forms as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create forms as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read tasks as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create tasks as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read templates as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create templates as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read fleets as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create fleets as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read rooms as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create rooms as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read fss as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create fss as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read fssReqs as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create fssReqs as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read contacts as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create contacts as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read courses as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create courses as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read docTypes as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create docTypes as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read licenses as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create licenses as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read venues as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create venues as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read departments as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create departments as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read aircraftTypes as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create aircraftTypes as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read settings as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX write settings as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read issued as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create issued as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read tests as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create tests as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read testResults as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create testResults as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read managers as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create managers as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read rules as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create rules as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read programmes as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create programmes as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read reqInstances as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create reqInstances as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read evidence as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create evidence as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read qualStates as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create qualStates as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read restrictions as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create restrictions as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read formTemplates as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create formTemplates as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read formRevisions as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create formRevisions as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read orgConfig as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create orgConfig as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read history as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create history as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read audit as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create audit as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read migrations as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create migrations as admin",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read crew as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create crew as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read assignments as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create assignments as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read trainingRecords as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create trainingRecords as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read sessions as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create sessions as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read rosters as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create rosters as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read msgs as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create msgs as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read inbound as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create inbound as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read sent as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX write sent as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read files as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create files as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read forms as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create forms as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read tasks as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create tasks as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read templates as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create templates as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read fleets as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create fleets as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read rooms as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create rooms as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read fss as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create fss as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read fssReqs as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create fssReqs as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read contacts as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create contacts as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read courses as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create courses as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read docTypes as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create docTypes as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read licenses as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create licenses as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read venues as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create venues as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read departments as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create departments as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read aircraftTypes as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create aircraftTypes as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read settings as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX write settings as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read issued as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create issued as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read tests as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create tests as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read testResults as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create testResults as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read managers as tm",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX create managers as tm",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read rules as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create rules as tm",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read programmes as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create programmes as tm",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read reqInstances as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create reqInstances as tm",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read evidence as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create evidence as tm",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read qualStates as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create qualStates as tm",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read restrictions as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create restrictions as tm",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read formTemplates as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create formTemplates as tm",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read formRevisions as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create formRevisions as tm",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read orgConfig as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create orgConfig as tm",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read history as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create history as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read audit as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create audit as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read migrations as tm",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create migrations as tm",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read crew as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create crew as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read assignments as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create assignments as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read trainingRecords as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create trainingRecords as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read sessions as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create sessions as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read rosters as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create rosters as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read msgs as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create msgs as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read inbound as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create inbound as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read sent as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX write sent as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read files as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create files as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read forms as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create forms as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read tasks as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create tasks as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read templates as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create templates as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read fleets as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create fleets as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read rooms as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create rooms as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read fss as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create fss as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read fssReqs as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create fssReqs as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read contacts as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create contacts as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read courses as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create courses as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read docTypes as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create docTypes as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read licenses as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create licenses as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read venues as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create venues as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read departments as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create departments as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read aircraftTypes as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create aircraftTypes as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read settings as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX write settings as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read issued as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create issued as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read tests as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create tests as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read testResults as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create testResults as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read managers as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX create managers as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read rules as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create rules as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read programmes as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create programmes as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read reqInstances as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create reqInstances as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read evidence as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create evidence as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read qualStates as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create qualStates as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read restrictions as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create restrictions as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read formTemplates as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create formTemplates as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read formRevisions as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create formRevisions as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read orgConfig as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create orgConfig as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read history as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX create history as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read audit as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX create audit as staff",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read migrations as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX create migrations as staff",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read crew as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create crew as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read assignments as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create assignments as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read trainingRecords as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create trainingRecords as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read sessions as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create sessions as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read rosters as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create rosters as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read msgs as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create msgs as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read inbound as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create inbound as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read sent as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX write sent as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read files as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create files as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read forms as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create forms as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read tasks as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create tasks as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read templates as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create templates as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read fleets as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create fleets as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read rooms as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create rooms as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read fss as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create fss as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read fssReqs as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create fssReqs as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read contacts as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create contacts as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read courses as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create courses as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read docTypes as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create docTypes as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read licenses as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create licenses as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read venues as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create venues as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read departments as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create departments as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read aircraftTypes as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create aircraftTypes as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read settings as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX write settings as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read issued as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create issued as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read tests as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create tests as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read testResults as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create testResults as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read managers as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX create managers as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read rules as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create rules as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read programmes as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create programmes as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read reqInstances as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create reqInstances as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read evidence as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create evidence as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read qualStates as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create qualStates as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read restrictions as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create restrictions as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read formTemplates as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create formTemplates as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read formRevisions as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create formRevisions as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read orgConfig as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create orgConfig as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read history as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX create history as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read audit as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX create audit as pilot",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read migrations as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX create migrations as pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read crew as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create crew as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read assignments as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create assignments as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read trainingRecords as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create trainingRecords as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read sessions as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create sessions as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read rosters as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create rosters as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read msgs as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create msgs as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read inbound as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create inbound as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read sent as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX write sent as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read files as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create files as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read forms as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create forms as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read tasks as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create tasks as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read templates as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create templates as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read fleets as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create fleets as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read rooms as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create rooms as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read fss as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create fss as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read fssReqs as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create fssReqs as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read contacts as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create contacts as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read courses as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create courses as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read docTypes as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create docTypes as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read licenses as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create licenses as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read venues as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create venues as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read departments as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create departments as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read aircraftTypes as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create aircraftTypes as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read settings as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX write settings as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read issued as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create issued as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read tests as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create tests as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read testResults as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create testResults as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read managers as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX create managers as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read rules as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create rules as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read programmes as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create programmes as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read reqInstances as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create reqInstances as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read evidence as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create evidence as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read qualStates as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create qualStates as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read restrictions as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create restrictions as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read formTemplates as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create formTemplates as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read formRevisions as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create formRevisions as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read orgConfig as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create orgConfig as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read history as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX create history as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read audit as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX create audit as inst",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read migrations as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX create migrations as inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read crew as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create crew as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read assignments as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create assignments as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read trainingRecords as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create trainingRecords as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read sessions as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create sessions as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read rosters as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create rosters as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read msgs as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create msgs as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read inbound as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create inbound as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read sent as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX write sent as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read files as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create files as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read forms as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create forms as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read tasks as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create tasks as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read templates as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create templates as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read fleets as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create fleets as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read rooms as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create rooms as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read fss as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create fss as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read fssReqs as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create fssReqs as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read contacts as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create contacts as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read courses as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create courses as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read docTypes as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create docTypes as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read licenses as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create licenses as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read venues as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create venues as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read departments as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create departments as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read aircraftTypes as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create aircraftTypes as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read settings as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX write settings as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read issued as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create issued as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read tests as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create tests as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read testResults as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create testResults as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read managers as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX create managers as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read rules as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create rules as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read programmes as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create programmes as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read reqInstances as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create reqInstances as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read evidence as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create evidence as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read qualStates as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create qualStates as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read restrictions as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create restrictions as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read formTemplates as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create formTemplates as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read formRevisions as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create formRevisions as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read orgConfig as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create orgConfig as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read history as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX create history as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read audit as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX create audit as examiner",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read migrations as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX create migrations as examiner",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read crew as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create crew as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read assignments as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create assignments as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read trainingRecords as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create trainingRecords as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read sessions as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create sessions as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read rosters as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create rosters as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read msgs as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create msgs as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read inbound as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create inbound as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read sent as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX write sent as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read files as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create files as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read forms as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create forms as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read tasks as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create tasks as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read templates as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create templates as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read fleets as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create fleets as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read rooms as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create rooms as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read fss as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create fss as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read fssReqs as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create fssReqs as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read contacts as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create contacts as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read courses as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create courses as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read docTypes as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create docTypes as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read licenses as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create licenses as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read venues as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create venues as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read departments as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create departments as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read aircraftTypes as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create aircraftTypes as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read settings as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX write settings as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read issued as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create issued as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read tests as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create tests as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read testResults as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create testResults as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read managers as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX create managers as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read rules as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create rules as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read programmes as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create programmes as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read reqInstances as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create reqInstances as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read evidence as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create evidence as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read qualStates as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create qualStates as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read restrictions as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create restrictions as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read formTemplates as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create formTemplates as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read formRevisions as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create formRevisions as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read orgConfig as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create orgConfig as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read history as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create history as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read audit as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create audit as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read migrations as cama",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create migrations as cama",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read crew as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create crew as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read assignments as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create assignments as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read trainingRecords as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create trainingRecords as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read sessions as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create sessions as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read rosters as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create rosters as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read msgs as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create msgs as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read inbound as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create inbound as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read sent as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX write sent as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read files as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create files as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read forms as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create forms as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read tasks as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create tasks as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read templates as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create templates as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read fleets as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create fleets as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read rooms as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create rooms as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read fss as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create fss as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read fssReqs as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create fssReqs as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read contacts as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create contacts as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read courses as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create courses as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read docTypes as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create docTypes as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read licenses as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create licenses as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read venues as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create venues as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read departments as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create departments as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read aircraftTypes as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create aircraftTypes as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read settings as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX write settings as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read issued as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create issued as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read tests as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create tests as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read testResults as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create testResults as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read managers as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX create managers as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read rules as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create rules as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read programmes as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create programmes as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read reqInstances as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create reqInstances as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read evidence as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create evidence as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read qualStates as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create qualStates as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read restrictions as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create restrictions as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read formTemplates as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create formTemplates as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read formRevisions as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create formRevisions as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read orgConfig as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create orgConfig as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "MX read history as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create history as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read audit as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create audit as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX read migrations as ro",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "MX create migrations as ro",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "UNAUTH read /",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "UNAUTH read /authz",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "UNAUTH read /authz/rolePerms",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "UNAUTH read /authz/users/uid_admin",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "UNAUTH read /yforms/v1/data/crew",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "UNAUTH read /yforms/v1/data/crew/c1",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "UNAUTH read /yforms/v1/data/history",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "UNAUTH read /yptrms_state",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "UNAUTH read /yptrms_state/app_json",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "UNAUTH read /yforms/v1/meta",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "UNAUTH write /authz/rolePerms/pilot/crew",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "UNAUTH write /authz/users/uid_pilot/role",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "UNAUTH write /yforms/v1/data/crew/z9",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "UNAUTH write /yforms/v1/data/history/z9",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "UNAUTH write /yptrms_state",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "NOCLAIM authenticated without role claim reads crew",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "UNKNOWN user record: token role but no authz record",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "INACTIVE account with admin role cannot read",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "INACTIVE account with admin role cannot write",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "STALE claim: token says admin, server record says pilot",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "STALE claim write",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "SELF-PROMOTE admin cannot write own authz user",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "SELF-GRANT admin cannot write rolePerms",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "LEGACY admin cannot read legacy open state node",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "LEGACY admin cannot write legacy open state node",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "OWN authz admin can read own record",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "OTHER authz admin cannot read another user record",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "BULK admin cannot read whole data tree",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "BULK admin cannot overwrite whole data tree",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "ROOT admin cannot read root",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "SELF-PROMOTE tm cannot write own authz user",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "SELF-GRANT tm cannot write rolePerms",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "LEGACY tm cannot read legacy open state node",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "LEGACY tm cannot write legacy open state node",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "OWN authz tm can read own record",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "OTHER authz tm cannot read another user record",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "BULK tm cannot read whole data tree",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "BULK tm cannot overwrite whole data tree",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "ROOT tm cannot read root",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "SELF-PROMOTE staff cannot write own authz user",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "SELF-GRANT staff cannot write rolePerms",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "LEGACY staff cannot read legacy open state node",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "LEGACY staff cannot write legacy open state node",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "OWN authz staff can read own record",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "OTHER authz staff cannot read another user record",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "BULK staff cannot read whole data tree",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "BULK staff cannot overwrite whole data tree",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "ROOT staff cannot read root",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "SELF-PROMOTE pilot cannot write own authz user",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "SELF-GRANT pilot cannot write rolePerms",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "LEGACY pilot cannot read legacy open state node",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "LEGACY pilot cannot write legacy open state node",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "OWN authz pilot can read own record",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "OTHER authz pilot cannot read another user record",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "BULK pilot cannot read whole data tree",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "BULK pilot cannot overwrite whole data tree",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "ROOT pilot cannot read root",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "SELF-PROMOTE inst cannot write own authz user",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "SELF-GRANT inst cannot write rolePerms",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "LEGACY inst cannot read legacy open state node",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "LEGACY inst cannot write legacy open state node",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "OWN authz inst can read own record",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "OTHER authz inst cannot read another user record",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "BULK inst cannot read whole data tree",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "BULK inst cannot overwrite whole data tree",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "ROOT inst cannot read root",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "SELF-PROMOTE examiner cannot write own authz user",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "SELF-GRANT examiner cannot write rolePerms",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "LEGACY examiner cannot read legacy open state node",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "LEGACY examiner cannot write legacy open state node",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "OWN authz examiner can read own record",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "OTHER authz examiner cannot read another user record",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "BULK examiner cannot read whole data tree",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "BULK examiner cannot overwrite whole data tree",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "ROOT examiner cannot read root",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "SELF-PROMOTE cama cannot write own authz user",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "SELF-GRANT cama cannot write rolePerms",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "LEGACY cama cannot read legacy open state node",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "LEGACY cama cannot write legacy open state node",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "OWN authz cama can read own record",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "OTHER authz cama cannot read another user record",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "BULK cama cannot read whole data tree",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "BULK cama cannot overwrite whole data tree",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "ROOT cama cannot read root",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "SELF-PROMOTE ro cannot write own authz user",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "SELF-GRANT ro cannot write rolePerms",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "LEGACY ro cannot read legacy open state node",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "LEGACY ro cannot write legacy open state node",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "OWN authz ro can read own record",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "OTHER authz ro cannot read another user record",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "BULK ro cannot read whole data tree",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "BULK ro cannot overwrite whole data tree",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "ROOT ro cannot read root",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "POS tm creates crew record",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "POS tm updates crew record",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "NEG tm cannot hard-delete crew",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "NEG admin cannot hard-delete crew",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "NEG pilot cannot create crew",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "NEG ro cannot create crew",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "POS pilot reads crew",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "NEG cama cannot read managers directory",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "NEG tm cannot write managers",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "POS admin writes managers",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "POS staff may update tasks",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "POS staff may delete tasks (matrix delete:true)",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "NEG pilot cannot delete tasks",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "NEG inst cannot create sessions",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "POS inst records tests",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "NEG inst cannot delete test records",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "NEG tm cannot write official rules",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "NEG tm cannot update official rules",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "POS admin writes official rules",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "NEG admin cannot delete official rules",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "NEG qualification state not writable by inst",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "POS any active role appends history (pilot)",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "NEG history entry with forged byUid",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "NEG history entry overwrite existing",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "NEG history delete",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "NEG history read by pilot (no audit perm)",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "POS history read by ro (audit perm)",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "NEG history missing action field",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "POS update current (non-superseded) assignment",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "NEG update frozen (superseded) assignment",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "NEG un-supersede a frozen assignment",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "NEG delete assignment",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "POS create new assignment version",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "NEG forged _by",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "NEG _at not server time",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "NEG id differs from key",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "NEG missing _by",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "NEG blob settings without stamp",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "POS blob settings with stamp",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "NEG unknown collection is default-deny (admin)",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "NEG unknown top-level path default-deny (admin)",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "NEG role perms read by unauthenticated",
+   "expect": false,
+   "got": false,
+   "ok": true
+  },
+  {
+   "name": "POS role perms readable by active user",
+   "expect": true,
+   "got": true,
+   "ok": true
+  },
+  {
+   "name": "NEG role perms readable by inactive user",
+   "expect": false,
+   "got": false,
+   "ok": true
+  }
+ ]
+}

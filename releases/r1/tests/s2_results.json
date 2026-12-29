@@ -1,0 +1,345 @@
+{
+ "label": "S2 automated suite. Classes: STATIC, HEADLESS (real file, network blocked), SIMULATED (mock endpoints). NOT performed: live-cloud, real-device.",
+ "build_sha256": "0480205e1e1f7453a6598f5845c71f8a5fa81d77c1429109048a1dd10cdb274d",
+ "baseline_sha256": "64bdf57fe523ee25f57dd4ac562012b8c92dcdee5836ec7c7ce536ad22ec5b5c",
+ "passed": 48,
+ "failed": 0,
+ "results": [
+  {
+   "id": "S-BASE-1",
+   "class": "STATIC",
+   "name": "baseline file hash equals official",
+   "pass": true,
+   "detail": "64bdf57fe523ee25f57dd4ac562012b8c92dcdee5836ec7c7ce536ad22ec5b5c"
+  },
+  {
+   "id": "S-BASE-2",
+   "class": "STATIC",
+   "name": "baseline file is read-only and size 1,244,842",
+   "pass": true,
+   "detail": "1244842"
+  },
+  {
+   "id": "S-BASE-3",
+   "class": "STATIC",
+   "name": "build keeps release record, version meta and app id unchanged",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "S-KEY-1",
+   "class": "STATIC",
+   "name": "no API-key literal patterns in build",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "S-KEY-2",
+   "class": "STATIC",
+   "name": "YFORMS_KEYS never appears inside the cloud payload builder",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "S-DIFF-1",
+   "class": "STATIC",
+   "name": "ported file = baseline + r28 repairs: differs from r28 only by 4 baseline-owned ops",
+   "pass": true,
+   "detail": "verified by difflib at port time (4 ops: release record+meta, marker, title, Close System removal)"
+  },
+  {
+   "id": "F-0",
+   "class": "HEADLESS",
+   "name": "fixture: baseline v1.0.0.0 produced a v1 store with data",
+   "pass": true,
+   "detail": "v=1 crew=18"
+  },
+  {
+   "id": "F-0b",
+   "class": "HEADLESS",
+   "name": "fixture: baseline seeded the (exposed) key slots, purge test is meaningful",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "T-MIG-1",
+   "class": "HEADLESS",
+   "name": "migration applied on real v1 storage",
+   "pass": true,
+   "detail": "{\"s\":\"APPLIED\"}"
+  },
+  {
+   "id": "T-MIG-2",
+   "class": "HEADLESS",
+   "name": "every legacy collection byte-equal (stable JSON) after migration",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "T-MIG-3",
+   "class": "HEADLESS",
+   "name": "auth map identical after migration",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "T-MIG-4",
+   "class": "HEADLESS",
+   "name": "snapshot exists and equals the original stored state exactly",
+   "pass": true,
+   "detail": "snaps=1"
+  },
+  {
+   "id": "T-MIG-5",
+   "class": "HEADLESS",
+   "name": "12 new additive collections created; departments seeded from contacts",
+   "pass": true,
+   "detail": "{\"departments\":2,\"history\":1,\"migrations\":1}"
+  },
+  {
+   "id": "T-KEY-3",
+   "class": "HEADLESS",
+   "name": "exposed vault values purged by hash on a device that already holds them",
+   "pass": true,
+   "detail": "purged=4"
+  },
+  {
+   "id": "T-MIG-6",
+   "class": "HEADLESS",
+   "name": "idempotent: second boot is a no-op, no duplicate ledger/history/snapshots",
+   "pass": true,
+   "detail": "{\"mig\":\"ALREADY_APPLIED\",\"led\":1,\"hist\":1,\"snaps\":1,\"crew\":18}"
+  },
+  {
+   "id": "T-MIG-7",
+   "class": "HEADLESS",
+   "name": "unpatched v1.0.0.0 still loads migrated store and sees all legacy records (backward compatible read)",
+   "pass": true,
+   "detail": "{\"crew\":18,\"v\":0,\"tasks\":51}"
+  },
+  {
+   "id": "T-MIG-8",
+   "class": "HEADLESS",
+   "name": "rollback restores the exact pre-migration state and saves a recovery copy of the post-migration state",
+   "pass": true,
+   "detail": "{\"status\":\"RESTORED\",\"snapshot\":\"YFORMS_MIGRATION_SNAPSHOT_20261227064651\"}"
+  },
+  {
+   "id": "T-MIG-9",
+   "class": "HEADLESS",
+   "name": "no space for snapshot -> migration aborted, nothing changed (v1, no new collections, stored state unchanged)",
+   "pass": true,
+   "detail": "ABORTED"
+  },
+  {
+   "id": "T-HIS-1",
+   "class": "HEADLESS",
+   "name": "history is hash-chained; tampering detected",
+   "pass": true,
+   "detail": "[{\"entries\":3,\"tampered\":[]},1]"
+  },
+  {
+   "id": "T-HIS-2",
+   "class": "HEADLESS",
+   "name": "history is not capped (>300) while legacy audit stays capped at 300",
+   "pass": true,
+   "detail": "353/52"
+  },
+  {
+   "id": "T-PRM-1",
+   "class": "HEADLESS",
+   "name": "administrator can write official collections; non-admin denied (application-level control only)",
+   "pass": true,
+   "detail": "{\"adminOk\":true,\"staffDenied\":true,\"staffAI\":false,\"rules\":1,\"histKinds\":1}"
+  },
+  {
+   "id": "T-PRM-2",
+   "class": "HEADLESS",
+   "name": "non-admin cannot save AI configuration",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "T-HIS-3",
+   "class": "HEADLESS",
+   "name": "official write recorded in history with before/after hashes",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "T-TSK-1",
+   "class": "HEADLESS",
+   "name": "department task created and completed with no crew association; subject adapter returns DEPARTMENT/CREW/UNSPECIFIED correctly",
+   "pass": true,
+   "detail": "{\"s\":{\"kind\":\"DEPARTMENT\",\"id\":\"dept-crew-control\",\"inferred\":true},\"legacyCrew\":{\"kind\":\"CREW\",\"id\":\"c1\",\"inferred\":true},\"amb\":{\"kind\":\"UNSPECIFIED\",\"id\":\"\",\"inferred\":true},\"done\":true,\"hasCrew\":false}"
+  },
+  {
+   "id": "T-AI-1",
+   "class": "HEADLESS",
+   "name": "config validation rejects inline key / non-https; valid 5-provider config saved",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "T-AI-2",
+   "class": "SIMULATED",
+   "name": "Gemini and xAI calls via mock endpoints succeed with provider-specific auth; separate orchestrator and patch-tool profiles resolve to different providers",
+   "pass": true,
+   "detail": "[\"GEMINI\",\"XAI\"]"
+  },
+  {
+   "id": "T-AI-3",
+   "class": "HEADLESS",
+   "name": "active provider/model/environment text and unconfigured state shown",
+   "pass": true,
+   "detail": "AI: GEMINI · m-g · TEST | AI: not configured"
+  },
+  {
+   "id": "T-AI-4",
+   "class": "SIMULATED",
+   "name": "error classes: 429 RATE_LIMIT (retried), 401 AUTH (not retried), timeout TIMEOUT; counters recorded",
+   "pass": true,
+   "detail": "[\"RATE_LIMIT\",\"AUTH\",\"TIMEOUT\",2,1]"
+  },
+  {
+   "id": "T-AI-5",
+   "class": "SIMULATED",
+   "name": "no silent fallback when policy NONE: failing provider returns an error, other provider never contacted",
+   "pass": true,
+   "detail": "{\"ok\":false,\"error\":\"RATE_LIMIT\",\"provider_config\":\"OPENROUTER/OR1\",\"message\":\"AI provider unavailable (RATE_LIMIT). Continuing with deterministic behaviour.\"}"
+  },
+  {
+   "id": "T-AI-6",
+   "class": "SIMULATED",
+   "name": "explicit ordered fallback works, is announced in the result and recorded in history",
+   "pass": true,
+   "detail": "{\"ok\":true,\"text\":\"xai-ok\",\"id\":\"XAI/X1\",\"provider\":\"XAI\",\"model\":\"m-x\",\"config_id\":\"X1\",\"fallback_from\":\"OPENROUTER/OR1\",\"notice\":\"Answered by XAI/m-x after OP"
+  },
+  {
+   "id": "T-AI-7",
+   "class": "HEADLESS",
+   "name": "missing key -> NO_KEY error, deterministic features unaffected; unavailable provider degrades with message",
+   "pass": true,
+   "detail": "NO_KEY"
+  },
+  {
+   "id": "T-AI-8",
+   "class": "HEADLESS",
+   "name": "keys never stored in provider config, app db, or history",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "T-SYN-1",
+   "class": "SIMULATED",
+   "name": "push refused when cloud schemaV is newer than this device (no PUT sent)",
+   "pass": true,
+   "detail": "puts=0"
+  },
+  {
+   "id": "T-SYN-2",
+   "class": "SIMULATED",
+   "name": "push refused when cloud holds newer data than this device has seen",
+   "pass": true,
+   "detail": "puts=0"
+  },
+  {
+   "id": "T-SYN-3",
+   "class": "SIMULATED",
+   "name": "push allowed when cloud is not newer; body carries schemaV=2 and contains the new collections",
+   "pass": true,
+   "detail": "puts=6 sv=2"
+  },
+  {
+   "id": "T-KEY-4",
+   "class": "SIMULATED",
+   "name": "vault keys are not present anywhere in the cloud payload (local-only)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "T-SYN-4",
+   "class": "SIMULATED",
+   "name": "remote state with older schema is not applied over newer local state (ignore event recorded in history)",
+   "pass": true,
+   "detail": "{\"v\":2,\"hist\":true,\"crew\":18}"
+  },
+  {
+   "id": "T-SYN-5",
+   "class": "HEADLESS",
+   "name": "merge of new collections: union by id, higher revision wins, history never dropped, legacy collections keep existing remote-wins behaviour",
+   "pass": true,
+   "detail": "{\"r\":[\"r1:local\",\"r2:\",\"r3:\"],\"h\":[\"h1\",\"h2\"],\"crew\":2,\"v\":2}"
+  },
+  {
+   "id": "T-REG-1",
+   "class": "HEADLESS",
+   "name": "r28 repair assertions (F6,F7,F9,F10 + data-quality + T0.3 console errors) on the S2 build",
+   "pass": true,
+   "detail": "10 assertions"
+  },
+  {
+   "id": "T-UI-0",
+   "class": "HEADLESS",
+   "name": "after login: 7 tabs render, no horizontal overflow at 390px, no page errors (smoke only, not a UI acceptance test)",
+   "pass": true,
+   "detail": "{\"tabs\":9,\"sw\":390,\"iw\":390}"
+  },
+  {
+   "id": "T-UI-1",
+   "class": "HEADLESS",
+   "name": "Settings card visible to administrator, shows schema/ledger/AI status, no overflow at 390px",
+   "pass": true,
+   "detail": "{\"card\":true,\"sw\":390}"
+  },
+  {
+   "id": "T-UI-2",
+   "class": "HEADLESS",
+   "name": "invalid JSON is rejected with an error and nothing is stored",
+   "pass": true,
+   "detail": "Not valid JSON: Expected property name o"
+  },
+  {
+   "id": "T-UI-3",
+   "class": "HEADLESS",
+   "name": "valid configuration saves from the card; stored config holds no key material",
+   "pass": true,
+   "detail": "{\"st\":true,\"msg\":\"\",\"keyInCfg\":false}"
+  },
+  {
+   "id": "T-UI-4",
+   "class": "HEADLESS",
+   "name": "key slot value is stored only in the local vault (not in provider config, not in YPTRMS_V1 / cloud state)",
+   "pass": true,
+   "detail": "{\"inPayloadCfg\":false,\"inVault\":true,\"inState\":false}"
+  },
+  {
+   "id": "T-UI-6a",
+   "class": "HEADLESS",
+   "name": "real mouse: invalid JSON -> error shown; IMMEDIATE valid second click executes the handler and persists",
+   "pass": true,
+   "detail": "Not valid JSON: Expected prope|stored"
+  },
+  {
+   "id": "T-UI-6b",
+   "class": "HEADLESS",
+   "name": "after reload the saved configuration is intact and active in YAI",
+   "pass": true,
+   "detail": "[\"RG\"]"
+  },
+  {
+   "id": "T-UI-6c",
+   "class": "STATIC",
+   "name": "card button labels do not match the baseline double-click guard patterns (guards at /\\b(add session|book simulator|save|upload)\\b/i and /^\\s*(save|plan|confirm|create|apply|book|queue)\\b/i)",
+   "pass": true,
+   "detail": "Validate and apply configuration"
+  },
+  {
+   "id": "T-UI-5",
+   "class": "HEADLESS",
+   "name": "Settings card removed for a non-administrator role (application-level control only, not server-side security)",
+   "pass": true,
+   "detail": "{\"card\":false}"
+  }
+ ]
+}

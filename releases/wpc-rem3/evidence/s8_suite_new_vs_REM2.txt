@@ -1,0 +1,14 @@
+FAIL WPC-02a sessions follow the crew filters: unfiltered 4; fleet B73
+FAIL WPC-02b instructors follow the filters: unfiltered 3 instructors;
+FAIL WPC-02c rooms follow the filters: RA has 3 sessions unfiltered, 2
+FAIL WPC-02d overview k_sessions14 and k_overcap follow the filters (s
+FAIL WPC-02g negative: with no crew filter sessions without an enrolme
+FAIL F-1a finding 1: a headcount-only session stays visible under a cr
+FAIL F-1b finding 1 (instructor, room, overview follow): the kept head
+FAIL F-1c finding 1 negative: sessions with enrolment lists are still 
+FAIL F-2a finding 2: the Departments KPI equals the number of master-l
+FAIL F-3a finding 3: blank ids never match a blank-ID crew record: a t
+FAIL F-3b finding 3: a training record and a test result with a blank 
+FAIL F-3c finding 3 under a filter: a blank-ID crew record cannot pull
+FAIL F-4a finding 4: room records with blank, whitespace or missing na
+TOTAL 63 pass 13 fail

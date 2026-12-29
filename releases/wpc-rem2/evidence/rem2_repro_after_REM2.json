@@ -1,0 +1,27 @@
+{
+ "07 DEPARTMENT task id D1 vs crew D1": {
+  "crewNameShownOnDeptTask": ""
+ },
+ "08 capacity 0/blank and time 99:00": {
+  "sessionFlags": "C1:NOCAP C2:NOCAP C3:BADTIME C4:BADTIME",
+  "roomFlags": "Zero:NOCAP Blank:NOCAP"
+ },
+ "09 Training / training / \" training \"": {
+  "deptRows": "Training open=2 contacts=2",
+  "taskDeptRows": "Training open=2"
+ },
+ "10.1 CSV leading pipe": "'|cmd",
+ "10.6 crew.courseRecs in evidence gaps legacy": {
+  "legacyRows": 1
+ },
+ "11 UNVERIFIED class": "warn",
+ "02 filter fleet=B737 (sessions/instructors/rooms/overview/departments/unlinked)": {
+  "sessions": 1,
+  "instructors": 1,
+  "rooms": "RA:0,RB:1",
+  "overviewSessions14": 1,
+  "overviewOvercap": 0,
+  "departments": "Cabin Ops:1",
+  "dqUnlinked": 1
+ }
+}

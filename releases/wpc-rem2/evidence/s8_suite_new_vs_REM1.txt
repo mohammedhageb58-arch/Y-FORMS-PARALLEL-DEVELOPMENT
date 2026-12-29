@@ -1,0 +1,5 @@
+FAIL WPC-07a crew identity diagnostics only (nothing exclude
+FAIL WPC-07b negative: clean data raises no identity warning
+FAIL WPC-08a room capacity must be a positive whole number: 
+FAIL WPC-08b invalid-time precedence: zero-length, impossibl
+FAIL WPC-09a department grouping is case- and whitespace-ins

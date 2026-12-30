@@ -1,0 +1,12 @@
+== s8: TOTAL 96 pass 0 fail 
+== s2: TOTAL 48 pass 0 fail 
+== s3: TOTAL 47 pass 0 fail 
+== s4: TOTAL 30 pass 0 fail 
+== crew: TOTAL 24 pass 24 fail 0 
+== crew_ui2: TOTAL 36 pass 0 fail 
+== crew_ui2_new: TOTAL 23 pass 0 fail 
+== remediation: TOTAL 20 pass 0 fail 
+== sync: TOTAL 9 pass 0 fail 
+== ds: TOTAL 15 pass 0 fail 
+== consolidated: TOTAL 3 pass 0 fail 
+== wpa: TOTAL 4 pass 0 fail 

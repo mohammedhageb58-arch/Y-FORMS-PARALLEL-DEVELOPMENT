@@ -1,0 +1,271 @@
+{
+ "killed_by": {
+  "DEF-WPC-01": [
+   "WPC-01a",
+   "WPC-01c",
+   "WPC-11b"
+  ],
+  "DEF-WPC-02": [
+   "D-12",
+   "WPC-02",
+   "WPC-07d",
+   "WPC-02a",
+   "WPC-02b",
+   "WPC-02c",
+   "WPC-02d",
+   "WPC-02e",
+   "WPC-02f",
+   "F-1a",
+   "F-1b",
+   "F-1c",
+   "F-2a",
+   "F-3c"
+  ],
+  "DEF-WPC-03": [
+   "WPC-03a",
+   "WPC-03b"
+  ],
+  "DEF-WPC-04": [
+   "WPC-04"
+  ],
+  "DEF-WPC-05a": [
+   "D-12",
+   "WPC-05a",
+   "WPC-05b",
+   "F-3c",
+   "T13"
+  ],
+  "DEF-WPC-05c": [
+   "WPC-05c"
+  ],
+  "DEF-WPC-06": [
+   "WPC-06"
+  ],
+  "S8-9 wiring": [
+   "S8-9"
+  ],
+  "D-3 sessions": [
+   "D-3",
+   "WPC-04"
+  ],
+  "WPC-07 subject_ref kind": [
+   "WPC-07c",
+   "WPC-07d"
+  ],
+  "WPC-07 orphans": [
+   "WPC-07a",
+   "T01",
+   "T02",
+   "T03",
+   "T04",
+   "T12",
+   "F-3b",
+   "T14"
+  ],
+  "WPC-07 identity diag": [
+   "WPC-07a"
+  ],
+  "WPC-08 capacity": [
+   "WPC-08a",
+   "WPC-08d"
+  ],
+  "WPC-08 precedence": [
+   "WPC-08e"
+  ],
+  "WPC-08 rooms nocap": [
+   "WPC-08d"
+  ],
+  "WPC-08 zero-length": [
+   "WPC-08b"
+  ],
+  "WPC-09 case": [
+   "WPC-09a",
+   "WPC-09c",
+   "WPC-09d",
+   "WPC-02e",
+   "F-2a"
+  ],
+  "WPC-09 master first-wins": [
+   "WPC-09d"
+  ],
+  "WPC-09 contacts key": [
+   "WPC-09c"
+  ],
+  "WPC-10.1 pipe": [
+   "WPC-10a"
+  ],
+  "WPC-10.2 expired status": [
+   "WPC-10b"
+  ],
+  "WPC-10.3b KPI n/a": [
+   "WPC-10c"
+  ],
+  "WPC-10.4 summary 44px": [
+   "WPC-10d"
+  ],
+  "WPC-10.5 fleet inactive": [
+   "WPC-10e"
+  ],
+  "WPC-10.6 courseRecs": [
+   "WPC-10f"
+  ],
+  "WPC-11 style": [
+   "WPC-11a",
+   "WPC-11b"
+  ],
+  "R4-01 trByCrew guard removed": [
+   "T14"
+  ],
+  "R4-02 itemsOf guard removed": [
+   "T14",
+   "T15"
+  ],
+  "R4-03 evidence_gaps invalid-ID filter removed": [
+   "T11",
+   "T12",
+   "F-3b",
+   "T12b"
+  ],
+  "R4-04 crewItems keyed by ID string (collision)": [
+   "T06",
+   "T06-order",
+   "T07a",
+   "T07a-order",
+   "T07",
+   "T07-order",
+   "T09",
+   "T12b",
+   "T14"
+  ],
+  "R4-09 both trByCrew and itemsOf guards removed": [
+   "T01",
+   "T02",
+   "T03",
+   "T09",
+   "T10",
+   "T12",
+   "F-3b",
+   "T12b",
+   "T14",
+   "T15"
+  ],
+  "R4-05 whitespace ID accepted": [
+   "T02",
+   "T09",
+   "T10",
+   "T11",
+   "T12",
+   "F-3b"
+  ],
+  "R4-06 missing/null ID accepted (as string)": [
+   "T03",
+   "T10",
+   "T11",
+   "T12",
+   "F-3b",
+   "T14",
+   "T15"
+  ],
+  "R4-07 orphan count ignores invalid ID": [
+   "T14"
+  ],
+  "R4-08 crewById keeps blank IDs (F3 regression)": [],
+  "F-1 headcount kept": [
+   "WPC-02a",
+   "WPC-02b",
+   "WPC-02c",
+   "WPC-02d",
+   "F-1a",
+   "F-1b"
+  ],
+  "F-1 enrolled filtered": [
+   "WPC-02a",
+   "WPC-02b",
+   "WPC-02c",
+   "WPC-02d",
+   "F-1a",
+   "F-1b",
+   "F-1c"
+  ],
+  "F-2 dept KPI": [
+   "F-2a"
+  ],
+  "F-3 scope blank ids": [
+   "F-3c",
+   "T13"
+  ],
+  "F-4 blank room rows": [
+   "F-4a"
+  ],
+  "F-4 k_rooms": [
+   "F-4a"
+  ],
+  "WPC-02 superseded unlinked": [
+   "WPC-02f"
+  ],
+  "WPC-02 sessions scope": [
+   "WPC-02a",
+   "WPC-02b",
+   "WPC-02c",
+   "WPC-02d",
+   "F-1a",
+   "F-1b",
+   "F-1c",
+   "F-3c"
+  ]
+ },
+ "status": {
+  "DEF-WPC-01": "killed",
+  "DEF-WPC-02": "killed",
+  "DEF-WPC-03": "killed",
+  "DEF-WPC-04": "killed",
+  "DEF-WPC-05a": "killed",
+  "DEF-WPC-05c": "killed",
+  "DEF-WPC-06": "killed",
+  "S8-9 wiring": "killed",
+  "D-3 sessions": "killed",
+  "WPC-07 subject_ref kind": "killed",
+  "WPC-07 orphans": "killed",
+  "WPC-07 identity diag": "killed",
+  "WPC-08 capacity": "killed",
+  "WPC-08 precedence": "killed",
+  "WPC-08 rooms nocap": "killed",
+  "WPC-08 zero-length": "killed",
+  "WPC-09 case": "killed",
+  "WPC-09 master first-wins": "killed",
+  "WPC-09 contacts key": "killed",
+  "WPC-10.1 pipe": "killed",
+  "WPC-10.2 expired status": "killed",
+  "WPC-10.3b KPI n/a": "killed",
+  "WPC-10.4 summary 44px": "killed",
+  "WPC-10.5 fleet inactive": "killed",
+  "WPC-10.6 courseRecs": "killed",
+  "WPC-11 style": "killed",
+  "R4-01 trByCrew guard removed": "killed",
+  "R4-02 itemsOf guard removed": "killed",
+  "R4-03 evidence_gaps invalid-ID filter removed": "killed",
+  "R4-04 crewItems keyed by ID string (collision)": "killed",
+  "R4-09 both trByCrew and itemsOf guards removed": "killed",
+  "R4-05 whitespace ID accepted": "killed",
+  "R4-06 missing/null ID accepted (as string)": "killed",
+  "R4-07 orphan count ignores invalid ID": "killed",
+  "R4-08 crewById keeps blank IDs (F3 regression)": "equivalent",
+  "F-1 headcount kept": "killed",
+  "F-1 enrolled filtered": "killed",
+  "F-2 dept KPI": "killed",
+  "F-3 scope blank ids": "killed",
+  "F-4 blank room rows": "killed",
+  "F-4 k_rooms": "killed",
+  "WPC-02 superseded unlinked": "killed",
+  "WPC-02 sessions scope": "killed"
+ },
+ "summary": {
+  "killed": 42,
+  "survived": 0,
+  "invalid": 0,
+  "unapplied": 0,
+  "equivalent": 1,
+  "applied": 43
+ },
+ "unmutated_failures": []
+}

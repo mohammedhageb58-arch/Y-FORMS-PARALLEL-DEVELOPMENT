@@ -1,0 +1,18 @@
+FAIL T01 empty string ID: a crew record with this 
+FAIL T02 whitespace ID: a crew record with this ID
+FAIL T03 missing ID property: a crew record with t
+FAIL T06 two crew with ID "": both stay separate; 
+FAIL T06-order two crew with ID "": the result doe
+FAIL T07a two crew with whitespace IDs: both stay 
+FAIL T07a-order two crew with whitespace IDs: the 
+FAIL T07 two crew with missing IDs: both stay sepa
+FAIL T07-order two crew with missing IDs: the resu
+FAIL T09 mixed fixture, crew_compliance: six crew 
+FAIL T10 mixed fixture, expirations: no orphan rec
+FAIL T11 mixed fixture, evidence_gaps: exactly one
+FAIL T12 mixed fixture, KPIs: orphan 6; k_recorded
+FAIL F-3b finding 3 expanded: orphans counted (6, 
+FAIL T12b mixed fixture under a name filter ("blan
+FAIL T14 a training record with a missing crew_id 
+FAIL T15 a crew record with a missing ID does not 
+TOTAL 79 pass 17 fail

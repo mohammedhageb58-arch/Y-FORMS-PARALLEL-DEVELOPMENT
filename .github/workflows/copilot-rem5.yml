@@ -1,0 +1,156 @@
+name: Y-FORMS REM5 — Copilot implementation and Gemini verification
+
+on:
+  push:
+    branches: [copilot/rem5]
+    paths:
+      - 'coordination/REM5_COPILOT_TASK.md'
+      - '.github/workflows/copilot-rem5.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  copilot-requests: write
+
+concurrency:
+  group: yforms-rem5-copilot
+  cancel-in-progress: false
+
+jobs:
+  rem5:
+    if: github.ref == 'refs/heads/copilot/rem5'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout isolated REM5 candidate branch
+        uses: actions/checkout@v6
+        with:
+          ref: copilot/rem5
+          fetch-depth: 0
+
+      - name: Set up Node and Python
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install repository dependencies
+        run: npm ci
+
+      - name: Install Copilot CLI
+        run: npm install --global @github/copilot
+
+      - name: Copilot — implement only authorized REM5
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          BASE="f58e0aa5a54d7756d146012ca62327ad387a9030"
+          PROMPT="$(cat coordination/REM5_COPILOT_TASK.md)"
+          PROMPT="${PROMPT}
+
+          EXECUTION REQUIREMENTS:
+          - You are the sole REM5 developer. Work on the checked-out copilot/rem5 branch.
+          - Inspect the actual source, existing tests, and relevant history before editing.
+          - Allowed changed paths ONLY:
+            1. source/src_v3/yf-s8.js
+            2. tests/rem5-s8-identity.test.mjs
+            3. releases/wpc-rem4/tests/mutation_check.py
+          - Create tests/rem5-s8-identity.test.mjs and implement T16/T17 plus a meaningful R4-08 mutation assertion there or in the existing mutation harness.
+          - Do not edit workflow, task authorization, coordination files, HTML release candidates, or any other path.
+          - Do not commit or push. The workflow handles candidate commit/push after checks and Gemini PASS.
+          - Do not claim a test passed unless you executed it or the workflow executed it.
+          - If the existing code/test architecture makes the authorized fix ambiguous, stop and explain the blocker instead of broadening scope.
+          - Return a concise summary of changed files and tests actually run."
+          copilot -p "$PROMPT" -s --allow-tool=write --allow-tool='shell(git status:*)' --no-ask-user
+
+      - name: Enforce strict changed-file scope
+        run: |
+          set -euo pipefail
+          git status --short
+          python - <<'PY'
+          import subprocess,sys
+          allowed={
+            "source/src_v3/yf-s8.js",
+            "tests/rem5-s8-identity.test.mjs",
+            "releases/wpc-rem4/tests/mutation_check.py",
+          }
+          rows=subprocess.check_output(["git","status","--porcelain","--untracked-files=all"],text=True).splitlines()
+          changed={line[3:] for line in rows}
+          bad=changed-allowed
+          if bad:
+              print("SCOPE REJECTED:", sorted(bad)); sys.exit(1)
+          required={"source/src_v3/yf-s8.js","tests/rem5-s8-identity.test.mjs"}
+          missing=required-changed
+          if missing:
+              print("REQUIRED DELIVERABLES MISSING:", sorted(missing)); sys.exit(1)
+          print("Changed-file scope: PASS", sorted(changed))
+          PY
+
+      - name: Run deterministic syntax, unit, and build checks
+        run: |
+          set -euo pipefail
+          node --check source/src_v3/yf-s8.js
+          npm test
+          npm run build
+
+      - name: Create immutable REM5 candidate commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add source/src_v3/yf-s8.js tests/rem5-s8-identity.test.mjs releases/wpc-rem4/tests/mutation_check.py
+          git diff --cached --check
+          git commit -m "REM5: close S8 invalid crew identity defects"
+          echo "CANDIDATE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          git show --stat --oneline HEAD
+
+      - name: Install Gemini CLI
+        run: npm install --global @google/gemini-cli
+
+      - name: Gemini — independent read-only verification of immutable commit
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "${GEMINI_API_KEY:-}" || { echo "GEMINI_API_KEY missing"; exit 2; }
+          git show --format=fuller --no-ext-diff --unified=100 HEAD > /tmp/rem5-candidate.diff
+          PROMPT="$(cat <<'EOF'
+          You are the independent, read-only verifier for Y-FORMS REM5. Do not edit files or run write commands.
+          Verify the exact committed candidate and diff supplied below against coordination/REM5_COPILOT_TASK.md.
+          Check all of the following:
+          1. Only REM4-DEF-01 and REM4-DEF-02 were fixed, with no unrelated behavior changes.
+          2. T16 covers empty, whitespace, null, missing, literal undefined, and valid crew IDs, and proves invalid references do not resolve while valid references do.
+          3. T17 covers missing-ID and literal undefined crew fixtures for both credential and course legacy matching, including legacy.length and k_legacy.
+          4. R4-08 is actually killed by a mutation test; do not accept an assertion that merely inspects text or labels it equivalent.
+          5. Tests are meaningful, deterministic, and exercise production logic rather than duplicated mock logic.
+          6. No prohibited paths or unrelated scope changes appear.
+          Return exactly PASS or REJECT as the first word, then evidence. For every rejection provide finding ID, severity, exact reproduction, expected/actual, file/function, minimal correction, and retest.
+          EOF
+          )"
+          PROMPT="${PROMPT}
+
+          Candidate commit: ${CANDIDATE_SHA}
+          Candidate diff:
+          $(cat /tmp/rem5-candidate.diff)"
+          gemini -p "$PROMPT" --model gemini-flash-latest --skip-trust --approval-mode=plan --output-format=text > /tmp/GEMINI_REM5_VERDICT.txt 2>&1 || { cat /tmp/GEMINI_REM5_VERDICT.txt; exit 1; }
+          cat /tmp/GEMINI_REM5_VERDICT.txt
+          grep -Eq '^PASS([[:space:]]|$)' /tmp/GEMINI_REM5_VERDICT.txt
+          cp /tmp/GEMINI_REM5_VERDICT.txt REM5_GEMINI_VERDICT.txt
+          git add REM5_GEMINI_VERDICT.txt
+          git commit -m "Record Gemini verification for REM5 candidate"
+          git push origin HEAD:copilot/rem5
+
+      - name: Upload REM5 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: yforms-rem5-copilot-evidence
+          path: |
+            /tmp/rem5-candidate.diff
+            /tmp/GEMINI_REM5_VERDICT.txt
+          if-no-files-found: warn

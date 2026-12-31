@@ -108,9 +108,10 @@ export function sanitizeStoredSessions(raw: unknown, data: PlannerData): Trainin
     if (typeof s.courseId !== 'string' || typeof s.instructorId !== 'string' || typeof s.resourceId !== 'string') return null;
     if (typeof s.capacity !== 'number' || !SESSION_STATUSES.includes(s.status)) return null;
     if (!DATE_RE.test(s.date) || !TIME_RE.test(s.start) || !TIME_RE.test(s.end)) return null;
+    // referential + range checks (IDs exist in roster, capacity positive integer, times forward, no duplicate trainees)
+    if (validateSession(s, data, []).errors.length) return null;
     seen.add(s.id); out.push(s);
   }
-  void data;
   return out;
 }
 

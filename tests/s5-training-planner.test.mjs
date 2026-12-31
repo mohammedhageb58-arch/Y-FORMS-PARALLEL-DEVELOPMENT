@@ -164,10 +164,15 @@ test('empty states: no sessions, no matches, no requests all handled', () => {
 });
 
 // ---- D9: stored-data validation ----
-test('sanitizeStoredSessions accepts valid data and rejects corrupt payloads', () => {
+test('sanitizeStoredSessions accepts valid data (even overlapping ones) and rejects corrupt payloads', () => {
   assert.equal(sanitizeStoredSessions(data.sessions, data).length, 4);
+  assert.equal(sanitizeStoredSessions([S({ id: 'p' }), S({ id: 'q' })], data).length, 2, 'stored overlaps are shown as warnings, not rejected');
   for (const bad of [null, 'x', {}, [null], [{}], [{ ...base, traineeIds: 'c-1' }], [{ ...base, status: 'Nope' }], [{ ...base, date: 'bad' }],
-    [{ ...base, capacity: '4' }], [base, base]])
+    [{ ...base, capacity: '4' }], [base, base],
+    [{ ...base, courseId: 'zzz' }], [{ ...base, instructorId: 'zzz' }], [{ ...base, resourceId: 'zzz' }], [{ ...base, traineeIds: ['ghost'] }],
+    [{ ...base, traineeIds: ['c-001', 'c-001'] }], [{ ...base, capacity: 0 }], [{ ...base, capacity: -1 }], [{ ...base, capacity: 2.5 }], [{ ...base, capacity: NaN }],
+    [{ ...base, start: '12:00', end: '09:00' }], [{ ...base, start: '09:00', end: '09:00' }], [{ ...base, className: '' }],
+    [{ ...base, traineeIds: ['c-001', 'c-002'], capacity: 1 }]])
     assert.equal(sanitizeStoredSessions(bad, data), null, JSON.stringify(bad));
 });
 

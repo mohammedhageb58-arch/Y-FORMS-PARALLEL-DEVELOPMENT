@@ -81,7 +81,10 @@ jobs:
             "releases/wpc-rem4/tests/mutation_check.py",
           }
           rows=subprocess.check_output(["git","status","--porcelain","--untracked-files=all"],text=True).splitlines()
-          working={line[3:] for line in rows}
+          working={
+              line[3:] for line in rows
+              if not line[3:].startswith("node_modules/")
+          }
           bad=working-allowed
           if bad:
               print("SCOPE REJECTED:", sorted(bad)); sys.exit(1)
@@ -121,7 +124,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add releases/wpc-rem4/source/src_v3/yf-s8.js tests/rem5-s8-identity.test.mjs releases/wpc-rem4/tests/mutation_check.py
           git diff --cached --check
-          git commit -m "REM5: close S8 invalid crew identity defects"
+          if ! git diff --cached --quiet; then
+            git commit -m "REM5: close S8 invalid crew identity defects"
+          fi
           echo "CANDIDATE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
           git show --stat --oneline HEAD
 
@@ -134,7 +139,12 @@ jobs:
         run: |
           set -euo pipefail
           test -n "${GEMINI_API_KEY:-}" || { echo "GEMINI_API_KEY missing"; exit 2; }
-          git show --format=fuller --no-ext-diff --unified=100 HEAD > /tmp/rem5-candidate.diff
+          BASE="f58e0aa5a54d7756d146012ca62327ad387a9030"
+          git diff --no-ext-diff --unified=100 "$BASE" HEAD -- \
+            releases/wpc-rem4/source/src_v3/yf-s8.js \
+            tests/rem5-s8-identity.test.mjs \
+            releases/wpc-rem4/tests/mutation_check.py \
+            > /tmp/rem5-candidate.diff
           PROMPT="$(cat <<'EOF'
           You are the independent, read-only verifier for Y-FORMS REM5. Do not edit files or run write commands.
           Verify the exact committed candidate and diff supplied below against coordination/REM5_COPILOT_TASK.md.

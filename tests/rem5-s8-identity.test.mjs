@@ -45,8 +45,7 @@ function snapshot(overrides = {}) {
   };
 }
 
-test('T16 invalid FSS crew references remain unattributed while valid IDs resolve', () => {
-  const ys8 = loadEngine();
+function assertFssCrewAttribution(ys8) {
   const result = ys8.compute(snapshot({
     crew: [
       { id: 'C1', name: 'Valid Crew', staffId: 'S1', status: 'active' },
@@ -70,6 +69,10 @@ test('T16 invalid FSS crew references remain unattributed while valid IDs resolv
   const crews = fss.rows.map(row => row.c_crew);
   assert.deepEqual(crews.slice(0, 5), ['', '', '', '', '']);
   assert.equal(crews[5], 'Valid Crew');
+}
+
+test('T16 invalid FSS crew references remain unattributed while valid IDs resolve', () => {
+  assertFssCrewAttribution(loadEngine());
 });
 
 test('T17 missing and undefined crew IDs do not create credential or course legacy evidence', () => {
@@ -89,6 +92,14 @@ test('T17 missing and undefined crew IDs do not create credential or course lega
         staffId: 'S11',
         status: 'active',
         creds: [{ name: 'Undefined credential', expiry: '2030-01-01' }],
+        courseRecs: [{ courseId: 'K1', expiry: '2030-02-01' }],
+      },
+      {
+        id: 'undefined',
+        name: 'Literal Undefined ID Crew',
+        staffId: 'S12',
+        status: 'active',
+        creds: [{ name: 'Literal undefined credential', expiry: '2030-01-01' }],
         courseRecs: [{ courseId: 'K1', expiry: '2030-02-01' }],
       },
     ],
@@ -118,15 +129,5 @@ test('R4-08 removing the blank-ID crew guard is killed by the FSS attribution as
   assert.notEqual(mutant, source);
 
   const ys8 = loadEngine(mutant);
-  const result = ys8.compute(snapshot({
-    crew: [
-      { id: '', name: 'Blank ID Crew', staffId: 'S20', status: 'active' },
-      { id: 'C1', name: 'Valid Crew', staffId: 'S21', status: 'active' },
-    ],
-    fss: [{ id: 'P1', name: 'Provider A' }],
-    fssReqs: [{ providerId: 'P1', desc: 'Blank ID', crewId: '' }],
-  }), {});
-
-  const fss = result.domains.resources.tables.find(table => table.id === 'fss');
-  assert.notEqual(fss.rows[0].c_crew, '');
+  assert.throws(() => assertFssCrewAttribution(ys8), { name: 'AssertionError' });
 });

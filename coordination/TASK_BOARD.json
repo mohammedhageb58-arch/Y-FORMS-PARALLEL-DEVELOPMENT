@@ -61,14 +61,14 @@
       }
     ],
     "total_weight": 100,
-    "progress_rule": "Evidence of implemented and demonstrated functionality only; no progress inferred from reports or test counts."
+    "progress_rule": "Evidence of implemented and demonstrated functionality only; no progress inferred from report volume or test counts."
   },
   "tasks": [
     {
       "id": "REM4-VERIFY",
       "title": "Independent verification of REM4 residual Finding 3 remediation",
       "owner": "Gemini",
-      "status": "PENDING_INDEPENDENT_VERIFICATION",
+      "status": "CONDITIONAL_NOT_ACCEPTED",
       "candidate": {
         "branch": "claude/wpc-s8-rem4",
         "commit": "f58e0aa5a54d7756d146012ca62327ad387a9030",
@@ -76,39 +76,70 @@
         "sha256": "50cae5699684bcbe286c206ccb0c52eb090cb0df94a261ecfae17e4439d10f9c",
         "bytes": 1467903
       },
+      "verification": {
+        "verdict": "CONDITIONAL PASS",
+        "s8_suite": "96/96 pass on REM4; 17 failures on REM3",
+        "mutation": "42/43 killed; R4-08 survived and is not equivalent",
+        "regressions": "302 pass; 48 blocked because external baseline file is absent; 3 pre-existing static/external mismatches; S4-GEN-3 failed on 2026-12-31 in unchanged yf-s4-tasks.js",
+        "findings": [
+          {
+            "id": "REM4-DEF-01",
+            "severity": "Medium",
+            "location": "source/src_v3/yf-s8.js resources.fss, reported line 164",
+            "issue": "crewById lookup stringifies invalid crewId values without okId guard, allowing invalid values to be attributed as literal 'undefined'/'null' or blank-ID crew",
+            "required_fix": "Guard c_crew lookup with okId(r.crewId); invalid references must display empty string.",
+            "test": "T16: mixed empty/whitespace/null/missing/literal undefined/valid crew IDs; invalid references yield c_crew === ''; valid reference resolves correctly; mutation removing guard must be killed."
+          },
+          {
+            "id": "REM4-DEF-02",
+            "severity": "Medium",
+            "location": "source/src_v3/yf-s8.js evidence_gaps.legacy, reported line 131",
+            "issue": "Legacy evidence matching can treat invalid crew IDs as valid matches",
+            "required_fix": "Require okId(c.id) before matching training record names; apply to credentials and course records.",
+            "test": "T17: literal 'undefined' and missing-ID crew fixtures; legacy.length and k_legacy must reflect both gaps; mutation must be killed."
+          }
+        ]
+      },
       "constraints": [
-        "Verify exact immutable candidate only",
-        "Do not modify candidate or branch",
-        "Report unavailable tests as BLOCKED or NOT RUN",
-        "Every rejection must include exact actionable correction instructions"
+        "REM4 candidate remains immutable",
+        "No acceptance until DEF-01/02 are fixed in authorized REM5 and independently verified",
+        "48 S2 tests remain BLOCKED, not PASS",
+        "Do not misclassify R4-08 as equivalent"
       ],
-      "acceptance": "Not accepted; pending Gemini evidence and ChatGPT/owner decision"
+      "acceptance": "Not accepted. Conditional verification result recorded; residual Medium findings are assigned to existing REM5 authorization."
     },
     {
       "id": "REM5",
-      "title": "Owner-authorized REM5 work",
+      "title": "Close REM4-DEF-01 and REM4-DEF-02 in S8 under existing owner authorization",
       "owner": "Claude",
-      "status": "ACKNOWLEDGED_AWAITING_CONTINUATION",
+      "status": "IN_PROGRESS",
       "starting_point": {
         "branch": "claude/wpc-s8-rem4",
         "commit": "f58e0aa5a54d7756d146012ca62327ad387a9030"
       },
+      "authorized_scope": [
+        "REM4-DEF-01: add okId(r.crewId) guard to resources.fss crew attribution; invalid IDs must not resolve to a crew name",
+        "REM4-DEF-02: guard evidence_gaps.legacy matching with okId(c.id) for credentials and course records",
+        "Add and pass T16 and T17 tests as specified by Gemini",
+        "Add/adjust mutation tests so R4-08 is killed; do not classify it as equivalent"
+      ],
       "exclusions": [
         "D3 is not a substitute for REM5 and must remain isolated and unchanged",
         "Do not continue D1",
         "Do not continue D2",
-        "Do not modify REM4 candidate while Gemini verifies it"
+        "Do not modify immutable REM4 candidate/branch",
+        "No changes outside the authorized S8 defect scope"
       ],
       "required_handoff": [
         "New candidate branch and full commit SHA",
         "Exact changed file paths and diff summary",
         "Candidate SHA-256 and byte size",
-        "Focused tests and full regression results with commands and raw evidence",
-        "Mutation results if applicable",
+        "T16/T17 results, mutation result including R4-08, focused S8 suite and full regression commands/results",
+        "Raw logs/evidence and test counts with PASS/FAIL/BLOCKED separated",
         "Explicit limitations and tests not run",
         "Gemini handoff identifying exact immutable candidate"
       ],
-      "acceptance": "Not accepted; awaiting REM5 implementation and independent verification"
+      "acceptance": "Not accepted; awaiting REM5 implementation and independent verification."
     }
   ],
   "statuses_legend": [
@@ -116,6 +147,7 @@
     "IN_PROGRESS",
     "ACKNOWLEDGED_AWAITING_CONTINUATION",
     "PENDING_INDEPENDENT_VERIFICATION",
+    "CONDITIONAL_NOT_ACCEPTED",
     "REJECTED",
     "CONDITIONAL",
     "ACCEPTED",

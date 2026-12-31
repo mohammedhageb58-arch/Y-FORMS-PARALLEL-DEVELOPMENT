@@ -38,7 +38,7 @@ M=[
 ('R4-05 whitespace ID accepted',"const okId=v=>nz(v)!=='';","const okId=v=>v!=null&&String(v)!=='';"),
 ('R4-06 missing/null ID accepted (as string)',"const okId=v=>nz(v)!=='';","const okId=v=>String(v).trim()!=='';"),
 ('R4-07 orphan count ignores invalid ID',"if(!okId(t.crew_id)||!crewById.has(String(t.crew_id)))dq.orphan++","if(!crewById.has(String(t.crew_id)))dq.orphan++"),
-('R4-08 crewById keeps blank IDs (F3 regression)',"new Map(crewAll.filter(c=>nz(c.id)!=='').map(c=>[String(c.id),c]))","new Map(crewAll.map(c=>[String(c.id),c]))"),
+('R4-08 crewById and FSS attribution guards removed',["new Map(crewAll.filter(c=>okId(c.id)).map(c=>[String(c.id),c]))","c_crew:okId(r.crewId)?nz((crewById.get(String(r.crewId))||{}).name):''"],["new Map(crewAll.map(c=>[String(c.id),c]))","c_crew:nz((crewById.get(String(r.crewId))||{}).name)"]),
 ('F-1 headcount kept',"if(!enrol.length){dq.headcountSess++;return true}","if(!enrol.length){dq.headcountSess++;return false}"),
 ('F-1 enrolled filtered',"const ok=enrol.some(i=>scopeIds.has(String(i)));if(!ok)dq.unlinkedSess++;return ok","return true"),
 ('F-2 dept KPI',"K('k_depts',deptNames.filter(n=>dNames.has(nk(n))).length)","K('k_depts',depts.length)"),
@@ -56,7 +56,6 @@ def run():
     return [re.match(r'FAIL (\S+)',l).group(1) for l in p.stdout.splitlines() if l.startswith('FAIL ')]
 out={};status={}
 # Equivalent mutants (documented, expected to survive): the guard is defence in depth, another guard already blocks the same path.
-EQUIV={'R4-08 crewById keeps blank IDs (F3 regression)':'blank IDs are already excluded by okId() in every lookup path (orphans, links, trByCrew, itemsOf, evidence_gaps) and by scopeIds'}
 def apply(src,a,b):
     A=a if isinstance(a,list) else [a];B=b if isinstance(b,list) else [b];s=src
     for x,y in zip(A,B):
@@ -68,7 +67,7 @@ try:
         if m==orig:status[name]='unapplied';print(name,'UNAPPLIED');continue
         open(SRC,'w').write(m)
         if subprocess.run(['node','--check',SRC],capture_output=True).returncode!=0:status[name]='invalid';print(name,'INVALID (syntax)');continue
-        out[name]=run();status[name]='killed' if out[name] else ('equivalent' if name in EQUIV else 'survived');print(name,'->',out[name] or 'NO TEST FAILED (mutation survived)',flush=True)
+        out[name]=run();status[name]='killed' if out[name] else 'survived';print(name,'->',out[name] or 'NO TEST FAILED (mutation survived)',flush=True)
 finally:
     open(SRC,'w').write(orig);subprocess.run(['python3','tools/build_s2.py'],cwd=R,env=dict(env,CAN='1',CREW='1'),stdout=subprocess.DEVNULL)
 base=run();print('UNMUTATED candidate failing tests:',base or 'none (all pass)')

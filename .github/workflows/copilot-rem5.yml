@@ -55,7 +55,7 @@ jobs:
           - You are the sole REM5 developer. Work on the checked-out copilot/rem5 branch.
           - Inspect the actual source, existing tests, and relevant history before editing.
           - Allowed changed paths ONLY:
-            1. source/src_v3/yf-s8.js
+            1. releases/wpc-rem4/source/src_v3/yf-s8.js
             2. tests/rem5-s8-identity.test.mjs
             3. releases/wpc-rem4/tests/mutation_check.py
           - Create tests/rem5-s8-identity.test.mjs and implement T16/T17 plus a meaningful R4-08 mutation assertion there or in the existing mutation harness.
@@ -66,6 +66,11 @@ jobs:
           - Return a concise summary of changed files and tests actually run."
           copilot -p "$PROMPT" -s --allow-tool=write --allow-tool='shell(git status:*)' --no-ask-user
 
+      - name: Remove dependency install artifacts
+        run: |
+          set -euo pipefail
+          rm -rf node_modules package-lock.json
+
       - name: Enforce strict changed-file scope
         run: |
           set -euo pipefail
@@ -73,7 +78,7 @@ jobs:
           python - <<'PY'
           import subprocess,sys
           allowed={
-            "source/src_v3/yf-s8.js",
+            "releases/wpc-rem4/source/src_v3/yf-s8.js",
             "tests/rem5-s8-identity.test.mjs",
             "releases/wpc-rem4/tests/mutation_check.py",
           }
@@ -82,7 +87,7 @@ jobs:
           bad=changed-allowed
           if bad:
               print("SCOPE REJECTED:", sorted(bad)); sys.exit(1)
-          required={"source/src_v3/yf-s8.js","tests/rem5-s8-identity.test.mjs"}
+          required={"releases/wpc-rem4/source/src_v3/yf-s8.js","tests/rem5-s8-identity.test.mjs"}
           missing=required-changed
           if missing:
               print("REQUIRED DELIVERABLES MISSING:", sorted(missing)); sys.exit(1)
@@ -92,7 +97,7 @@ jobs:
       - name: Run deterministic syntax, unit, and build checks
         run: |
           set -euo pipefail
-          node --check source/src_v3/yf-s8.js
+          node --check releases/wpc-rem4/source/src_v3/yf-s8.js
           npm test
           npm run build
 
@@ -103,7 +108,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add source/src_v3/yf-s8.js tests/rem5-s8-identity.test.mjs releases/wpc-rem4/tests/mutation_check.py
+          git add releases/wpc-rem4/source/src_v3/yf-s8.js tests/rem5-s8-identity.test.mjs releases/wpc-rem4/tests/mutation_check.py
           git diff --cached --check
           git commit -m "REM5: close S8 invalid crew identity defects"
           echo "CANDIDATE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"

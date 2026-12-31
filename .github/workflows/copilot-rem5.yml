@@ -180,7 +180,7 @@ jobs:
               break
             fi
             cat /tmp/GEMINI_REM5_VERDICT.txt
-            if ! grep -Eiq '(quota|429|model .*not found|unknown model|unsupported model)' /tmp/GEMINI_REM5_VERDICT.txt; then
+            if ! grep -Eiq '(quota|429|not found|unknown model|unsupported model)' /tmp/GEMINI_REM5_VERDICT.txt; then
               exit 1
             fi
           done

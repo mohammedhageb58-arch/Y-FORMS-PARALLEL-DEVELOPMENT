@@ -61,9 +61,10 @@ jobs:
           - Create tests/rem5-s8-identity.test.mjs and implement T16/T17 plus a meaningful R4-08 mutation assertion there or in the existing mutation harness.
           - Do not edit workflow, task authorization, coordination files, HTML release candidates, or any other path.
           - Do not commit or push. The workflow handles candidate commit/push after checks and Gemini PASS.
-          - Do not claim a test passed unless you executed it or the workflow executed it.
+          - Do not attempt to run Node, npm, or Python test/build commands from Copilot; the workflow runs all deterministic checks after your edits.
+          - Do not claim a test passed unless the workflow executed it.
           - If the existing code/test architecture makes the authorized fix ambiguous, stop and explain the blocker instead of broadening scope.
-          - Return a concise summary of changed files and tests actually run."
+          - Return a concise summary of changed files and explicitly state that tests were left for the workflow."
           copilot -p "$PROMPT" -s --allow-tool=write --allow-tool='shell(git status:*)' --no-ask-user
 
       - name: Remove lockfile before strict scope check
@@ -81,10 +82,16 @@ jobs:
             "releases/wpc-rem4/tests/mutation_check.py",
           }
           rows=subprocess.check_output(["git","status","--porcelain","--untracked-files=all"],text=True).splitlines()
-          working={
-              line[3:] for line in rows
-              if not line[3:].startswith("node_modules/")
-          }
+          working=set()
+          ignored=[]
+          for line in rows:
+              path=line[3:]
+              if path == "node_modules" or path.startswith("node_modules/") or path == "package-lock.json":
+                  ignored.append(path)
+                  continue
+              working.add(path)
+          if ignored:
+              print("Ignoring generated dependency artifacts:", len(ignored), "paths")
           bad=working-allowed
           if bad:
               print("SCOPE REJECTED:", sorted(bad)); sys.exit(1)
@@ -163,9 +170,24 @@ jobs:
           Candidate commit: ${CANDIDATE_SHA}
           Candidate diff:
           $(cat /tmp/rem5-candidate.diff)"
-          gemini -p "$PROMPT" --model gemini-flash-latest --skip-trust --approval-mode=plan --output-format=text > /tmp/GEMINI_REM5_VERDICT.txt 2>&1 || { cat /tmp/GEMINI_REM5_VERDICT.txt; exit 1; }
-          cat /tmp/GEMINI_REM5_VERDICT.txt
-          grep -Eq '^PASS([[:space:]]|$)' /tmp/GEMINI_REM5_VERDICT.txt
+          verdict_received=false
+          for model in gemini-3.8-flash-lite gemini-3.8-pro gemini-flash-latest; do
+            echo "Requesting independent verification with ${model}"
+            if gemini -p "$PROMPT" --model "$model" --skip-trust --approval-mode=plan --output-format=text > /tmp/GEMINI_REM5_VERDICT.txt 2>&1; then
+              cat /tmp/GEMINI_REM5_VERDICT.txt
+              grep -Eq '^PASS([[:space:]]|$)' /tmp/GEMINI_REM5_VERDICT.txt
+              verdict_received=true
+              break
+            fi
+            cat /tmp/GEMINI_REM5_VERDICT.txt
+            if ! grep -Eiq '(quota|429|model .*not found|unknown model|unsupported model)' /tmp/GEMINI_REM5_VERDICT.txt; then
+              exit 1
+            fi
+          done
+          if [ "$verdict_received" != true ]; then
+            echo "No configured Gemini model could provide an independent verdict."
+            exit 1
+          fi
           cp /tmp/GEMINI_REM5_VERDICT.txt REM5_GEMINI_VERDICT.txt
           git add REM5_GEMINI_VERDICT.txt
           git commit -m "Record Gemini verification for REM5 candidate"

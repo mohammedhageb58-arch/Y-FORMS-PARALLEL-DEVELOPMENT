@@ -88,7 +88,21 @@ jobs:
           Return a concise verdict starting exactly with PASS or REJECT, followed by evidence.
           PROMPT
           )"
-          gemini -p "$PROMPT" --skip-trust --approval-mode=plan --output-format=text | tee automation/poc/GEMINI_VERDICT.txt
+          if ! gemini -p "$PROMPT" --skip-trust --approval-mode=plan --output-format=text > automation/poc/GEMINI_VERDICT.txt 2>&1; then
+            echo "Gemini verifier request failed."
+            if grep -Eqi '401|UNAUTHENTICATED|API key not valid|ACCESS_TOKEN_TYPE_UNSUPPORTED' automation/poc/GEMINI_VERDICT.txt; then
+              echo "::error::GEMINI_API_KEY is present but rejected by Google. Replace it with a valid Google AI Studio Gemini API key; do not use an OAuth access token or service-account JSON."
+            elif grep -Eqi '403|PERMISSION_DENIED|API_KEY_INVALID|key.*restricted' automation/poc/GEMINI_VERDICT.txt; then
+              echo "::error::Gemini rejected the key or its API/project permissions. Check the key's project and Generative Language API access."
+            elif grep -Eqi '429|RESOURCE_EXHAUSTED|quota' automation/poc/GEMINI_VERDICT.txt; then
+              echo "::error::Gemini quota or rate limit reached; retry after the quota window resets."
+            else
+              echo "::error::Gemini CLI/API request failed for a reason other than a recognized credential or quota error."
+            fi
+            sed -n '1,40p' automation/poc/GEMINI_VERDICT.txt
+            exit 1
+          fi
+          cat automation/poc/GEMINI_VERDICT.txt
           grep -Eq '^PASS([[:space:]]|$)' automation/poc/GEMINI_VERDICT.txt
 
       - name: Record run evidence

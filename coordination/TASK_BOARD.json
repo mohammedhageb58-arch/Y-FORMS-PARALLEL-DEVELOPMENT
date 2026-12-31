@@ -1,0 +1,126 @@
+{
+  "protocol": "YF-ACP",
+  "updated_at": "2026-12-31",
+  "repository": "mohammedhageb58-arch/Y-FORMS-PARALLEL-DEVELOPMENT",
+  "roadmap": {
+    "stages": [
+      {
+        "id": "S1",
+        "weight": 6,
+        "name": "Maintenance & Foundation"
+      },
+      {
+        "id": "S2",
+        "weight": 10,
+        "name": "Core System Remediation"
+      },
+      {
+        "id": "S3",
+        "weight": 10,
+        "name": "Training Governance & Core Workflow"
+      },
+      {
+        "id": "S4",
+        "weight": 10,
+        "name": "Configuration & Rules"
+      },
+      {
+        "id": "S5",
+        "weight": 11,
+        "name": "Major Functional Implementation"
+      },
+      {
+        "id": "S6",
+        "weight": 10,
+        "name": "Data Integrity & Reliability"
+      },
+      {
+        "id": "S7",
+        "weight": 8,
+        "name": "UI / Design System / RTL"
+      },
+      {
+        "id": "S8",
+        "weight": 11,
+        "name": "Reporting & Operational Intelligence"
+      },
+      {
+        "id": "S9",
+        "weight": 9,
+        "name": "Proportional Security"
+      },
+      {
+        "id": "S10",
+        "weight": 9,
+        "name": "Cross-branch Integration & E2E"
+      },
+      {
+        "id": "S11",
+        "weight": 6,
+        "name": "Showcase & Handover"
+      }
+    ],
+    "total_weight": 100,
+    "progress_rule": "Evidence of implemented and demonstrated functionality only; no progress inferred from reports or test counts."
+  },
+  "tasks": [
+    {
+      "id": "REM4-VERIFY",
+      "title": "Independent verification of REM4 residual Finding 3 remediation",
+      "owner": "Gemini",
+      "status": "PENDING_INDEPENDENT_VERIFICATION",
+      "candidate": {
+        "branch": "claude/wpc-s8-rem4",
+        "commit": "f58e0aa5a54d7756d146012ca62327ad387a9030",
+        "path": "releases/wpc-rem4/yforms_wpc_rem4.html",
+        "sha256": "50cae5699684bcbe286c206ccb0c52eb090cb0df94a261ecfae17e4439d10f9c",
+        "bytes": 1467903
+      },
+      "constraints": [
+        "Verify exact immutable candidate only",
+        "Do not modify candidate or branch",
+        "Report unavailable tests as BLOCKED or NOT RUN",
+        "Every rejection must include exact actionable correction instructions"
+      ],
+      "acceptance": "Not accepted; pending Gemini evidence and ChatGPT/owner decision"
+    },
+    {
+      "id": "REM5",
+      "title": "Owner-authorized REM5 work",
+      "owner": "Claude",
+      "status": "ACKNOWLEDGED_AWAITING_CONTINUATION",
+      "starting_point": {
+        "branch": "claude/wpc-s8-rem4",
+        "commit": "f58e0aa5a54d7756d146012ca62327ad387a9030"
+      },
+      "exclusions": [
+        "D3 is not a substitute for REM5 and must remain isolated and unchanged",
+        "Do not continue D1",
+        "Do not continue D2",
+        "Do not modify REM4 candidate while Gemini verifies it"
+      ],
+      "required_handoff": [
+        "New candidate branch and full commit SHA",
+        "Exact changed file paths and diff summary",
+        "Candidate SHA-256 and byte size",
+        "Focused tests and full regression results with commands and raw evidence",
+        "Mutation results if applicable",
+        "Explicit limitations and tests not run",
+        "Gemini handoff identifying exact immutable candidate"
+      ],
+      "acceptance": "Not accepted; awaiting REM5 implementation and independent verification"
+    }
+  ],
+  "statuses_legend": [
+    "NOT_STARTED",
+    "IN_PROGRESS",
+    "ACKNOWLEDGED_AWAITING_CONTINUATION",
+    "PENDING_INDEPENDENT_VERIFICATION",
+    "REJECTED",
+    "CONDITIONAL",
+    "ACCEPTED",
+    "BLOCKED",
+    "COMPLETE"
+  ],
+  "coordination_rule": "Agents must read MASTER_PLAN.md, this task board, AGENT_MESSAGES.jsonl, and ACCEPTANCE_REGISTER.md before acting."
+}

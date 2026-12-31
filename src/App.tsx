@@ -1,5 +1,5 @@
-import { S8ReportingWorkspace } from './modules/s8-reporting/index.ts';
+import { TrainingPlanner } from './modules/crew-planning';
 
 export default function App() {
-  return <S8ReportingWorkspace />;
+  return <TrainingPlanner />;
 }

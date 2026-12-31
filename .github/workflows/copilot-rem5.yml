@@ -37,7 +37,7 @@ jobs:
           python-version: '3.12'
 
       - name: Install repository dependencies
-        run: npm install --no-audit --no-fund
+        run: npm install --include=dev --no-audit --no-fund
 
       - name: Install Copilot CLI
         run: npm install --global @github/copilot
@@ -66,10 +66,8 @@ jobs:
           - Return a concise summary of changed files and tests actually run."
           copilot -p "$PROMPT" -s --allow-tool=write --allow-tool='shell(git status:*)' --no-ask-user
 
-      - name: Remove dependency install artifacts
-        run: |
-          set -euo pipefail
-          rm -rf node_modules package-lock.json
+      - name: Remove lockfile before strict scope check
+        run: rm -f package-lock.json
 
       - name: Enforce strict changed-file scope
         run: |
@@ -110,6 +108,9 @@ jobs:
           node --check releases/wpc-rem4/source/src_v3/yf-s8.js
           npm test
           npm run build
+
+      - name: Remove installed dependencies before candidate commit
+        run: rm -rf node_modules package-lock.json
 
       - name: Create immutable REM5 candidate commit
         env:

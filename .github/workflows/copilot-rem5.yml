@@ -171,8 +171,25 @@ jobs:
           Candidate commit: ${CANDIDATE_SHA}
           Candidate diff:
           $(cat /tmp/rem5-candidate.diff)"
+          MODELS_JSON="$(curl --fail-with-body --silent --show-error \
+            --header "x-goog-api-key: ${GEMINI_API_KEY}" \
+            https://generativelanguage.googleapis.com/v1beta/models)"
+          mapfile -t fallback_models < <(
+            jq -r '
+              [.models[]?
+                | select((.supportedGenerationMethods // []) | index("generateContent"))
+                | .name
+                | sub("^models/"; "")
+                | select(test("gemini.*(pro|flash)"))
+                | select(. != "gemini-3.8-flash")]
+              | unique
+              | sort_by(if test("pro") then 0 else 1 end)
+              | .[:3][]
+            ' <<< "$MODELS_JSON"
+          )
+          fallback_models+=(gemini-flash-latest)
           verdict_received=false
-          for model in gemini-3.8-flash-lite gemini-3.8-pro gemini-flash-latest; do
+          for model in "${fallback_models[@]}"; do
             echo "Requesting independent verification with ${model}"
             if gemini -p "$PROMPT" --model "$model" --skip-trust --approval-mode=plan --output-format=text > /tmp/GEMINI_REM5_VERDICT.txt 2>&1; then
               cat /tmp/GEMINI_REM5_VERDICT.txt

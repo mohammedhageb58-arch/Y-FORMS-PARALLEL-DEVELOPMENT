@@ -148,6 +148,37 @@
         "base_commit": "f58e0aa5a54d7756d146012ca62327ad387a9030",
         "execution": "GitHub Actions Copilot CLI; Gemini remains independent read-only verifier; ChatGPT remains acceptance authority."
       }
+    },
+    {
+      "id": "S5-PLANNER-01",
+      "title": "Build a functional isolated Y-FORMS Training Planner module",
+      "owner": "Claude",
+      "status": "AUTHORIZED_IN_PROGRESS",
+      "starting_point": {
+        "branch": "main",
+        "commit": "3d7cc9729fe8c9260949b16a97f05c339affe672"
+      },
+      "candidate_branch": "claude/s5-crew-planning",
+      "authorized_scope": [
+        "Build an interactive training planning workspace for courses/classes/sessions, instructors, crew trainees and training resources",
+        "Support create/edit/cancel, date/course/instructor/status filters, capacity and unscheduled visibility",
+        "Detect schedule overlaps and double-booking of instructors, trainees and resources",
+        "Add explicit contracts, synthetic fixtures, focused tests, and runnable UI evidence"
+      ],
+      "exclusions": [
+        "No changes to REM4 or REM5, copilot/rem5, S8, or any S8 workflow/source",
+        "No operational flight crew pairing/roster engine",
+        "No invented Yemenia policy, licensing, duty/rest, regulatory or qualification rules",
+        "No Firebase/Auth/security changes, no production HTML changes, no merge to main"
+      ],
+      "acceptance": "Not accepted. Requires working UI demonstration, tests/build, independent review and ChatGPT decision.",
+      "required_handoff": [
+        "Full commit SHA and changed paths",
+        "npm test, npm run lint, npm run build results",
+        "Focused behavior tests and Playwright/UI evidence",
+        "SHA-256 and size of built artifact",
+        "Limitations and unverified upstream assumptions"
+      ]
     }
   ],
   "statuses_legend": [

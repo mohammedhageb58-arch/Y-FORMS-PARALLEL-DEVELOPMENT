@@ -58,6 +58,7 @@ jobs:
         run: |
           set -euo pipefail
           test -s automation/poc/RESULT.md
+          test "$(wc -l < automation/poc/RESULT.md | tr -d ' ')" = "3"
           grep -Fqx -- '- Developer agent ran successfully.' automation/poc/RESULT.md
           grep -Fqx -- '- The proof artifact was created in the isolated automation branch.' automation/poc/RESULT.md
           grep -Fqx -- '- No production application files were changed.' automation/poc/RESULT.md

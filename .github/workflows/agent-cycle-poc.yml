@@ -78,9 +78,11 @@ jobs:
           test -n "${GEMINI_API_KEY:-}" || { echo "GEMINI_API_KEY secret is missing; verifier blocked."; exit 2; }
           git diff --no-ext-diff --unified=80 > /tmp/candidate.diff
           git diff --no-index --no-ext-diff --unified=80 /dev/null automation/poc/RESULT.md >> /tmp/candidate.diff || true
+          STATUS="$(git status --porcelain --untracked-files=all)"
+          RESULT="$(cat automation/poc/RESULT.md)"
           PROMPT="$(cat <<'PROMPT'
           You are an independent read-only verifier. Do not edit files or execute write commands.
-          Review /tmp/candidate.diff, git status --short, and automation/poc/RESULT.md.
+          Review the supplied candidate diff, git status, and result artifact below.
           This is a disposable proof-of-concept only. Confirm:
           1. The only changed path is automation/poc/RESULT.md.
           2. It contains exactly the three required bullets from the proof task.
@@ -88,21 +90,33 @@ jobs:
           Return a concise verdict starting exactly with PASS or REJECT, followed by evidence.
           PROMPT
           )"
-          if ! gemini -p "$PROMPT" --skip-trust --approval-mode=plan --output-format=text > automation/poc/GEMINI_VERDICT.txt 2>&1; then
+          PROMPT="${PROMPT}
+
+          git status --porcelain --untracked-files=all:
+          ${STATUS}
+
+          automation/poc/RESULT.md:
+          ${RESULT}
+
+          Candidate diff:
+          $(cat /tmp/candidate.diff)"
+          if ! gemini -p "$PROMPT" --skip-trust --approval-mode=plan --output-format=text > /tmp/GEMINI_VERDICT.txt 2>&1; then
             echo "Gemini verifier request failed."
-            if grep -Eqi '401|UNAUTHENTICATED|API key not valid|ACCESS_TOKEN_TYPE_UNSUPPORTED' automation/poc/GEMINI_VERDICT.txt; then
+            if grep -Eqi '401|UNAUTHENTICATED|API key not valid|ACCESS_TOKEN_TYPE_UNSUPPORTED' /tmp/GEMINI_VERDICT.txt; then
               echo "::error::GEMINI_API_KEY is present but rejected by Google. Replace it with a valid Google AI Studio Gemini API key; do not use an OAuth access token or service-account JSON."
-            elif grep -Eqi '403|PERMISSION_DENIED|API_KEY_INVALID|key.*restricted' automation/poc/GEMINI_VERDICT.txt; then
+            elif grep -Eqi '403|PERMISSION_DENIED|API_KEY_INVALID|key.*restricted' /tmp/GEMINI_VERDICT.txt; then
               echo "::error::Gemini rejected the key or its API/project permissions. Check the key's project and Generative Language API access."
-            elif grep -Eqi '429|RESOURCE_EXHAUSTED|quota' automation/poc/GEMINI_VERDICT.txt; then
+            elif grep -Eqi '429|RESOURCE_EXHAUSTED|quota' /tmp/GEMINI_VERDICT.txt; then
               echo "::error::Gemini quota or rate limit reached; retry after the quota window resets."
             else
               echo "::error::Gemini CLI/API request failed for a reason other than a recognized credential or quota error."
             fi
-            sed -n '1,40p' automation/poc/GEMINI_VERDICT.txt
+            sed -n '1,40p' /tmp/GEMINI_VERDICT.txt
+            cp /tmp/GEMINI_VERDICT.txt automation/poc/GEMINI_VERDICT.txt
             exit 1
           fi
-          cat automation/poc/GEMINI_VERDICT.txt
+          cat /tmp/GEMINI_VERDICT.txt
+          cp /tmp/GEMINI_VERDICT.txt automation/poc/GEMINI_VERDICT.txt
           grep -Eq '^PASS([[:space:]]|$)' automation/poc/GEMINI_VERDICT.txt
 
       - name: Record run evidence

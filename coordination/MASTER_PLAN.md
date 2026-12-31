@@ -78,3 +78,10 @@ Append one JSON object per line to `AGENT_MESSAGES.jsonl`:
 ```
 
 Append; do not rewrite history. Never include secrets or personal data.
+
+## Parallel authorized work — S5-PLANNER-01 (2026-12-31)
+
+- While Copilot runs REM5, Claude is authorized to develop the separate S5 Training Planner module on `claude/s5-crew-planning`, based on `main` @ `3d7cc9729fe8c9260949b16a97f05c339affe672`.
+- The exact task contract is `coordination/S5_PLANNER_01_TASK.md`; the task board and agent message log are authoritative.
+- This parallel task does not reopen REM5 ownership. Claude must not touch `copilot/rem5`, REM4, S8 source/workflows, or any other candidate.
+- The deliverable is a working, runnable training-planning UI and tested module, not another audit/report. It remains isolated and unaccepted until independent review and explicit acceptance.

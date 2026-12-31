@@ -1,5 +1,47 @@
-[
-  {"_synthetic":true,"id":"s-101","courseId":"a320-recurrent","course":"A320 Recurrent","className":"Ground School 01","date":"2027-01-04","start":"09:00","end":"12:00","instructorId":"i-01","instructor":"Capt. Samir N.","traineeIds":["c-001","c-002","c-003"],"trainees":["Omar A.","Faisal M.","Nabil H."],"resourceId":"room-01","resource":"Training Room 1","capacity":8,"status":"Confirmed"},
-  {"_synthetic":true,"id":"s-102","courseId":"crm","course":"Crew Resource Management","className":"CRM Workshop","date":"2027-01-04","start":"13:00","end":"16:00","instructorId":"i-02","instructor":"Capt. Lina R.","traineeIds":["c-004","c-005"],"trainees":["Hassan K.","Adel S."],"resourceId":"room-02","resource":"Training Room 2","capacity":10,"status":"Planned"},
-  {"_synthetic":true,"id":"s-103","courseId":"a320-recurrent","course":"A320 Recurrent","className":"Simulator Session A","date":"2027-01-05","start":"08:00","end":"10:00","instructorId":"i-01","instructor":"Capt. Samir N.","traineeIds":["c-001"],"trainees":["Omar A."],"resourceId":"sim-01","resource":"Simulator 1","capacity":2,"status":"Planned"}
-]
+{
+  "_synthetic": true,
+  "_compatibility": "unverified-placeholder",
+  "courses": [
+    {"id":"a320-recurrent","name":"A320 Recurrent"},
+    {"id":"crm","name":"Crew Resource Management"},
+    {"id":"dangerous-goods","name":"Dangerous Goods"},
+    {"id":"aviation-security","name":"Aviation Security"}
+  ],
+  "instructors": [
+    {"id":"i-01","name":"Capt. Samir N."},
+    {"id":"i-02","name":"Capt. Lina R."},
+    {"id":"i-03","name":"Capt. Yasser D."}
+  ],
+  "resources": [
+    {"id":"room-01","name":"Training Room 1","kind":"room"},
+    {"id":"room-02","name":"Training Room 2","kind":"room"},
+    {"id":"sim-01","name":"Simulator 1","kind":"device"}
+  ],
+  "trainees": [
+    {"id":"c-001","name":"Omar A."},
+    {"id":"c-002","name":"Faisal M."},
+    {"id":"c-003","name":"Nabil H."},
+    {"id":"c-004","name":"Hassan K."},
+    {"id":"c-005","name":"Adel S."},
+    {"id":"c-006","name":"Omar A."},
+    {"id":"c-007","name":"Rana T."},
+    {"id":"c-008","name":"Tariq W."}
+  ],
+  "requests": [
+    {"id":"r-01","courseId":"a320-recurrent","traineeId":"c-001"},
+    {"id":"r-02","courseId":"a320-recurrent","traineeId":"c-002"},
+    {"id":"r-03","courseId":"a320-recurrent","traineeId":"c-003"},
+    {"id":"r-04","courseId":"a320-recurrent","traineeId":"c-007"},
+    {"id":"r-05","courseId":"crm","traineeId":"c-004"},
+    {"id":"r-06","courseId":"crm","traineeId":"c-005"},
+    {"id":"r-07","courseId":"crm","traineeId":"c-008"},
+    {"id":"r-08","courseId":"dangerous-goods","traineeId":"c-006"},
+    {"id":"r-09","courseId":"aviation-security","traineeId":"c-007"}
+  ],
+  "sessions": [
+    {"id":"s-101","courseId":"a320-recurrent","className":"Ground School 01","date":"2027-01-04","start":"09:00","end":"12:00","instructorId":"i-01","traineeIds":["c-001","c-002","c-003"],"resourceId":"room-01","capacity":8,"status":"Confirmed"},
+    {"id":"s-102","courseId":"crm","className":"CRM Workshop","date":"2027-01-04","start":"13:00","end":"16:00","instructorId":"i-02","traineeIds":["c-004","c-005"],"resourceId":"room-02","capacity":10,"status":"Planned"},
+    {"id":"s-103","courseId":"a320-recurrent","className":"Simulator Session A","date":"2027-01-05","start":"08:00","end":"10:00","instructorId":"i-01","traineeIds":["c-001"],"resourceId":"sim-01","capacity":2,"status":"Planned"},
+    {"id":"s-104","courseId":"dangerous-goods","className":"DG Class (no trainees yet)","date":"2027-01-06","start":"09:00","end":"11:00","instructorId":"i-03","traineeIds":[],"resourceId":"room-01","capacity":12,"status":"Planned"}
+  ]
+}

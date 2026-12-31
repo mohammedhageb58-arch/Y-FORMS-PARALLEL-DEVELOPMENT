@@ -1,1 +1,1 @@
-export { default as TrainingPlanner } from './TrainingPlanner';
+export { default as TrainingPlanner } from './TrainingPlanner.tsx';

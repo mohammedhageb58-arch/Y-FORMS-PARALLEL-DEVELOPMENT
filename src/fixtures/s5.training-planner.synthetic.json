@@ -1,0 +1,5 @@
+[
+  {"_synthetic":true,"id":"s-101","courseId":"a320-recurrent","course":"A320 Recurrent","className":"Ground School 01","date":"2027-01-04","start":"09:00","end":"12:00","instructorId":"i-01","instructor":"Capt. Samir N.","traineeIds":["c-001","c-002","c-003"],"trainees":["Omar A.","Faisal M.","Nabil H."],"resourceId":"room-01","resource":"Training Room 1","capacity":8,"status":"Confirmed"},
+  {"_synthetic":true,"id":"s-102","courseId":"crm","course":"Crew Resource Management","className":"CRM Workshop","date":"2027-01-04","start":"13:00","end":"16:00","instructorId":"i-02","instructor":"Capt. Lina R.","traineeIds":["c-004","c-005"],"trainees":["Hassan K.","Adel S."],"resourceId":"room-02","resource":"Training Room 2","capacity":10,"status":"Planned"},
+  {"_synthetic":true,"id":"s-103","courseId":"a320-recurrent","course":"A320 Recurrent","className":"Simulator Session A","date":"2027-01-05","start":"08:00","end":"10:00","instructorId":"i-01","instructor":"Capt. Samir N.","traineeIds":["c-001"],"trainees":["Omar A."],"resourceId":"sim-01","resource":"Simulator 1","capacity":2,"status":"Planned"}
+]

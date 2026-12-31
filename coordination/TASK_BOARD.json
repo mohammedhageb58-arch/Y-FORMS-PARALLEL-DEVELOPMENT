@@ -111,8 +111,8 @@
     {
       "id": "REM5",
       "title": "Close REM4-DEF-01 and REM4-DEF-02 in S8 under existing owner authorization",
-      "owner": "Claude",
-      "status": "IN_PROGRESS",
+      "owner": "GitHub Copilot (Copilot CLI via GitHub Actions)",
+      "status": "AUTHORIZED_FOR_COPILOT",
       "starting_point": {
         "branch": "claude/wpc-s8-rem4",
         "commit": "f58e0aa5a54d7756d146012ca62327ad387a9030"
@@ -139,7 +139,15 @@
         "Explicit limitations and tests not run",
         "Gemini handoff identifying exact immutable candidate"
       ],
-      "acceptance": "Not accepted; awaiting REM5 implementation and independent verification."
+      "acceptance": "Not accepted; awaiting REM5 implementation and independent verification.",
+      "developer_handoff": {
+        "previous_owner": "Claude",
+        "decision": "Owner explicitly transferred REM5 development to Copilot on 2026-12-31.",
+        "instruction": "Claude must stop REM5 implementation and must not modify the Copilot candidate. Claude may provide factual handoff context only if requested.",
+        "branch": "copilot/rem5",
+        "base_commit": "f58e0aa5a54d7756d146012ca62327ad387a9030",
+        "execution": "GitHub Actions Copilot CLI; Gemini remains independent read-only verifier; ChatGPT remains acceptance authority."
+      }
     }
   ],
   "statuses_legend": [

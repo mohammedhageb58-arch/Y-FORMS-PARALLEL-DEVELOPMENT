@@ -87,11 +87,19 @@ jobs:
           bad=changed-allowed
           if bad:
               print("SCOPE REJECTED:", sorted(bad)); sys.exit(1)
-          required={"releases/wpc-rem4/source/src_v3/yf-s8.js","tests/rem5-s8-identity.test.mjs"}
+          required={"tests/rem5-s8-identity.test.mjs","releases/wpc-rem4/tests/mutation_check.py"}
           missing=required-changed
           if missing:
-              print("REQUIRED DELIVERABLES MISSING:", sorted(missing)); sys.exit(1)
+              print("REQUIRED TEST DELIVERABLES MISSING:", sorted(missing)); sys.exit(1)
+          # The production source fix may already be committed by the agent before
+          # this guard runs. Verify it exists in the branch diff against REM4 base,
+          # rather than incorrectly requiring it to remain uncommitted.
+          base="f58e0aa5a54d7756d146012ca62327ad387a9030"
+          committed=subprocess.check_output(["git","diff","--name-only",base,"HEAD"],text=True).splitlines()
+          if "releases/wpc-rem4/source/src_v3/yf-s8.js" not in committed:
+              print("REQUIRED SOURCE CHANGE MISSING FROM REM5 BRANCH"); sys.exit(1)
           print("Changed-file scope: PASS", sorted(changed))
+          print("Required source change present in REM5 branch diff: PASS")
           PY
 
       - name: Run deterministic syntax, unit, and build checks

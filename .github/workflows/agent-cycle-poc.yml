@@ -1,0 +1,110 @@
+name: Y-FORMS agent cycle proof of concept
+
+on:
+  push:
+    branches:
+      - automation/agent-loop-design
+    paths:
+      - '.github/workflows/agent-cycle-poc.yml'
+      - 'automation/poc/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  copilot-requests: write
+
+concurrency:
+  group: yforms-agent-cycle-poc
+  cancel-in-progress: false
+
+jobs:
+  isolated-agent-cycle:
+    if: github.ref == 'refs/heads/automation/agent-loop-design'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout isolated automation branch
+        uses: actions/checkout@v6
+        with:
+          ref: automation/agent-loop-design
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Install Copilot CLI
+        run: npm install --global @github/copilot
+
+      - name: Developer — create a disposable proof artifact
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p automation/poc
+          cat > /tmp/copilot-task.txt <<'PROMPT'
+          This is a harmless automation proof, NOT a Y-FORMS code task.
+          Work only in automation/poc/.
+          Create automation/poc/RESULT.md with exactly these three Markdown bullets:
+          - Developer agent ran successfully.
+          - The proof artifact was created in the isolated automation branch.
+          - No production application files were changed.
+          Do not edit any other file. Do not run network commands. Do not commit or push.
+          PROMPT
+          copilot -p "$(cat /tmp/copilot-task.txt)" -s --allow-tool=write --allow-tool='shell(git status:*)' --no-ask-user
+
+      - name: Deterministic scope and artifact checks
+        run: |
+          set -euo pipefail
+          test -s automation/poc/RESULT.md
+          grep -Fqx -- '- Developer agent ran successfully.' automation/poc/RESULT.md
+          grep -Fqx -- '- The proof artifact was created in the isolated automation branch.' automation/poc/RESULT.md
+          grep -Fqx -- '- No production application files were changed.' automation/poc/RESULT.md
+          changed="$(git status --porcelain | awk '{print $NF}' | sort -u)"
+          test "$changed" = "automation/poc/RESULT.md"
+          echo "Deterministic checks: PASS"
+          git diff -- automation/poc/RESULT.md
+
+      - name: Install Gemini CLI
+        run: npm install --global @google/gemini-cli
+
+      - name: Independent verifier — read-only
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "${GEMINI_API_KEY:-}" || { echo "GEMINI_API_KEY secret is missing; verifier blocked."; exit 2; }
+          git diff --no-ext-diff --unified=80 > /tmp/candidate.diff
+          PROMPT="$(cat <<'PROMPT'
+          You are an independent read-only verifier. Do not edit files or execute write commands.
+          Review the git diff and automation/poc/RESULT.md.
+          This is a disposable proof-of-concept only. Confirm:
+          1. The only changed path is automation/poc/RESULT.md.
+          2. It contains exactly the three required bullets from the proof task.
+          3. No production application files or coordination/release candidates were changed.
+          Return a concise verdict starting exactly with PASS or REJECT, followed by evidence.
+          PROMPT
+          )"
+          gemini -p "$PROMPT" --approval-mode=plan --output-format=text | tee automation/poc/GEMINI_VERDICT.txt
+          grep -Eq '^PASS([[:space:]]|$)' automation/poc/GEMINI_VERDICT.txt
+
+      - name: Record run evidence
+        if: always()
+        run: |
+          {
+            echo "## Y-FORMS agent-cycle proof of concept"
+            echo "- Branch: $GITHUB_REF_NAME"
+            echo "- Commit: $GITHUB_SHA"
+            echo "- Copilot: see preceding developer step"
+            echo "- Deterministic checks: see preceding check step"
+            echo "- Gemini: see automation/poc/GEMINI_VERDICT.txt if generated"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload proof artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: yforms-agent-cycle-poc
+          path: automation/poc/
+          if-no-files-found: warn

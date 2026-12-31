@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { TrainingSession, SessionStatus } from '../../contracts/s5-training-planner.contract';
-import { findConflicts, remainingCapacity } from './engine';
+import { findConflicts, remainingCapacity } from './engine.js';
 import seed from '../../fixtures/s5.training-planner.synthetic.json';
 
 const initial = seed as TrainingSession[];
@@ -22,7 +22,7 @@ export default function TrainingPlanner() {
  const conflicts = editing ? findConflicts(editing,sessions) : [];
  const openNew=()=>{setEditing(blank());setNotice('')};
  const beginEdit=(s:TrainingSession)=>{setEditing({...s});setNotice('')};
- const submit=()=>{if(!editing)return;if(editing.start>=editing.end){setNotice('End time must be after start time.');return}const c=findConflicts(editing,sessions);if(c.length){setNotice(c.map(x=>x.message).join(' '));return}const next=sessions.some(s=>s.id===editing.id)?sessions.map(s=>s.id===editing.id?editing:s):[...sessions,editing];save(next);setSelected(editing.id);setEditing(null);setNotice('Session saved.')};
+ const submit=()=>{if(!editing)return;if(editing.start>=editing.end){setNotice('End time must be after start time.');return}if(editing.trainees.length>editing.capacity){setNotice('Assigned trainees exceed session capacity.');return}const c=findConflicts(editing,sessions);if(c.length){setNotice(c.map(x=>x.message).join(' '));return}const next=sessions.some(s=>s.id===editing.id)?sessions.map(s=>s.id===editing.id?editing:s):[...sessions,editing];save(next);setSelected(editing.id);setEditing(null);setNotice('Session saved.')};
  const cancelSession=(s:TrainingSession)=>{save(sessions.map(x=>x.id===s.id?{...x,status:'Cancelled' as SessionStatus}:x));setNotice('Session cancelled.')};
  const field='w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-blue-500';
  return <main className="min-h-screen bg-slate-50 text-slate-900">

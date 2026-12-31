@@ -19,7 +19,6 @@ export default function TrainingPlanner() {
  const save = (next:TrainingSession[]) => {setSessions(next);try{localStorage.setItem('yforms.s5.planner',JSON.stringify(next))}catch{}};
  const filtered = useMemo(()=>sessions.filter(s=>(!date||s.date===date)&&(!course||s.course===course)&&(!instructor||s.instructorId===instructor)&&(!status||s.status===status)),[sessions,date,course,instructor,status]);
  const active = sessions.find(s=>s.id===selected) || filtered[0];
- const conflicts = editing ? findConflicts(editing,sessions) : [];
  const openNew=()=>{setEditing(blank());setNotice('')};
  const beginEdit=(s:TrainingSession)=>{setEditing({...s});setNotice('')};
  const submit=()=>{if(!editing)return;if(editing.start>=editing.end){setNotice('End time must be after start time.');return}if(editing.trainees.length>editing.capacity){setNotice('Assigned trainees exceed session capacity.');return}const c=findConflicts(editing,sessions);if(c.length){setNotice(c.map(x=>x.message).join(' '));return}const next=sessions.some(s=>s.id===editing.id)?sessions.map(s=>s.id===editing.id?editing:s):[...sessions,editing];save(next);setSelected(editing.id);setEditing(null);setNotice('Session saved.')};

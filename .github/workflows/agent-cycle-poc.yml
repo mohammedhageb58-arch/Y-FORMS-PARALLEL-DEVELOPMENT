@@ -100,7 +100,7 @@ jobs:
 
           Candidate diff:
           $(cat /tmp/candidate.diff)"
-          if ! gemini -p "$PROMPT" --skip-trust --approval-mode=plan --output-format=text > /tmp/GEMINI_VERDICT.txt 2>&1; then
+          if ! gemini -p "$PROMPT" --model gemini-flash-latest --skip-trust --approval-mode=plan --output-format=text > /tmp/GEMINI_VERDICT.txt 2>&1; then
             echo "Gemini verifier request failed."
             if grep -Eqi '401|UNAUTHENTICATED|API key not valid|ACCESS_TOKEN_TYPE_UNSUPPORTED' /tmp/GEMINI_VERDICT.txt; then
               echo "::error::GEMINI_API_KEY is present but rejected by Google. Replace it with a valid Google AI Studio Gemini API key; do not use an OAuth access token or service-account JSON."

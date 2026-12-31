@@ -37,7 +37,7 @@ jobs:
           python-version: '3.12'
 
       - name: Install repository dependencies
-        run: npm ci
+        run: npm install --no-audit --no-fund
 
       - name: Install Copilot CLI
         run: npm install --global @github/copilot

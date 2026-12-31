@@ -88,7 +88,7 @@ jobs:
           Return a concise verdict starting exactly with PASS or REJECT, followed by evidence.
           PROMPT
           )"
-          gemini -p "$PROMPT" --approval-mode=plan --output-format=text | tee automation/poc/GEMINI_VERDICT.txt
+          gemini -p "$PROMPT" --skip-trust --approval-mode=plan --output-format=text | tee automation/poc/GEMINI_VERDICT.txt
           grep -Eq '^PASS([[:space:]]|$)' automation/poc/GEMINI_VERDICT.txt
 
       - name: Record run evidence

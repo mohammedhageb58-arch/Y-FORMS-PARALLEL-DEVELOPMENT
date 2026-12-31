@@ -21,3 +21,10 @@ This register is the explicit record of acceptance decisions. A developer's comp
 ## Update history
 
 - 2026-12-31: Initialized register. REM3 remains rejected; REM4 remains pending verification; REM5 remains in progress and unaccepted.
+
+
+## Verification update — 2026-12-31
+
+- **REM4:** Gemini returned **CONDITIONAL PASS, NOT ACCEPTED**. Two Medium S8 defects remain: REM4-DEF-01 (resources.fss invalid crewId attribution) and REM4-DEF-02 (evidence_gaps.legacy matching without valid crew ID guard). Mutation R4-08 survived and is not equivalent. The 96/96 S8 result does not override these findings. 48 S2 regression tests are BLOCKED because the external baseline file is absent; other reported mismatches remain separately documented.
+- **REM5:** Existing owner authorization explicitly covers REM4-DEF-01/02 and required tests T16/T17. Claude is directed to close only these two defects, add mutation coverage that kills R4-08, preserve the REM4 candidate, and submit a new immutable candidate for Gemini verification. D3 remains isolated; D1/D2 remain excluded.
+- **Acceptance decision:** REM4 is **NOT ACCEPTED**. No release acceptance is implied by the conditional verification result.

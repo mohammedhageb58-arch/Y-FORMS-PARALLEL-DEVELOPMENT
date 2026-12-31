@@ -152,13 +152,13 @@
     {
       "id": "S5-PLANNER-01",
       "title": "Build a functional isolated Y-FORMS Training Planner module",
-      "owner": "Claude",
-      "status": "AUTHORIZED_IN_PROGRESS",
+      "owner": "GitHub Copilot",
+      "status": "AUTHORIZED_READY_FOR_COPILOT",
       "starting_point": {
         "branch": "main",
         "commit": "3d7cc9729fe8c9260949b16a97f05c339affe672"
       },
-      "candidate_branch": "claude/s5-crew-planning",
+      "candidate_branch": "copilot/s5-training-planner",
       "authorized_scope": [
         "Build an interactive training planning workspace for courses/classes/sessions, instructors, crew trainees and training resources",
         "Support create/edit/cancel, date/course/instructor/status filters, capacity and unscheduled visibility",

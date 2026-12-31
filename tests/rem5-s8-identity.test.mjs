@@ -102,14 +102,24 @@ test('T17 missing and undefined crew IDs do not create credential or course lega
         creds: [{ name: 'Literal undefined credential', expiry: '2030-01-01' }],
         courseRecs: [{ courseId: 'K1', expiry: '2030-02-01' }],
       },
+      {
+        id: 'C10',
+        name: 'Valid ID Crew',
+        staffId: 'S13',
+        status: 'active',
+        creds: [{ name: 'Valid credential', expiry: '2030-01-01' }],
+        courseRecs: [{ courseId: 'K1', expiry: '2030-02-01' }],
+      },
     ],
     courses: [{ id: 'K1', name: 'Course K1' }],
   }), {});
 
   const legacyTable = result.domains.evidence_gaps.tables.find(table => table.id === 'legacy');
-  assert.equal(legacyTable.rows.length, 0);
+  assert.equal(legacyTable.rows.length, 2);
+  const legacySources = Array.from(legacyTable.rows, row => row.c_source).sort();
+  assert.deepEqual(legacySources, ['crew.courseRecs', 'crew.creds']);
   const legacyKpi = result.domains.evidence_gaps.kpis.find(kpi => kpi.k === 'k_legacy');
-  assert.equal(legacyKpi.v, 0);
+  assert.equal(legacyKpi.v, 2);
 });
 
 test('R4-08 removing the blank-ID crew guard is killed by the FSS attribution assertion', () => {

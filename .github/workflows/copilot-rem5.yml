@@ -59,6 +59,7 @@ jobs:
             2. tests/rem5-s8-identity.test.mjs
             3. releases/wpc-rem4/tests/mutation_check.py
           - Create tests/rem5-s8-identity.test.mjs and implement T16/T17 plus a meaningful R4-08 mutation assertion there or in the existing mutation harness.
+          - T17 must keep one valid-ID crew control that yields exactly two legacy rows; convert VM-origin arrays with Array.from before deep equality assertions.
           - Do not edit workflow, task authorization, coordination files, HTML release candidates, or any other path.
           - Do not commit or push. The workflow handles candidate commit/push after checks and Gemini PASS.
           - Do not attempt to run Node, npm, or Python test/build commands from Copilot; the workflow runs all deterministic checks after your edits.

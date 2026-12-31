@@ -84,7 +84,7 @@ jobs:
           Inspect actual contracts and existing tests before editing. Keep changes focused and preserve current working behavior.
           Finish by summarizing exact files changed and any remaining limitations.
           TASK
-          gemini -p "$(cat /tmp/s5-gemini-task.txt)" --model gemini-4-hydrogen --approval-mode=yolo --output-format=text | tee /tmp/GEMINI_S5_IMPLEMENTATION.txt
+          gemini --skip-trust -p "$(cat /tmp/s5-gemini-task.txt)" --model gemini-4-hydrogen --approval-mode=yolo --output-format=text | tee /tmp/GEMINI_S5_IMPLEMENTATION.txt
 
       - name: Remove generated npm lockfile
         run: rm -f package-lock.json

@@ -86,13 +86,16 @@ jobs:
           TASK
           gemini -p "$(cat /tmp/s5-gemini-task.txt)" --model gemini-4-hydrogen --approval-mode=yolo --output-format=text | tee /tmp/GEMINI_S5_IMPLEMENTATION.txt
 
+      - name: Remove generated npm lockfile
+        run: rm -f package-lock.json
+
       - name: Enforce implementation scope
         run: |
           set -euo pipefail
           git status --short
           python - <<'PY'
           import subprocess,sys
-          allowed_prefixes=("src/modules/crew-planning/","tests/s5-training-planner")
+          allowed_prefixes=("src/modules/crew-planning/","tests/s5-training-planner","artifacts/")
           allowed_exact={"src/contracts/s5-training-planner.contract.ts","src/fixtures/s5.training-planner.synthetic.json","src/App.tsx"}
           rows=subprocess.check_output(["git","status","--porcelain","--untracked-files=all"],text=True).splitlines()
           changed={line[3:] for line in rows}

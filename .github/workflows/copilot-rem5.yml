@@ -61,9 +61,10 @@ jobs:
           - Create tests/rem5-s8-identity.test.mjs and implement T16/T17 plus a meaningful R4-08 mutation assertion there or in the existing mutation harness.
           - Do not edit workflow, task authorization, coordination files, HTML release candidates, or any other path.
           - Do not commit or push. The workflow handles candidate commit/push after checks and Gemini PASS.
-          - Do not claim a test passed unless you executed it or the workflow executed it.
+          - Do not attempt to run Node, npm, or Python test/build commands from Copilot; the workflow runs all deterministic checks after your edits.
+          - Do not claim a test passed unless the workflow executed it.
           - If the existing code/test architecture makes the authorized fix ambiguous, stop and explain the blocker instead of broadening scope.
-          - Return a concise summary of changed files and tests actually run."
+          - Return a concise summary of changed files and explicitly state that tests were left for the workflow."
           copilot -p "$PROMPT" -s --allow-tool=write --allow-tool='shell(git status:*)' --no-ask-user
 
       - name: Remove lockfile before strict scope check
@@ -81,7 +82,16 @@ jobs:
             "releases/wpc-rem4/tests/mutation_check.py",
           }
           rows=subprocess.check_output(["git","status","--porcelain","--untracked-files=all"],text=True).splitlines()
-          working={line[3:] for line in rows}
+          working=set()
+          ignored=[]
+          for line in rows:
+              path=line[3:]
+              if path == "node_modules" or path.startswith("node_modules/") or path == "package-lock.json":
+                  ignored.append(path)
+                  continue
+              working.add(path)
+          if ignored:
+              print("Ignoring generated dependency artifacts:", len(ignored), "paths")
           bad=working-allowed
           if bad:
               print("SCOPE REJECTED:", sorted(bad)); sys.exit(1)

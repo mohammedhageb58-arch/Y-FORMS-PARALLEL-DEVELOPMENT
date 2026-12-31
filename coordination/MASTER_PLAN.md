@@ -35,14 +35,15 @@ These weights are fixed and total 100%. Do not replace them with task or milesto
 
 Progress must reflect implemented and demonstrated functionality, not report volume, test counts alone, or unverified claims. Distinguish implemented, tested, independently verified, accepted, blocked, and not started. D1/D2/D3 are work milestones, not replacements for S1–S11.
 
-## Current controlled work — REM5
+## Current controlled work — REM5 (ownership transferred)
 
-- Authorized starting point: branch `claude/wpc-s8-rem4`, commit `f58e0aa5a54d7756d146012ca62327ad387a9030`.
-- Claude must continue only within the owner's REM5 authorization and preserve the starting point.
-- D3 was delivered before the REM5 order and is not a substitute for REM5. Keep D3 isolated and unchanged; do not merge it as REM5.
-- Do not continue D1 or D2 under this authorization.
-- REM4 remains an independent candidate awaiting Gemini verification and supervisor/owner acceptance. Do not silently treat REM4 as accepted.
-- Claude must not modify a candidate while Gemini is verifying that exact candidate. Separate branches/worktrees are required for parallel work.
+- Owner decision on 2026-12-31: transfer REM5 implementation from Claude to GitHub Copilot CLI running in GitHub Actions.
+- Candidate branch: `copilot/rem5`, created from exact REM4 base commit `f58e0aa5a54d7756d146012ca62327ad387a9030`; task authorization is recorded at `coordination/REM5_COPILOT_TASK.md` on that branch.
+- Claude's REM5 implementation authorization is superseded. Claude must stop code changes and must not modify the Copilot candidate or create a competing candidate.
+- Copilot must implement only REM4-DEF-01/02, T16/T17, and mutation R4-08 coverage as detailed in the task file.
+- Gemini remains the independent read-only verifier; ChatGPT remains technical supervisor and acceptance authority; owner retains final decision.
+- D3 remains isolated and unchanged; D1/D2 remain excluded. REM4 remains unaccepted until explicit acceptance.
+- No automatic merge to main or release publication.
 
 ## Operating protocol
 

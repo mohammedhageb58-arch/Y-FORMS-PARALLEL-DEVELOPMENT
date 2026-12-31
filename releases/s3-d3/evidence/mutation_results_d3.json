@@ -1,0 +1,39 @@
+{
+ "status": {
+  "D3-1 dedupe removed": "killed",
+  "D3-2 admin guard removed": "killed",
+  "D3-3 button shown to everyone": "equivalent",
+  "D3-4 as-of date ignored in identity key": "killed",
+  "D3-5 stored count misreported": "killed",
+  "D3-6 rule version not part of identity": "killed"
+ },
+ "killed_by": {
+  "D3-1 dedupe removed": [
+   "S3-SNAP-3",
+   "S3-SNAP-7"
+  ],
+  "D3-2 admin guard removed": [
+   "S3-SNAP-5"
+  ],
+  "D3-3 button shown to everyone": [],
+  "D3-4 as-of date ignored in identity key": [
+   "S3-SNAP-4",
+   "S3-SNAP-7"
+  ],
+  "D3-5 stored count misreported": [
+   "S3-SNAP-3",
+   "S3-SNAP-7"
+  ],
+  "D3-6 rule version not part of identity": [
+   "S3-SNAP-7"
+  ]
+ },
+ "unmutated_failures": [],
+ "summary": {
+  "killed": 5,
+  "survived": 0,
+  "invalid": 0,
+  "unapplied": 0,
+  "equivalent": 1
+ }
+}

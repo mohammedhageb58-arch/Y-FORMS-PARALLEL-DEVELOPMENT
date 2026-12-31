@@ -8,7 +8,7 @@
 - Exact base commit: `f58e0aa5a54d7756d146012ca62327ad387a9030` (the immutable REM4 starting point).
 - Independent verifier: Gemini CLI, read-only.
 - Technical supervisor / final acceptance authority: ChatGPT; project owner retains final decision.
-- Claude's REM5 implementation authorization is superseded. Claude must stop REM5 code changes and must not edit this branch or create a competing candidate.
+- Claude's REM5 implementation authorization is superseded. Claude must stop REM5 code changes and must not edit this branch or create a competing REM5 candidate.
 
 ## Authorized scope — only these changes
 1. **REM4-DEF-01:** In `source/src_v3/yf-s8.js`, guard `resources.fss` crew attribution with `okId(r.crewId)`. Invalid, missing, null, whitespace, and otherwise invalid crew references must produce `c_crew === ''`; valid crew IDs must still resolve correctly.
@@ -45,3 +45,5 @@
 - Gemini handoff identifying the exact immutable commit.
 
 **Acceptance:** NOT ACCEPTED until independent verification is complete and ChatGPT records an explicit decision in the acceptance register.
+
+<!-- Re-trigger after fixing the dependency installation step; implementation remains limited to the authorization above. -->

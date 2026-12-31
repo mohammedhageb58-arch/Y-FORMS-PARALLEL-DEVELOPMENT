@@ -6,14 +6,15 @@ Default branch: `main`
 
 ## Purpose
 
-Use this repository as the shared, auditable coordination point for ChatGPT, Claude, and Gemini. The protocol is intentionally lightweight: GitHub files are the shared state; agents are started by the owner in their respective chat products. This is not an autonomous agent daemon or a replacement for the production Y-FORMS repository.
+Use this repository as the shared, auditable coordination point for ChatGPT, GitHub Copilot, Claude, and Gemini. GitHub files are the shared state; cloud/CLI agents are started by the owner or by an authorized GitHub Actions workflow. This is not an autonomous agent daemon or a replacement for the production Y-FORMS repository.
 
 ## Authority and roles
 
 - **Owner:** sets priorities, grants scope, and makes final project decisions.
 - **ChatGPT — Technical Supervisor / acceptance authority:** defines controlled tasks, checks scope and evidence, reconciles agent reports, and records acceptance. ChatGPT does not accept a change solely because an agent reports success.
-- **Claude — primary developer / canonical integrator:** implements explicitly authorized work, maintains candidate branches, and supplies reproducible evidence and handoff details.
-- **Gemini — independent developer and verifier:** independently inspects and tests the exact immutable candidate. For every rejection, it must provide actionable, file/behavior-specific correction instructions and objective retest criteria.
+- **GitHub Copilot — default implementation agent:** implements explicitly authorized tasks on isolated GitHub branches. Use GitHub Mobile / Copilot in the cloud when available, or the repository's authorized GitHub Actions CLI workflow. Free-plan agent capacity is limited; do not enable paid overage or let a quota limit block other work.
+- **Claude — optional specialist / fallback only:** may help with a separately authorized task when available, but is not the canonical integrator and must never be a project-wide dependency. A Claude usage limit must not stop unrelated implementation.
+- **Gemini — independent verifier:** inspects and tests the exact immutable candidate without modifying it. For every rejection, provide actionable, file/behavior-specific correction instructions and objective retest criteria. Gemini may implement a separate task only when explicitly assigned; it must not verify its own implementation as independent evidence.
 
 ## Original S1–S11 roadmap
 
@@ -45,6 +46,14 @@ Progress must reflect implemented and demonstrated functionality, not report vol
 - D3 remains isolated and unchanged; D1/D2 remain excluded. REM4 remains unaccepted until explicit acceptance.
 - No automatic merge to main or release publication.
 
+## Current controlled work — S5-PLANNER-01 (ownership transferred)
+
+- Owner decision on 2026-12-31: transfer S5 Training Planner implementation from Claude to GitHub Copilot because Claude reached its usage limit.
+- Candidate branch: `copilot/s5-training-planner`, based on `main` @ `3d7cc9729fe8c9260949b16a97f05c339affe672`; GitHub Issue #2 and `coordination/S5_PLANNER_01_TASK.md` define the authorized work.
+- Claude's S5 implementation authorization is superseded. Claude must not create a competing candidate or modify the Copilot branch.
+- Copilot must deliver the working interactive module and UI evidence, not another planning report.
+- Keep this work isolated from REM4/REM5/S8, production HTML, Firebase/Auth/security, and `main`. No merge or production integration before independent review and explicit acceptance.
+
 ## Operating protocol
 
 1. Before work, read this file, `TASK_BOARD.json`, `AGENT_MESSAGES.jsonl`, and `ACCEPTANCE_REGISTER.md`.
@@ -54,9 +63,16 @@ Progress must reflect implemented and demonstrated functionality, not report vol
 5. Deliver exact branch, commit, file paths, SHA-256, byte sizes, changed-file list, diff summary, focused tests, full regression, mutation tests where applicable, and known limitations.
 6. Mark a candidate READY_FOR_INDEPENDENT_VERIFICATION, not accepted.
 7. Gemini verifies the exact branch/commit/hash without modifying it. Report each test, evidence, and result.
-8. If rejected, Gemini must give each finding: ID, severity, exact reproduction, expected/actual behavior, implicated file/function/line where identifiable, minimal correction, and objective retest. Claude fixes only authorized findings and submits a new immutable candidate.
+8. If rejected, Gemini must give each finding: ID, severity, exact reproduction, expected/actual behavior, implicated file/function/line where identifiable, minimal correction, and objective retest. The assigned developer fixes only authorized findings and submits a new immutable candidate.
 9. ChatGPT reviews evidence and records ACCEPTED, CONDITIONAL, REJECTED, or BLOCKED. Only an explicit acceptance entry is acceptance.
 10. Update the task board and acceptance register after every material transition.
+
+## Free-tier and cost guardrails
+
+- Y-FORMS development must remain at $0. Use only included free quotas and included GitHub Actions minutes.
+- Do not enable metered Copilot/GitHub AI usage, paid overage, paid runners, or paid third-party services.
+- If an included quota is exhausted, stop that agent and continue with another already-authorized free path or wait for the free reset; never create a charge.
+- Treat quota availability as limited, not unlimited. Keep implementation tasks small, scoped, and deliverable-focused.
 
 ## Evidence and safety rules
 
@@ -74,14 +90,7 @@ Progress must reflect implemented and demonstrated functionality, not report vol
 Append one JSON object per line to `AGENT_MESSAGES.jsonl`:
 
 ```json
-{"id":"MSG-YYYYMMDD-NNN","date":"YYYY-MM-DD","from":"Claude|Gemini|ChatGPT|Owner","to":"Claude|Gemini|ChatGPT|Owner|all","task_id":"REM5","type":"ACK|STATUS|HANDOFF|FINDING|DECISION|QUESTION","branch":"branch-name","commit":"full-sha-or-null","message":"Concise factual message","evidence":["path or URL"],"next_action":"One explicit next action"}
+{"id":"MSG-YYYYMMDD-NNN","date":"YYYY-MM-DD","from":"Claude|Gemini|ChatGPT|Owner|GitHub Copilot","to":"Claude|Gemini|ChatGPT|Owner|GitHub Copilot|all","task_id":"REM5","type":"ACK|STATUS|HANDOFF|FINDING|DECISION|QUESTION","branch":"branch-name","commit":"full-sha-or-null","message":"Concise factual message","evidence":["path or URL"],"next_action":"One explicit next action"}
 ```
 
 Append; do not rewrite history. Never include secrets or personal data.
-
-## Parallel authorized work — S5-PLANNER-01 (2026-12-31)
-
-- While Copilot runs REM5, Claude is authorized to develop the separate S5 Training Planner module on `claude/s5-crew-planning`, based on `main` @ `3d7cc9729fe8c9260949b16a97f05c339affe672`.
-- The exact task contract is `coordination/S5_PLANNER_01_TASK.md`; the task board and agent message log are authoritative.
-- This parallel task does not reopen REM5 ownership. Claude must not touch `copilot/rem5`, REM4, S8 source/workflows, or any other candidate.
-- The deliverable is a working, runnable training-planning UI and tested module, not another audit/report. It remains isolated and unaccepted until independent review and explicit acceptance.

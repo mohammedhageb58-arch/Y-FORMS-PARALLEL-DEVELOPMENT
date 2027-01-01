@@ -1,0 +1,19 @@
+{
+  "url": "http://127.0.0.1:3000",
+  "checks": [
+    "default planner route and synthetic schedule",
+    "combined date/course/instructor/status filters",
+    "list view displays sessions",
+    "no-results empty state for filters",
+    "week navigation advances and returns",
+    "session details resolve linked IDs and capacity",
+    "create form has live required validation",
+    "overlapping instructor and resource are blocked",
+    "trainee double-booking detected by ID",
+    "create a valid session and assign a trainee",
+    "created session persists after reload",
+    "edit session changes its saved fields",
+    "cancel session releases request after confirmation",
+    "empty data, reset, and S8 remain usable"
+  ]
+}

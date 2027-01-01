@@ -1,0 +1,30 @@
+name: Copilot T12 S8 performance benchmark
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - copilot/s8-perf
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install benchmark browser dependency
+        run: npm install --no-save playwright@1.55.1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run T12 benchmark
+        run: node scripts/s8-performance-benchmark.mjs
+      - name: Run T12 benchmark test
+        run: node --test tests/s8-performance-benchmark.test.mjs
+      - name: Run Chromium print CSS check
+        run: node scripts/s8-print-css-browser-check.mjs

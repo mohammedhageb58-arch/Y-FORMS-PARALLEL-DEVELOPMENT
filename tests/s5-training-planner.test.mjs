@@ -79,6 +79,8 @@ test('validateSession: valid session passes; each data error is reported', () =>
   bad({ start: '09:00', end: '09:00' }, /End time/); // zero-length
   bad({ start: '' }, /times are required/);
   bad({ date: '2027-13-45' }, /valid date/);
+  bad({ date: '2027-02-29' }, /valid date/);
+  assert.equal(validateSession(S({ id: 'n', date: '2028-02-29' }), data, data.sessions).ok, true);
   bad({ date: 'x' }, /valid date/);
   bad({ className: '  ' }, /name is required/);
   bad({ courseId: 'zzz' }, /course/i);
@@ -168,6 +170,7 @@ test('sanitizeStoredSessions accepts valid data (even overlapping ones) and reje
   assert.equal(sanitizeStoredSessions(data.sessions, data).length, 4);
   assert.equal(sanitizeStoredSessions([S({ id: 'p' }), S({ id: 'q' })], data).length, 2, 'stored overlaps are shown as warnings, not rejected');
   for (const bad of [null, 'x', {}, [null], [{}], [{ ...base, traineeIds: 'c-1' }], [{ ...base, status: 'Nope' }], [{ ...base, date: 'bad' }],
+    [{ ...base, date: '2027-02-30' }],
     [{ ...base, capacity: '4' }], [base, base],
     [{ ...base, courseId: 'zzz' }], [{ ...base, instructorId: 'zzz' }], [{ ...base, resourceId: 'zzz' }], [{ ...base, traineeIds: ['ghost'] }],
     [{ ...base, traineeIds: ['c-001', 'c-001'] }], [{ ...base, capacity: 0 }], [{ ...base, capacity: -1 }], [{ ...base, capacity: 2.5 }], [{ ...base, capacity: NaN }],

@@ -31,3 +31,14 @@ Legend: OWNER = Claude, COP = Copilot (isolated branches only, never the single-
 | T23 | S5/CI | Review Gemini workflow permissions (D10) | DEC | Owner | — | Decision to keep/limit/remove |
 
 Sequence: T01 -> T02 -> T06/T07/T08 (parallel) -> T09 -> T04 -> T22. Copilot in parallel: T05, T11, T12, T13. T14/T16 unblock T15/T17/T20.
+
+## Status update 2027-01-02 (evidence-backed; not independently verified)
+| Task | Status | Commit | Evidence |
+|---|---|---|---|
+| T01-T03 | COMPLETED WITH LIMITATIONS | RC1 / RC2 `8aadce26` | unified build, WP-B admin guard (wpb_auth 5/5) |
+| T06 crew-form E2E | COMPLETED AND VERIFIED (headless) | `b1d2833` | 12/12; mutation-sensitive |
+| T07 Comms E2E | COMPLETED AND VERIFIED (headless) | `f3450c6` | 13/13; mutation-sensitive |
+| T08 import / duplicate Staff ID | COMPLETED WITH LIMITATIONS (defect fixed in RC3; .xlsx parser not tested) | `2db3102` | 14/14 |
+| T09 D3 snapshot UI | COMPLETED WITH LIMITATIONS (headless) | `8ce66fa` (RC4) | s3 54/54, s4 30/30 |
+| T04 embed S5 planner | RE-SCOPED: legacy planner already has clash checks and views; React module stays standalone (PR #3 draft) | n/a | owner may overrule |
+| T22 showcase candidate | READY FOR INDEPENDENT VERIFICATION: RC4 | `8ce66fa` | mobile 390px smoke 11/11 (emulated) |

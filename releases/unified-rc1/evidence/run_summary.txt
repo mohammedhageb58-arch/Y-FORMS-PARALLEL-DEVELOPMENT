@@ -1,0 +1,15 @@
+s2: TOTAL 48 pass 0 fail | FAILS: 0
+s3: TOTAL 47 pass 0 fail | FAILS: 0
+s4: TOTAL 29 pass 1 fail | FAILS: 1
+crew: TOTAL 24 pass 24 fail 0 | FAILS: 0
+crew_ui:  | FAILS: 1
+crew_ui2: TOTAL 36 pass 0 fail | FAILS: 0
+crew_ui2_new: TOTAL 23 pass 0 fail | FAILS: 0
+remediation: TOTAL 20 pass 0 fail | FAILS: 0
+sync: TOTAL 9 pass 0 fail | FAILS: 0
+ds: TOTAL 15 pass 0 fail | FAILS: 0
+consolidated: TOTAL 3 pass 0 fail | FAILS: 0
+wpa: TOTAL 4 pass 0 fail | FAILS: 0
+firstsync: TOTAL 9 pass 0 fail | FAILS: 0
+s8: TOTAL 96 pass 0 fail | FAILS: 0
+DONE

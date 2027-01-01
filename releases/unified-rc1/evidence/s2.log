@@ -1,0 +1,50 @@
+PASS S-BASE-1 baseline file hash equals official
+PASS S-BASE-2 baseline file is read-only and size 1,244,842
+PASS S-BASE-3 build keeps release record, version meta and app id unchanged
+PASS S-KEY-1 no API-key literal patterns in build
+PASS S-KEY-2 YFORMS_KEYS never appears inside the cloud payload builder
+PASS S-DIFF-1 ported file = baseline + r28 repairs: differs from r28 only by 4 baseline-owned ops
+PASS F-0 fixture: baseline v1.0.0.0 produced a v1 store with data
+PASS F-0b fixture: baseline seeded the (exposed) key slots, purge test is meaningful
+PASS T-MIG-1 migration applied on real v1 storage
+PASS T-MIG-2 every legacy collection byte-equal (stable JSON) after migration
+PASS T-MIG-3 auth map identical after migration
+PASS T-MIG-4 snapshot exists and equals the original stored state exactly
+PASS T-MIG-5 12 new additive collections created; departments seeded from contacts
+PASS T-KEY-3 exposed vault values purged by hash on a device that already holds them
+PASS T-MIG-6 idempotent: second boot is a no-op, no duplicate ledger/history/snapshots
+PASS T-MIG-7 unpatched v1.0.0.0 still loads migrated store and sees all legacy records (backward compatible read)
+PASS T-MIG-8 rollback restores the exact pre-migration state and saves a recovery copy of the post-migration state
+PASS T-MIG-9 no space for snapshot -> migration aborted, nothing changed (v1, no new collections, stored state unchanged)
+PASS T-HIS-1 history is hash-chained; tampering detected
+PASS T-HIS-2 history is not capped (>300) while legacy audit stays capped at 300
+PASS T-PRM-1 administrator can write official collections; non-admin denied (application-level control only)
+PASS T-PRM-2 non-admin cannot save AI configuration
+PASS T-HIS-3 official write recorded in history with before/after hashes
+PASS T-TSK-1 department task created and completed with no crew association; subject adapter returns DEPARTMENT/CREW/UNSPECIFIED correctly
+PASS T-AI-1 config validation rejects inline key / non-https; valid 5-provider config saved
+PASS T-AI-2 Gemini and xAI calls via mock endpoints succeed with provider-specific auth; separate orchestrator and patch-tool profiles resolve to different providers
+PASS T-AI-3 active provider/model/environment text and unconfigured state shown
+PASS T-AI-4 error classes: 429 RATE_LIMIT (retried), 401 AUTH (not retried), timeout TIMEOUT; counters recorded
+PASS T-AI-5 no silent fallback when policy NONE: failing provider returns an error, other provider never contacted
+PASS T-AI-6 explicit ordered fallback works, is announced in the result and recorded in history
+PASS T-AI-7 missing key -> NO_KEY error, deterministic features unaffected; unavailable provider degrades with message
+PASS T-AI-8 keys never stored in provider config, app db, or history
+PASS T-SYN-1 push refused when cloud schemaV is newer than this device (no PUT sent)
+PASS T-SYN-2 push refused when cloud holds newer data than this device has seen
+PASS T-SYN-3 push allowed when cloud is not newer; body carries schemaV=2 and contains the new collections
+PASS T-KEY-4 vault keys are not present anywhere in the cloud payload (local-only)
+PASS T-SYN-4 remote state with older schema is not applied over newer local state (ignore event recorded in history)
+PASS T-SYN-5 merge of new collections: union by id, higher revision wins, history never dropped, legacy collections keep existing remote-wins behaviour
+PASS T-REG-1 r28 repair assertions (F6,F7,F9,F10 + data-quality + T0.3 console errors) on the S2 build
+PASS T-UI-0 after login: 7 tabs render, no horizontal overflow at 390px, no page errors (smoke only, not a UI acceptance test)
+PASS T-UI-1 Settings card visible to administrator, shows schema/ledger/AI status, no overflow at 390px
+PASS T-UI-2 invalid JSON is rejected with an error and nothing is stored
+PASS T-UI-3 valid configuration saves from the card; stored config holds no key material
+PASS T-UI-4 key slot value is stored only in the local vault (not in provider config, not in YPTRMS_V1 / cloud state)
+PASS T-UI-6a real mouse: invalid JSON -> error shown; IMMEDIATE valid second click executes the handler and persists
+PASS T-UI-6b after reload the saved configuration is intact and active in YAI
+PASS T-UI-6c card button labels do not match the baseline double-click guard patterns (guards at /\b(add session|book simulator|save|upload)\b/i and /^\s*(save|plan|confirm|create|apply|book|queue)\b/i)
+PASS T-UI-5 Settings card removed for a non-administrator role (application-level control only, not server-side security)
+
+TOTAL 48 pass 0 fail

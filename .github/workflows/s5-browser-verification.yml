@@ -1,0 +1,51 @@
+name: S5 Planner Browser Verification
+on:
+  push:
+    branches: [claude/s5-planner-remediation]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/modules/crew-planning/**'
+      - 'src/contracts/s5-training-planner.contract.ts'
+      - 'src/fixtures/s5.training-planner.synthetic.json'
+      - 'src/App.tsx'
+      - 'tests/browser/**'
+      - '.github/workflows/s5-browser-verification.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Serve the Vite production build
+        run: |
+          nohup npx vite preview --host 127.0.0.1 --port 4173 > /tmp/preview.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          curl -sf http://127.0.0.1:4173/ >/dev/null
+      - name: Real-browser tests against the styled build (incl. 390px overflow)
+        env:
+          BASE_URL: http://127.0.0.1:4173/
+          STYLED: '1'
+        run: node tests/browser/s5-planner.browser.mjs browser-evidence | tee browser-evidence.log
+      - name: Publish results as annotations and summary
+        if: always()
+        run: |
+          grep -E '^(PASS|FAIL) |BROWSER SUMMARY' browser-evidence.log | while read -r l; do echo "::notice title=S5 browser::$l"; done
+          { echo '### S5 browser verification'; echo '```'; grep -E '^(PASS|FAIL) |BROWSER SUMMARY' browser-evidence.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          sha256sum dist/assets/*.js dist/assets/*.css 2>/dev/null | while read -r l; do echo "::notice title=S5 build asset::$l"; done
+          du -sb dist | while read -r l; do echo "::notice title=S5 dist bytes::$l"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: s5-browser-evidence
+          path: |
+            browser-evidence/*.png
+            browser-evidence/results.json
+            browser-evidence.log

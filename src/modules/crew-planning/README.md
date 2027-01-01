@@ -13,3 +13,6 @@ Isolated training-department planning demo. Fictional records only (`src/fixture
 
 ## Boundaries
 Overlap checks are scheduling warnings only. No Yemenia eligibility, licensing, duty/rest or qualification policy is implemented. `Completed` sessions still occupy their slot (configurable). Integration with production Y-FORMS is unverified; see `docs/INTEGRATION_HANDOFF.md`.
+
+## Browser verification
+`node tests/browser/s5-planner.browser.mjs [outDir]` drives the real entry (`src/main.tsx` → App → Training Planner and S8) in Chromium via Playwright. Without `BASE_URL` it bundles with esbuild and serves locally (unstyled); CI runs it against the styled `vite preview` build with `STYLED=1`. It writes `results.json` and screenshots. Workflow: `.github/workflows/s5-browser-verification.yml`.

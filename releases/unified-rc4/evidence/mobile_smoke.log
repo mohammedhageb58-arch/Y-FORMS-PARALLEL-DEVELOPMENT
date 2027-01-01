@@ -1,0 +1,12 @@
+PASS MS-0 the app shell loads at 390px after login and lists tabs
+PASS MS-dashboard Dashboard: no horizontal page overflow at 390px
+PASS MS-crew Crew Records: no horizontal page overflow at 390px
+PASS MS-planner Training Planner: no horizontal page overflow at 390px
+PASS MS-docs Certificates & Forms: no horizontal page overflow at 390px
+PASS MS-tests Tests & Assessments: no horizontal page overflow at 390px
+PASS MS-comms Comms Center: no horizontal page overflow at 390px
+PASS MS-facilities Facilities & FSS: no horizontal page overflow at 390px
+PASS MS-reports Reports & Audits: no horizontal page overflow at 390px
+PASS MS-settings Settings: no horizontal page overflow at 390px
+PASS MS-E no uncaught page errors while visiting all tabs
+TOTAL 11 pass 11 fail 0

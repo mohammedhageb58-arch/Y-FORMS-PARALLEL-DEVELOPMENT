@@ -37,10 +37,12 @@ jobs:
       - name: Publish results as annotations and summary
         if: always()
         run: |
-          grep -E '^(PASS|FAIL) |BROWSER SUMMARY' browser-evidence.log | while read -r l; do echo "::notice title=S5 browser::$l"; done
+          msg=$(grep -E '^(PASS|FAIL) |BROWSER SUMMARY' browser-evidence.log | sort | sed ':a;N;$!ba;s/\n/%0A/g')
+          echo "::notice title=S5 browser results::$msg"
+          echo "::notice title=S5 browser not-executed::$(python3 -c "import json;d=json.load(open('browser-evidence/results.json'));print(d['base'],'styled=',d['styled'],[r['id']+':'+r['result'] for r in d['results'] if r['result']!='PASS'])")"
           { echo '### S5 browser verification'; echo '```'; grep -E '^(PASS|FAIL) |BROWSER SUMMARY' browser-evidence.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          sha256sum dist/assets/*.js dist/assets/*.css 2>/dev/null | while read -r l; do echo "::notice title=S5 build asset::$l"; done
-          du -sb dist | while read -r l; do echo "::notice title=S5 dist bytes::$l"; done
+          echo "::notice title=S5 build assets::$(sha256sum dist/assets/* 2>/dev/null | sed ':a;N;$!ba;s/\n/%0A/g')"
+          echo "::notice title=S5 dist bytes::$(du -sb dist | cut -f1) $(ls -l dist/assets | tail -n +2 | awk '{print $5,$9}' | sed ':a;N;$!ba;s/\n/%0A/g')"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

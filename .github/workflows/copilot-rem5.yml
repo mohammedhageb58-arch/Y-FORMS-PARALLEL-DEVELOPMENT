@@ -19,7 +19,7 @@ concurrency:
 jobs:
   rem5:
     if: github.ref == 'refs/heads/copilot/rem5'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - name: Checkout isolated REM5 candidate branch
@@ -38,35 +38,6 @@ jobs:
 
       - name: Install repository dependencies
         run: npm install --include=dev --no-audit --no-fund
-
-      - name: Install Copilot CLI
-        run: npm install --global @github/copilot
-
-      - name: Copilot — implement only authorized REM5
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          BASE="f58e0aa5a54d7756d146012ca62327ad387a9030"
-          PROMPT="$(cat coordination/REM5_COPILOT_TASK.md)"
-          PROMPT="${PROMPT}
-
-          EXECUTION REQUIREMENTS:
-          - You are the sole REM5 developer. Work on the checked-out copilot/rem5 branch.
-          - Inspect the actual source, existing tests, and relevant history before editing.
-          - Allowed changed paths ONLY:
-            1. releases/wpc-rem4/source/src_v3/yf-s8.js
-            2. tests/rem5-s8-identity.test.mjs
-            3. releases/wpc-rem4/tests/mutation_check.py
-          - Create tests/rem5-s8-identity.test.mjs and implement T16/T17 plus a meaningful R4-08 mutation assertion there or in the existing mutation harness.
-          - T17 must keep one valid-ID crew control that yields exactly two legacy rows; convert VM-origin arrays with Array.from before deep equality assertions.
-          - Do not edit workflow, task authorization, coordination files, HTML release candidates, or any other path.
-          - Do not commit or push. The workflow handles candidate commit/push after checks and Gemini PASS.
-          - Do not attempt to run Node, npm, or Python test/build commands from Copilot; the workflow runs all deterministic checks after your edits.
-          - Do not claim a test passed unless the workflow executed it.
-          - If the existing code/test architecture makes the authorized fix ambiguous, stop and explain the blocker instead of broadening scope.
-          - Return a concise summary of changed files and explicitly state that tests were left for the workflow."
-          copilot -p "$PROMPT" -s --allow-tool=write --allow-tool='shell(git status:*)' --no-ask-user
 
       - name: Remove lockfile before strict scope check
         run: rm -f package-lock.json

@@ -137,7 +137,6 @@ test('R4-08 removing the blank-ID crew guard is killed by the FSS attribution as
       "c_crew:nz((crewById.get(String(r.crewId))||{}).name)",
     );
   assert.notEqual(mutant, source);
-
   const ys8 = loadEngine(mutant);
   assert.throws(() => assertFssCrewAttribution(ys8), { name: 'AssertionError' });
 });

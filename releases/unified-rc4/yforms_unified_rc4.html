@@ -2055,6 +2055,27 @@ window.YDispatch={compose,formal};
 .pl-tri:hover{background:#EAF0FA}}.pl-tri input{accent-color:var(--navy);width:17px;height:17px}.pl-tri small{color:var(--mut)}.pl-tri.dis{opacity:.5;cursor:not-allowed}.pl-tri .bdg{margin-left:auto}
 @media(max-width:1100px){.pl-wk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.pl-wk{grid-template-columns:1fr}.pl-f{grid-template-columns:1fr 1fr}.pl-f .span3{grid-column:span 2}.pl-tb .in,.pl-tb select.in{max-width:none;flex:1 1 100%}.pl-day{min-height:0}}
+#tab-planner[dir=rtl],.planner-modal[dir=rtl]{direction:rtl;text-align:right}
+#tab-planner[dir=rtl] .pl-ev{border-left-width:1px;border-right:5px solid var(--c,#64748B)}
+#tab-planner[dir=rtl] .pl-ev.bad{border-right-color:var(--red)}
+#tab-planner[dir=rtl] .pl-tri .bdg{margin-left:0;margin-right:auto}
+#tab-planner[dir=rtl] .pl-leg i{margin-right:0;margin-left:5px}
+#tab-planner[dir=rtl] .pl-title,#tab-planner[dir=rtl] .pl-flt-row,
+.planner-modal[dir=rtl] input:not([type=date]):not([type=time]):not([type=number]),
+.planner-modal[dir=rtl] select,.planner-modal[dir=rtl] textarea{text-align:right}
+.pl-lang{white-space:nowrap}
+.planner-modal .md{width:min(860px,calc(100vw - 16px));max-height:calc(100dvh - 16px);display:flex;flex-direction:column;min-width:0}
+.planner-modal .md>.bd{overflow:auto;min-height:0}
+@media(max-width:520px){
+ .planner-modal{padding:8px!important;align-items:flex-end!important}
+ .planner-modal .md{width:100%;max-width:none;max-height:calc(100dvh - 16px);border-radius:16px 16px 0 0}
+ .planner-modal .pl-f{grid-template-columns:minmax(0,1fr)}
+ .planner-modal .pl-f .span2,.planner-modal .pl-f .span3{grid-column:span 1}
+ .planner-modal .ft{display:flex;flex-wrap:wrap;gap:8px}
+ .planner-modal .ft .btn{flex:1 1 auto;min-width:0}
+ #tab-planner .pl-hd-row,#tab-planner .pl-nav-row,#tab-planner .pl-flt-row{flex-wrap:wrap}
+ #tab-planner .pl-acts,#tab-planner .pl-step,#tab-planner .pl-views{max-width:100%;flex-wrap:wrap}
+}
 </style>
 
 <script id="module-planner">
@@ -2062,12 +2083,12 @@ window.YDispatch={compose,formal};
    Legacy/seed sessions (count only, no names) keep working; assigning names makes `trainees` = names assigned. */
 (()=>{
 if(window.YPlanner)return;
-const S=()=>window.Store,D=window.YDate,$=s=>document.querySelector(s),T=m=>window.YPTRMS.toast(m);
+const S=()=>window.Store,D=window.YDate,$=s=>document.querySelector(s),T=m=>window.YPTRMS.toast(plannerLocale==='ar'?translateText(String(m)):m);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mins=t=>+t.slice(0,2)*60+ +t.slice(3),PAL=['#1B3F85','#7C3AED','#0E9F6E','#B45309','#0891B2','#475569'];
 const dt=s=>new Date(s+'T12:00:00'),addD=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return D.iso(d)};
 const wkStart=s=>addD(s,-dt(s).getDay());                      /* weeks run Sunday–Saturday */
-const fD=(s,o)=>dt(s).toLocaleDateString('en-GB',o||{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+const fD=(s,o)=>dt(s).toLocaleDateString(plannerLocale==='ar'?'ar':'en-GB',o||{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
 const ovl=(a,b)=>YSpan.hit(a,b)&&mins(a.start)<mins(b.end)&&mins(b.start)<mins(a.end);
 const same=(a,b)=>String(a||'').trim().toLowerCase()===String(b||'').trim().toLowerCase();
 const title=s=>`${s.course} · ${s.date} ${s.start}–${s.end} · ${s.room}`;
@@ -2082,16 +2103,156 @@ function rngDays(){if(vm==='month'){const f=ws.slice(0,8)+'01',st=wkStart(f),las
 function jumpTo(d){if(!d)return;view='week';ws=vm==='week'?wkStart(d):vm==='month'?d.slice(0,8)+'01':d;mount(1)}
 function setVm(v){const dd=rngDays(),a=(D.today()>=dd[0]&&D.today()<=dd[dd.length-1])?D.today():dd[0];vm=v;ws=v==='week'?wkStart(a):v==='month'?a.slice(0,8)+'01':a}
 const root=()=>$('#tab-planner');
+const AR={
+ 'Training Planner':'مخطط التدريب','Schedule Session':'جدولة جلسة','Print & Forms ▾':'الطباعة والنماذج ▾',
+ 'Print Training Program':'طباعة برنامج التدريب','Instructor / Student Schedule':'جدول المدرّب / المتدرب','Scan / Re-Import Signed Sheet':'مسح / إعادة استيراد كشف موقّع',
+ 'Previous':'السابق','Prev':'السابق','Today':'اليوم','Next':'التالي','Jump':'انتقال','Day':'يوم','3-Day':'٣ أيام','Week':'أسبوع','Month':'شهر','List':'قائمة',
+ 'Upcoming':'القادمة','Past':'السابقة','All':'الكل','Search course, instructor, trainee…':'ابحث عن دورة أو مدرّب أو متدرب…','All rooms & venues':'كل القاعات والمواقع',
+ 'No sessions':'لا توجد جلسات','No sessions in this view.':'لا توجد جلسات في هذا العرض.','Date':'التاريخ','Time':'الوقت','Course':'الدورة','Room':'القاعة','Room / venue':'القاعة / الموقع',
+ 'Instructor':'المدرّب','Trainees':'المتدربون','Status':'الحالة','OK':'سليم','No active crew match.':'لا يوجد أفراد طاقم نشطون مطابقون.','count only':'العدد فقط',
+ 'names not assigned':'لم تُسند الأسماء','Red card = clash / maintenance':'البطاقة الحمراء = تعارض / صيانة','(maintenance)':'(صيانة)','Room in maintenance':'القاعة تحت الصيانة',
+ 'Room clash':'تعارض القاعة','Instructor clash':'تعارض المدرّب','Trainee clash':'تعارض المتدرب','conflict(s)':'تعارض','session(s)':'جلسة',
+ 'Add session on this day':'أضف جلسة في هذا اليوم','Delete session':'حذف الجلسة','Edit session':'تعديل الجلسة','SIM':'محاكاة','requested':'مطلوب',
+ 'Select a course…':'اختر دورة…','Session type':'نوع الجلسة','Classroom / ground':'قاعة / تدريب أرضي','Simulator (FSS)':'محاكي (FSS)',
+ 'Flight training (Yemenia flights)':'تدريب طيران (رحلات اليمنية)','Yemenia flight no.':'رقم رحلة اليمنية','Sector':'المقطع','Flight hours':'ساعات الطيران',
+ 'Sectors flown':'المقاطع المنفذة','Line training is flown on scheduled Yemenia flights (no room needed). Instructor field = instructor / LTC. Hours and sectors roll up toward the course targets below the calendar.':'يُنفذ التدريب الخطي على رحلات اليمنية المجدولة (لا يلزم تحديد قاعة). حقل المدرّب = المدرّب / قائد التدريب. تُحتسب الساعات والمقاطع ضمن أهداف الدورة أسفل التقويم.',
+ 'Booking status':'حالة الحجز','Requested':'مطلوب','Confirmed':'مؤكد','Date':'التاريخ','Start':'البداية','End':'النهاية','Session duration (min)':'مدة الجلسة (دقيقة)',
+ 'Duration (days)':'المدة (أيام)','Ends on':'تنتهي في','Suggested instructors for this course':'المدرّبون المقترحون لهذه الدورة',
+ 'Not listed? Type a name (override)':'غير مدرج؟ اكتب اسماً (تجاوز)','Type a name to override':'اكتب اسماً للتجاوز','Headcount':'عدد المتدربين',
+ 'if no names yet':'إذا لم تُحدد الأسماء بعد','Trainees — active crew only':'المتدربون — أفراد الطاقم النشطون فقط','Search name or Staff ID':'ابحث بالاسم أو الرقم الوظيفي',
+ 'All crew':'كل الطاقم','Flight crew':'طاقم الطيران','Cabin crew':'طاقم الضيافة','Select shown':'تحديد الظاهر','Clear':'مسح','not target group':'ليس ضمن الفئة المستهدفة',
+ 'Session timing breakdown':'تفاصيل توقيت الجلسة','Briefing (min)':'الإحاطة (دقيقة)','Simulator flight (min)':'وقت المحاكاة (دقيقة)','Debriefing (min)':'مراجعة ما بعد التدريب (دقيقة)',
+ 'Total':'الإجمالي','Change a time and the end time follows; change start/end and the simulator flight time adjusts.':'عند تغيير الوقت يتغير وقت النهاية؛ وعند تغيير البداية أو النهاية تتعدل مدة المحاكاة.',
+ 'Session timing':'توقيت الجلسة','Class time:':'وقت القاعة:','(start–end)':'(البداية–النهاية)','selected':'محدد','none selected':'لم يتم التحديد',
+ 'Edit':'تعديل','Add':'إضافة','Book Simulator':'حجز المحاكي','Simulator':'محاكي','Training Session':'جلسة تدريب','Delete':'حذف','View & Print PDF':'عرض وطباعة PDF',
+ 'Forms / Upload':'النماذج / رفع ملف','Cancel':'إلغاء','Save changes':'حفظ التغييرات','Add session':'إضافة جلسة','Saving…':'جارٍ الحفظ…',
+ 'Instructor is also a trainee':'المدرّب أحد المتدربين','Room clash':'تعارض القاعة','Instructor clash':'تعارض المدرّب','Trainee clash':'تعارض المتدرب',
+ 'No room, instructor or trainee conflicts.':'لا توجد تعارضات في القاعة أو المدرّب أو المتدربين.','Fill in course, date, start, end, room and instructor.':'أكمل الدورة والتاريخ ووقت البداية والنهاية والقاعة والمدرّب.',
+ 'Enter the flight hours and/or sectors flown for this line training.':'أدخل ساعات الطيران و/أو المقاطع المنفذة لهذا التدريب الخطي.',
+ 'End time must be after the start time.':'يجب أن يكون وقت النهاية بعد وقت البداية.','Room':'القاعة','is under':'تحت','Maintenance':'الصيانة',
+ 'is also a trainee':'مدرّب وهو متدرب أيضاً','cannot be both the instructor and a trainee.':'لا يمكن أن يكون مدرّباً ومتدرباً في الوقت نفسه.',
+ 'exceed':'يتجاوز','capacity':'السعة','already in an overlapping session.':'مسجلون مسبقاً في جلسة متداخلة.',
+ 'This session is in the past.':'هذه الجلسة في الماضي.','Simulator sessions need at least one trainee.':'يجب أن تضم جلسة المحاكاة متدرباً واحداً على الأقل.',
+ 'Simulator seats':'مقاعد المحاكي','trainees exceed the':'متدربون يتجاوزون','seat(s) for':'مقعداً في','is cabin crew — simulator sessions are for flight crew.':'من طاقم الضيافة — جلسات المحاكاة مخصصة لطاقم الطيران.',
+ 'Trainees are on different fleets':'المتدربون من أساطيل مختلفة','one simulator type per session.':'نوع محاكي واحد لكل جلسة.','Course is':'الدورة من نوع','but some trainees are on another fleet.':'لكن بعض المتدربين على أسطول آخر.',
+ 'is not listed as a simulator centre.':'غير مدرج كمركز محاكاة.','Simulator block is longer than 4 hours.':'مدة جلسة المحاكاة أكثر من ٤ ساعات.',
+ 'Inside the FSS lead time':'ضمن مهلة FSS المطلوبة','may not be able to confirm':'قد يتعذر تأكيد الحجز','day(s) away':'يوم متبقٍ.',
+ ' days) — ':' يوماً) — ',
+ 'Another simulator session at':'توجد جلسة محاكاة أخرى في','overlaps':'تتداخل','fine only if the provider has a second device.':'يسمح بذلك فقط إذا توفر جهاز محاكاة آخر لدى المزود.',
+ 'Delete session':'حذف الجلسة','This is written to the Audit Log.':'سيتم تسجيل ذلك في سجل التدقيق.','Session added':'تمت إضافة الجلسة','Session updated':'تم تحديث الجلسة',
+ 'No changes':'لا توجد تغييرات','Session deleted':'تم حذف الجلسة','Print module not loaded':'وحدة الطباعة غير محملة','Forms module not loaded':'وحدة النماذج غير محملة',
+ 'Instructor':'المدرّب','is not qualified / available for this subject — cleared':'غير مؤهل / متاح لهذا الموضوع — تم المسح',
+ ' is not on the qualified list for this course (no valid matching authorization in Crew Records).':' غير مدرج في قائمة المؤهلين لهذه الدورة (لا يوجد اعتماد مطابق وساري في سجلات الطاقم).',
+ ' no longer exists in Facilities — pick another room.':' لم يعد موجوداً في المرافق — اختر قاعة أخرى.',
+ ' — choose another room or clear the override in Settings.':' — اختر قاعة أخرى أو أزل حالة الصيانة من الإعدادات.',
+ 'Instructor removed from the trainee list — an instructor cannot also be a trainee':'تمت إزالة المدرّب من قائمة المتدربين — لا يمكن للمدرّب أن يكون متدرباً أيضاً',
+ 'previously assigned crew member(s) are no longer Active and will be removed on save.':'فرد/أفراد الطاقم المسندون سابقاً لم يعودوا نشطين وسيتم حذفهم عند الحفظ.',
+ 'Type':'النوع','All rooms & venues':'كل القاعات والمواقع','cap':'السعة','MAINTENANCE':'صيانة','Aden rooms':'قاعات عدن',
+ 'Aden training rooms':'قاعات التدريب في عدن','External venues':'مواقع خارجية','Simulator centres (external)':'مراكز محاكاة (خارجية)',
+ 'Other external venues':'مواقع خارجية أخرى','Yemenia flight (line training)':'رحلة اليمنية (تدريب خطي)',
+ 'Session Schedule':'جدول الجلسات','No sessions in this view.':'لا توجد جلسات في هذا العرض.',
+ 'English':'English','العربية':'العربية','Close':'إغلاق','Merge with a nearby class?':'دمج مع جلسة قريبة؟','Keep Separate':'إبقاء منفصلة',
+ 'Merge into Selected Date':'الدمج في التاريخ المحدد','You just planned:':'الجلسة التي أضفتها للتو:','Choose the date to keep':'اختر التاريخ الذي سيبقى',
+ 'trainees from both classes are combined':'سيتم جمع المتدربين من الجلستين','Same day':'اليوم نفسه','-day gap':'يوم بين الجلستين',
+ 'Trainees move into this session; it stays on':'ينتقل المتدربون إلى هذه الجلسة؛ وتبقى بتاريخ','and the':'وتُحذف جلسة','class is removed.':'',
+ 'Search':'بحث','No instructor':'لا يوجد مدرّب','Print module not loaded':'وحدة الطباعة غير محملة'
+ ,'Type':'النوع','Venue':'الموقع','Timing':'التوقيت','Reference':'المرجع','Conflict':'تعارض','Warning':'تحذير','Scheduled':'مجدول',
+ 'Attendance / OCR':'الحضور / التعرف الضوئي','Cancel Session':'إلغاء الجلسة','Print / PDF':'طباعة / PDF',
+ 'Headcount only — names not assigned':'العدد فقط — لم تُسند الأسماء','No trainees assigned':'لم يتم إسناد متدربين',
+ 'Briefing':'الإحاطة','Debrief':'المراجعة','Class time':'وقت القاعة',
+ 'Print training program':'طباعة برنامج التدريب','From':'من','To':'إلى','List trainee names (otherwise only the count)':'عرض أسماء المتدربين (وإلا فسيُعرض العدد فقط)',
+ 'Preview program':'معاينة البرنامج','Choose a valid From → To range':'اختر نطاقاً صالحاً من تاريخ إلى تاريخ','No sessions between those dates':'لا توجد جلسات بين هذين التاريخين',
+ 'Program / schedule print':'طباعة البرنامج / الجدول','Instructor schedule':'جدول المدرّب','Student / crew member schedule':'جدول المتدرب / فرد الطاقم',
+ 'Student / crew member':'المتدرب / فرد الطاقم','Month':'الشهر','From date – To date':'من تاريخ إلى تاريخ',
+ 'List trainee names / instructor (otherwise only the count)':'عرض أسماء المتدربين / المدرّب (وإلا فسيُعرض العدد فقط)',
+ 'Preview schedule':'معاينة الجدول','Choose a person':'اختر شخصاً','Choose a month':'اختر شهراً','No sessions for':'لا توجد جلسات لـ',
+ 'in that period':'في تلك الفترة','training day(s)':'يوم/أيام تدريب','scheduled hour(s)':'ساعة/ساعات مجدولة',
+ 'Cancelled sessions are not listed.':'لا تُعرض الجلسات الملغاة.','Student':'متدرب','Crew member':'فرد الطاقم',
+ 'signature':'التوقيع','Flight Operations Training — approval':'اعتماد إدارة تدريب عمليات الطيران',
+ 'Instructor signature':'توقيع المدرّب','Crew member signature':'توقيع فرد الطاقم','Student signature':'توقيع المتدرب',
+ 'The stored file is missing — use Replace to upload it again':'الملف المحفوظ غير موجود — استخدم الاستبدال لإعادة رفعه',
+ 'Advisory copied':'تم نسخ الإشعار','Copy failed':'فشل النسخ'
+};
+const textRecords=new WeakMap(),attrRecords=new WeakMap();let plannerLocale=(()=>{try{return localStorage.getItem('yforms-planner-locale')==='ar'?'ar':'en'}catch(e){return'en'}})(),localizing=false;
+function translateText(source){let out=AR[source]||source;if(out!==source)return out;
+ const titleMatch=source.match(/^(Add|Edit|Book Simulator)(?: Simulator)? Training Session$/);
+ if(titleMatch)return({Add:'إضافة',Edit:'تعديل','Book Simulator':'حجز المحاكي'}[titleMatch[1]])+' جلسة تدريب';
+ let match=source.match(/^Room "(.+)" no longer exists in Facilities — pick another room\.$/);if(match)return`القاعة "${match[1]}" لم تعد موجودة في المرافق — اختر قاعة أخرى.`;
+ match=source.match(/^(.+) is cabin crew — simulator sessions are for flight crew\.$/);if(match)return`${match[1]} من طاقم الضيافة — جلسات المحاكاة مخصصة لطاقم الطيران.`;
+ match=source.match(/^(.+) is not listed as a simulator centre\.$/);if(match)return`${match[1]} غير مدرج كمركز محاكاة.`;
+ match=source.match(/^Inside the FSS lead time \((\d+) days\) — (.+) may not be able to confirm \((\d+) day\(s\) away\)\.$/);if(match)return`ضمن مهلة FSS المطلوبة (${match[1]} يوماً) — قد يتعذر تأكيد الحجز في ${match[2]} (متبقي ${match[3]} يوم).`;
+ match=source.match(/^Another simulator session at (.+) overlaps \((\d{2}:\d{2}–\d{2}:\d{2}), “(.+)”\) — fine only if the provider has a second device\.$/);if(match)return`توجد جلسة محاكاة أخرى في ${match[1]} تتداخل (${match[2]}، «${match[3]}») — يسمح بذلك فقط إذا توفر جهاز محاكاة آخر لدى المزود.`;
+ match=source.match(/^(\d+) trainees exceed (.+) capacity \((\d+)\)\.$/);if(match)return`${match[1]} متدربون يتجاوزون سعة ${match[2]} (${match[3]}).`;
+ match=source.match(/^(\d+) trainees exceed the (\d+) seat\(s\) for (.+)\.$/);if(match)return`${match[1]} متدربون يتجاوزون المقاعد المتاحة (${match[2]}) في ${match[3]}.`;
+ match=source.match(/^: (.+) teaches “(.+)” (\d{2}:\d{2})–(\d{2}:\d{2}) \((.+)\)\.$/);if(match)return`: يدرّس ${match[1]} دورة «${match[2]}» من ${match[3]} إلى ${match[4]} (${match[5]}).`;
+ match=source.match(/^: (.+) is booked (\d{2}:\d{2})–(\d{2}:\d{2}) for “(.+)”\.$/);if(match)return`: ${match[1]} محجوزة من ${match[2]} إلى ${match[3]} لدورة «${match[4]}».`;
+ match=source.match(/^: (.+) \((.+)\) already in an overlapping session\.$/);if(match)return`: ${match[1]} (${match[2]}) مسجلون مسبقاً في جلسة متداخلة.`;
+ match=source.match(/^: (\d+) trainees exceed the (\d+) seat\(s\) for (.+)\.$/);if(match)return`: يتجاوز ${match[1]} متدربين المقاعد المتاحة (${match[2]}) في ${match[3]}.`;
+ match=source.match(/^(.+) teaches “(.+)” (\d{2}:\d{2})–(\d{2}:\d{2}) \((.+)\)\.$/);if(match)return`يدرّس ${match[1]} دورة «${match[2]}» من ${match[3]} إلى ${match[4]} (${match[5]}).`;
+ match=source.match(/^(.+) is booked (\d{2}:\d{2})–(\d{2}:\d{2}) for “(.+)”\.$/);if(match)return`محجوزة من ${match[2]} إلى ${match[3]} لدورة «${match[4]}».`;
+ match=source.match(/^(.+) \((.+)\) already in an overlapping session\.$/);if(match)return`${match[1]} (${match[2]}) مسجلون مسبقاً في جلسة متداخلة.`;
+ match=source.match(/^Room clash: (.+) is booked (\d{2}:\d{2})–(\d{2}:\d{2}) for “(.+)”\.$/);if(match)return`تعارض القاعة: ${match[1]} محجوزة من ${match[2]} إلى ${match[3]} لدورة «${match[4]}».`;
+ match=source.match(/^Instructor clash: (.+) teaches “(.+)” (\d{2}:\d{2})–(\d{2}:\d{2}) \((.+)\)\.$/);if(match)return`تعارض المدرّب: ${match[1]} يدرّس دورة «${match[2]}» من ${match[3]} إلى ${match[4]} (${match[5]}).`;
+ match=source.match(/^Trainee clash: (.+) already in an overlapping session\.$/);if(match)return`تعارض المتدرب: ${match[1]} مسجل مسبقاً في جلسة متداخلة.`;
+ const pairs=Object.entries(AR).filter(([k,v])=>k.length>4&&k!==v).sort((a,b)=>b[0].length-a[0].length);
+ pairs.forEach(([k,v])=>{if(out.includes(k))out=out.split(k).join(v)});
+ out=out.replace(/^(\d+) session\(s\)$/,'$1 جلسة').replace(/^(\d+) conflict\(s\)$/,'$1 تعارض').replace(/^(\d+) trainee(s?)$/,'$1 متدرب');
+ out=out.replace(/^(\d+) selected$/,'$1 محدد').replace(/^Busy: /,'مشغول: ').replace(/^Day (\d+)\/(\d+)$/,'اليوم $1/$2');
+ out=out.replace(/^(Add|Edit|Book Simulator)(?: Simulator)? Training Session$/,(_,a)=>({Add:'إضافة',Edit:'تعديل','Book Simulator':'حجز المحاكي'}[a])+' جلسة تدريب');
+ out=out.replace(/^(\d+) trainees exceed (.+) capacity \((\d+)\)\.$/,'$1 متدربون يتجاوزون سعة $2 ($3).');
+ out=out.replace(/^(\d+) trainees exceed the (\d+) seat\(s\) for (.+)\.$/,'$1 متدربون يتجاوزون المقاعد المتاحة ($2) في $3.');
+ out=out.replace(/^(.+) teaches “(.+)” (\d{2}:\d{2})–(\d{2}:\d{2}) \((.+)\)\.$/,'يدرّس $1 دورة «$2» من $3 إلى $4 ($5).');
+ out=out.replace(/^(.+) is booked (\d{2}:\d{2})–(\d{2}:\d{2}) for “(.+)”\.$/,'محجوزة من $2 إلى $3 لدورة «$4».');
+ out=out.replace(/^(.+) \((.+)\) already in an overlapping session\.$/,'$1 ($2) مسجلون مسبقاً في جلسة متداخلة.');
+ out=out.replace(/^(.+) is not qualified \/ available for this subject — cleared$/,'$1 غير مؤهل / متاح لهذا الموضوع — تم المسح');
+ return out}
+function setLocaleAttributes(node){if(!node||node.nodeType!==1)return;
+ const isRoot=node===root(),isModal=node.matches('.planner-modal,.ypm-pop');
+ if(isRoot||isModal){node.setAttribute('lang',plannerLocale==='ar'?'ar':'en');node.setAttribute('dir',plannerLocale==='ar'?'rtl':'ltr')}
+}
+function localeButton(container){if(!container||container.querySelector('[data-pl-lang]'))return;const hd=container.querySelector('.hd,.ios-hd');if(!hd)return;
+ const b=document.createElement('button');b.type='button';b.className='btn btn-tonal sm pl-lang';b.dataset.plLang='';b.textContent=plannerLocale==='ar'?'English':'العربية';b.setAttribute('aria-label',plannerLocale==='ar'?'التبديل إلى اللغة الإنجليزية':'Switch language to Arabic');b.addEventListener('click',()=>setLocale(plannerLocale==='ar'?'en':'ar'));
+ const close=hd.querySelector('[data-x]');hd.insertBefore(b,close||null)}
+function applyLocale(container){if(!container||localizing)return;localizing=true;
+ const targets=[];if(container.nodeType===1)targets.push(container);if(container.querySelectorAll)targets.push(...container.querySelectorAll('*'));
+ for(const el of targets){if(el.closest('[data-pl-lang],[data-pl-literal]'))continue;setLocaleAttributes(el);
+  if(el.matches('.mo.ypm-pop')&&!el.classList.contains('planner-modal'))el.classList.add('planner-modal');
+  if(el.matches('.planner-modal,.ypm-pop,.ios-bd'))localeButton(el);
+  for(const name of ['title','placeholder','aria-label','label'])if(el.hasAttribute(name)){
+   let attrs=attrRecords.get(el);if(!attrs){attrs={};attrRecords.set(el,attrs)}
+   const cur=el.getAttribute(name),rec=attrs[name]||(attrs[name]={source:cur,translated:null});
+   if(rec.translated!==null&&cur!==rec.translated&&cur!==rec.source)rec.source=cur;
+   const next=plannerLocale==='ar'?translateText(rec.source):rec.source;rec.translated=next;if(cur!==next)el.setAttribute(name,next)
+  }
+ }
+ const walker=document.createTreeWalker(container,NodeFilter.SHOW_TEXT);let n;
+ while((n=walker.nextNode())){if(!n.parentElement||n.parentElement.closest('script,style,[data-pl-lang],[data-pl-literal],input,textarea'))continue;
+  const cur=n.nodeValue,rec=textRecords.get(n)||{source:cur,translated:null};
+  if(rec.translated!==null&&cur!==rec.translated&&cur!==rec.source)rec.source=cur;
+  const next=plannerLocale==='ar'?translateText(rec.source):rec.source;rec.translated=next;textRecords.set(n,rec);if(cur!==next)n.nodeValue=next
+ }
+ localizing=false}
+function syncPlannerTab(){const tab=document.querySelector('#tabs [data-tab="planner"]');if(tab){const label=[...tab.childNodes].find(n=>n.nodeType===3&&n.nodeValue.trim());if(label)label.nodeValue=plannerLocale==='ar'?'مخطط التدريب':'Training Planner';tab.setAttribute('dir',plannerLocale==='ar'?'rtl':'ltr')}}
+function setLocale(next){plannerLocale=next==='ar'?'ar':'en';try{localStorage.setItem('yforms-planner-locale',plannerLocale)}catch(e){}
+ document.querySelectorAll('[data-pl-lang]').forEach(b=>{b.textContent=plannerLocale==='ar'?'English':'العربية';b.setAttribute('aria-label',plannerLocale==='ar'?'التبديل إلى اللغة الإنجليزية':'Switch language to Arabic')});
+ document.querySelectorAll('#modal-root .planner-modal #fR').forEach(s=>{const v=s.value,k=s.closest('.planner-modal').querySelector('#fK');if(k){s.innerHTML=roomOptsH(k.value,v);s.value=v}});
+ syncPlannerTab();const r=root();if(r)applyLocale(r);
+ document.querySelectorAll('#modal-root .mo.planner-modal,#modal-root .mo.ypm-pop,#modal-root .ios-bd.planner-modal').forEach(applyLocale)}
+function plannerDialog(open){const before=new Set(document.querySelectorAll('#modal-root .mo,#modal-root .ios-bd'));const result=open();document.querySelectorAll('#modal-root .mo,#modal-root .ios-bd').forEach(m=>{if(!before.has(m)){m.classList.add('planner-modal');localeButton(m);applyLocale(m)}});return result}
+const localeObserver=new MutationObserver(records=>{if(localizing)return;records.forEach(rec=>{if(rec.type==='characterData'){applyLocale(rec.target.parentElement)}else rec.addedNodes.forEach(n=>{if(n.nodeType!==1)return;if(n.matches('.mo.ypm-pop'))n.classList.add('planner-modal');if(n.matches('#tab-planner,.planner-modal,.ypm-pop')||n.closest('#tab-planner,.planner-modal,.ypm-pop'))applyLocale(n)})})});
+function observeLocale(){const r=root(),m=$('#modal-root');if(r)localeObserver.observe(r,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['title','placeholder','aria-label']});if(m)localeObserver.observe(m,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['title','placeholder','aria-label']})}
+observeLocale();
+window.YPlannerLocale={get:()=>plannerLocale,set:setLocale,apply:applyLocale};
 
 /* ---------- conflict engine (also used for flags on existing sessions) ---------- */
 function check(d,selfId){const E=[],W=[],others=sess().filter(s=>s.id!==selfId),r=roomOf(d.room),n=d.traineeIds.length||+d.trainees||0;
  if(!d.course||!d.date||!d.start||!d.end||!d.room||!String(d.instructor||'').trim())return{E:['Fill in course, date, start, end, room and instructor.'],W};
- {const iN=String(d.instructor).trim().toLowerCase(),sc=(S().get('crew')||[]).find(c=>d.traineeIds.includes(c.id)&&String(c.name||'').trim().toLowerCase()===iN);if(sc)E.push('<b>Instructor is also a trainee</b>: '+esc(sc.name)+' cannot be both the instructor and a trainee.')}
+ {const iN=String(d.instructor).trim().toLowerCase(),sc=(S().get('crew')||[]).find(c=>d.traineeIds.includes(c.id)&&String(c.name||'').trim().toLowerCase()===iN);if(sc)E.push('<b>Instructor is also a trainee</b>: <span data-pl-literal>'+esc(sc.name)+'</span> cannot be both the instructor and a trainee.')}
  if(d.kind==='Flight'&&!(d.flight&&(+d.flight.hours>0||+d.flight.sectors>0||d.flight.amount>0)))E.push('Enter the flight hours and/or sectors flown for this line training.');
  if(mins(d.end)<=mins(d.start))E.push('End time must be after the start time.');
  if(d.kind==='Flight'){}else if(!r)E.push(`Room "${esc(d.room)}" no longer exists in Facilities — pick another room.`);
- else{if(r.override==='Maintenance')E.push(`<b>${esc(r.name)}</b> is under <b>Maintenance</b>${r.note?' ('+esc(r.note)+')':''} — choose another room or clear the override in Settings.`);
-  if(!r.external&&n>r.capacity)W.push(`${n} trainees exceed ${esc(r.name)} capacity (${r.capacity}).`)}
+ else{if(r.override==='Maintenance')E.push(`<b data-pl-literal>${esc(r.name)}</b> is under <b>Maintenance</b>${r.note?' (<span data-pl-literal>'+esc(r.note)+'</span>)':''} — choose another room or clear the override in Settings.`);
+  if(!r.external&&n>r.capacity)W.push(`${n} trainees exceed <span data-pl-literal>${esc(r.name)}</span> capacity (${r.capacity}).`)}
  if(mins(d.end)>mins(d.start)){
   others.filter(o=>d.kind!=='Flight'&&o.kind!=='Flight'&&o.room===d.room&&!(r&&r.external)&&ovl(d,o)).forEach(o=>E.push(`<b>Room clash</b>: ${esc(d.room)} is booked ${o.start}–${o.end} for “${esc(o.course)}”.`));
   others.filter(o=>same(o.instructor,d.instructor)&&!/^provider instructor/i.test(d.instructor)&&ovl(d,o)).forEach(o=>E.push(`<b>Instructor clash</b>: ${esc(d.instructor)} teaches “${esc(o.course)}” ${o.start}–${o.end} (${esc(o.room)}).`));
@@ -2105,14 +2266,14 @@ function simRules(d,r,n,E,W,selfId){if(d.kind!=='Sim')return;
  const st=S().get('settings')||{},seats=(r&&r.capacity>0)?r.capacity:(+st.simSeats||4),tr=d.traineeIds.map(i=>S().find('crew',i)).filter(Boolean);
  if(!tr.length&&!(+d.trainees>0))E.push('Simulator sessions need at least one trainee.');
  if(n>seats)E.push(`<b>Simulator seats</b>: ${n} trainees exceed the ${seats} seat(s) for ${esc(d.room)}.`);
- tr.filter(c=>c.group!=='Flight').forEach(c=>E.push(`${esc(c.name)} is cabin crew — simulator sessions are for flight crew.`));
+ tr.filter(c=>c.group!=='Flight').forEach(c=>E.push(`<span data-pl-literal>${esc(c.name)}</span> is cabin crew — simulator sessions are for flight crew.`));
  const fl=[...new Set(tr.map(c=>c.fleet))];if(fl.length>1)W.push('Trainees are on different fleets ('+fl.join(', ')+') — one simulator type per session.');
  const cf=/a320/i.test(d.course)?'A320':/a330/i.test(d.course)?'A330':'';if(cf&&tr.some(c=>c.fleet!==cf))W.push(`Course is ${cf} but some trainees are on another fleet.`);
- if(r&&!(r.external&&/simulator/i.test(r.type||'')))W.push(`${esc(d.room)} is not listed as a simulator centre.`);
+ if(r&&!(r.external&&/simulator/i.test(r.type||'')))W.push(`<span data-pl-literal>${esc(d.room)}</span> is not listed as a simulator centre.`);
  if(mins(d.end)>mins(d.start)&&mins(d.end)-mins(d.start)>240)W.push('Simulator block is longer than 4 hours.');
  const f=(S().get('fss')||[]).find(x=>x.name===d.room),lead=(f&&+f.leadDays)||+st.fssLead||75,dd=D.daysTo(d.date);
- if(d.status==='Requested'&&r&&r.external&&dd>=0&&dd<lead)W.push(`Inside the FSS lead time (${lead} days) — ${esc(d.room)} may not be able to confirm (${dd} day(s) away).`);
- if(mins(d.end)>mins(d.start))sess().filter(o=>o.id!==selfId&&o.kind==='Sim'&&o.room===d.room&&ovl(d,o)).forEach(o=>W.push(`Another simulator session at ${esc(d.room)} overlaps (${o.start}–${o.end}, “${esc(o.course)}”) — fine only if the provider has a second device.`))}
+ if(d.status==='Requested'&&r&&r.external&&dd>=0&&dd<lead)W.push(`Inside the FSS lead time (${lead} days) — <span data-pl-literal>${esc(d.room)}</span> may not be able to confirm (${dd} day(s) away).`);
+ if(mins(d.end)>mins(d.start))sess().filter(o=>o.id!==selfId&&o.kind==='Sim'&&o.room===d.room&&ovl(d,o)).forEach(o=>W.push(`Another simulator session at <span data-pl-literal>${esc(d.room)}</span> overlaps (${o.start}–${o.end}, “<span data-pl-literal>${esc(o.course)}</span>”) — fine only if the provider has a second device.`))}
 const flags=s=>{const c=check({...s,traineeIds:ids(s)},s.id).E,r=roomOf(s.room),f=[];
  if(r&&r.override==='Maintenance')f.push('Room in maintenance');if(c.some(x=>x.includes('Room clash')))f.push('Room clash');if(c.some(x=>x.includes('Instructor clash')))f.push('Instructor clash');return f};
 
@@ -2128,7 +2289,7 @@ function bar(){const rl=rooms(),dd=rngDays(),we=dd[dd.length-1],jv=(D.today()>=d
  $('#plBar').innerHTML=`<div class="pl-cmd">
   <div class="pl-hd-row">
    <div class="pl-title"><i data-lucide="calendar-days" class="ico"></i><div><h3>Training Planner</h3><small>${view==='week'?lbl:'Session Schedule'} · ${allVis.length} session(s)${clCnt?' · <span class="pl-clsh-txt">'+clCnt+' conflict(s)</span>':''}</small></div></div>
-   <div class="pl-acts">
+   <div class="pl-acts"><button type="button" class="btn btn-tonal pl-lang" data-pl-lang aria-label="Switch language to Arabic">${plannerLocale==='ar'?'English':'العربية'}</button>
     <button type="button" class="btn btn-primary pl-cta" data-add="${addD0}"><i data-lucide="plus" class="ico"></i>Schedule Session</button>
     <div class="pl-menu-wrap">
      <button type="button" class="btn btn-tonal" id="plMenuBtn" data-plmenu="1"><i data-lucide="printer" class="ico"></i>Print &amp; Forms ▾</button>
@@ -2149,28 +2310,29 @@ function bar(){const rl=rooms(),dd=rngDays(),we=dd[dd.length-1],jv=(D.today()>=d
    <select class="in pl-rooms" id="plRoom"><option value="">All rooms &amp; venues</option>${rl.map(r=>`<option ${fRoom===r.name?'selected':''}>${esc(r.name)}</option>`).join('')}</select>
    ${clCnt||window.__plClashOnly?`<button type="button" class="chip ${window.__plClashOnly?'on':''}" data-plclsh="1">⚠ Conflicts (${clCnt})</button>`:''}
   </div>
- </div>`;lucide.createIcons()}
+ </div>`;lucide.createIcons();syncPlannerTab();applyLocale(root())}
 function visible(){const q=Q.trim().toLowerCase();return sess().filter(s=>(!fRoom||s.room===fRoom)&&(!window.__plClashOnly||flags(s).length>0)&&(!q||[s.course,s.instructor,s.room,...ids(s).map(cname)].join(' ').toLowerCase().includes(q)))
  .sort((a,b)=>(a.date+a.start<b.date+b.start?-1:1))}
 function evH(s,day){const f=flags(s),n=ids(s).length||s.trainees||0,r=roomOf(s.room);
- return`<div class="pl-ev ${f.length?'bad':''}${YSpan.n(s)>1?' ys-mdy '+(day===s.date?'f':day===YSpan.end(s)?'l':'m'):''}" style="--c:${rcol(s.room)}" data-view="${s.id}">${YSpan.n(s)>1?`<span class="ys-day">Day ${YSpan.idx(s,day||s.date)}/${YSpan.n(s)}</span>`:''}<b>${esc(s.start)}–${esc(s.end)} · ${esc(s.course)}</b><small>${esc(s.room)} · ${esc(s.instructor)}</small><small class="pl-trn" data-trn="${s.id}">${n} trainee${n===1?'':'s'}${r&&!r.external?' / cap '+r.capacity:''}${ids(s).length?'':' (names not assigned)'}</small>${s.kind==='Sim'?`<span class="bdg a">SIM${s.status==='Requested'?' · requested':''}</span> `:''}${f.map(x=>`<span class="bdg r">${x}</span> `).join('')}<span class="pl-ea"><button class="ic" data-del="${s.id}" title="Delete session"><i data-lucide="trash-2" class="ico"></i></button><button class="ic" data-edit="${s.id}" title="Edit session"><i data-lucide="pen" class="ico"></i></button></span></div>`}
+ return`<div class="pl-ev ${f.length?'bad':''}${YSpan.n(s)>1?' ys-mdy '+(day===s.date?'f':day===YSpan.end(s)?'l':'m'):''}" style="--c:${rcol(s.room)}" data-view="${s.id}">${YSpan.n(s)>1?`<span class="ys-day">Day ${YSpan.idx(s,day||s.date)}/${YSpan.n(s)}</span>`:''}<b>${esc(s.start)}–${esc(s.end)} · <span data-pl-literal>${esc(s.course)}</span></b><small><span data-pl-literal>${esc(s.room)} · ${esc(s.instructor)}</span></small><small class="pl-trn" data-trn="${s.id}">${n} trainee${n===1?'':'s'}${r&&!r.external?' / cap '+r.capacity:''}${ids(s).length?'':' (names not assigned)'}</small>${s.kind==='Sim'?`<span class="bdg a">SIM${s.status==='Requested'?' · requested':''}</span> `:''}${f.map(x=>`<span class="bdg r">${x}</span> `).join('')}<span class="pl-ea"><button class="ic" data-del="${s.id}" title="Delete session"><i data-lucide="trash-2" class="ico"></i></button><button class="ic" data-edit="${s.id}" title="Edit session"><i data-lucide="pen" class="ico"></i></button></span></div>`}
 function body(){const list=visible(),T0=D.today();let h='';
  if(view==='week'){const wk=rngDays(),mo=ws.slice(0,7);
-  h=`<div class="pl-wk pl-v-${vm}">${vm==='month'?['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<div class="pl-wdn">${x}</div>`).join(''):''}${wk.map(d=>{const l=list.filter(s=>YSpan.covers(s,d));return`<div class="pl-day ${d===T0?'today':''}${vm==='month'&&d.slice(0,7)!==mo?' pl-out':''}"><div class="pl-dh"><span>${vm==='month'?dt(d).getDate():fD(d,{weekday:'short',day:'2-digit',month:'short'})}</span><button data-add="${d}" title="Add session on this day">+</button></div><div class="pl-ds">${l.map(s=>vm==='month'?`<div class="pl-mev" data-view="${s.id}" style="--c:${rcol(s.room)}">${esc(s.start)} ${esc(s.course)}</div>`:evH(s,d)).join('')||(vm==='month'?'':'<div class="pl-none">No sessions</div>')}</div></div>`}).join('')}</div>
-  <div class="pl-leg">${rooms().map(r=>`<span><i style="background:${rcol(r.name)}"></i>${esc(r.name)}${r.override==='Maintenance'?' (maintenance)':''}</span>`).join('')}<span><i style="background:#D71920;opacity:.35"></i>Red card = clash / maintenance</span></div>`}
+  h=`<div class="pl-wk pl-v-${vm}">${vm==='month'?(plannerLocale==='ar'?['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت']:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']).map(x=>`<div class="pl-wdn">${x}</div>`).join(''):''}${wk.map(d=>{const l=list.filter(s=>YSpan.covers(s,d));return`<div class="pl-day ${d===T0?'today':''}${vm==='month'&&d.slice(0,7)!==mo?' pl-out':''}"><div class="pl-dh"><span>${vm==='month'?dt(d).getDate():fD(d,{weekday:'short',day:'2-digit',month:'short'})}</span><button data-add="${d}" title="Add session on this day">+</button></div><div class="pl-ds">${l.map(s=>vm==='month'?`<div class="pl-mev" data-view="${s.id}" style="--c:${rcol(s.room)}">${esc(s.start)} <span data-pl-literal>${esc(s.course)}</span></div>`:evH(s,d)).join('')||(vm==='month'?'':'<div class="pl-none">No sessions</div>')}</div></div>`}).join('')}</div>
+  <div class="pl-leg">${rooms().map(r=>`<span><i style="background:${rcol(r.name)}"></i><span data-pl-literal>${esc(r.name)}</span>${r.override==='Maintenance'?' (maintenance)':''}</span>`).join('')}<span><i style="background:#D71920;opacity:.35"></i>Red card = clash / maintenance</span></div>`}
  else{const l=list.filter(s=>rng==='all'||(rng==='upcoming'?s.date>=T0:s.date<T0));if(rng==='past')l.reverse();
   h=`<div style="overflow:auto"><table class="ora pl-list"><tr><th>Date</th><th>Time</th><th>Course</th><th>Room</th><th>Instructor</th><th>Trainees</th><th>Status</th><th></th></tr>`+
-  l.map(s=>{const f=flags(s),n=ids(s).length||s.trainees||0;return`<tr data-view="${s.id}"><td>${fD(s.date)}${YSpan.n(s)>1?' → '+fD(YSpan.end(s))+' <span class="bdg a">'+YSpan.n(s)+' d</span>':''}</td><td>${esc(s.start)}–${esc(s.end)}</td><td><b>${esc(s.course)}</b>${s.kind==='Sim'?` <span class="bdg a">SIM${s.status==='Requested'?' · requested':''}</span>`:''}</td><td>${esc(s.room)}</td><td>${esc(s.instructor)}</td>
+  l.map(s=>{const f=flags(s),n=ids(s).length||s.trainees||0;return`<tr data-view="${s.id}"><td>${fD(s.date)}${YSpan.n(s)>1?' → '+fD(YSpan.end(s))+' <span class="bdg a">'+YSpan.n(s)+' d</span>':''}</td><td>${esc(s.start)}–${esc(s.end)}</td><td><b data-pl-literal>${esc(s.course)}</b>${s.kind==='Sim'?` <span class="bdg a">SIM${s.status==='Requested'?' · requested':''}</span>`:''}</td><td data-pl-literal>${esc(s.room)}</td><td data-pl-literal>${esc(s.instructor)}</td>
    <td class="pl-trn" data-trn="${s.id}">${n}${ids(s).length?'':' <small>(count only)</small>'}</td><td>${f.length?f.map(x=>`<span class="bdg r">${x}</span>`).join(' '):'<span class="bdg g">OK</span>'}</td>
    <td class="pl-act"><button class="ic" data-del="${s.id}" title="Delete session"><i data-lucide="trash-2" class="ico"></i></button><button class="ic" data-edit="${s.id}" title="Edit session"><i data-lucide="pen" class="ico"></i></button></td></tr>`}).join('')+(l.length?'':'<tr><td colspan="8">No sessions in this view.</td></tr>')+'</table></div>'}
  $('#plBody').innerHTML=h+(window.YLine?YLine.rollHtml():'');lucide.createIcons()}
 function onClick(e){const t=e.target,g=a=>t.closest('['+a+']');let x;
+ if(x=g('data-pl-lang')){setLocale(plannerLocale==='ar'?'en':'ar');return}
  if(x=g('data-del')){e.stopPropagation();return del(x.dataset.del)}
  if(x=g('data-edit'))return form(x.dataset.edit);
- if(x=g('data-view'))return window.YPlanPrint?YPlanPrint.view(x.dataset.view,{planner:true}):form(x.dataset.view);
+ if(x=g('data-view'))return window.YPlanPrint?plannerDialog(()=>YPlanPrint.view(x.dataset.view,{planner:true})):form(x.dataset.view);
  if(g('data-sim'))return form(null,undefined,{kind:'Sim'});
- if(g('data-prog'))return window.YPlanPrint?YPlanPrint.program():T('Print module not loaded');
- if(g('data-iplan'))return window.YPlanPrint&&YPlanPrint.instrPlan?YPlanPrint.instrPlan():T('Print module not loaded');
+ if(g('data-prog'))return window.YPlanPrint?plannerDialog(()=>YPlanPrint.program()):T('Print module not loaded');
+ if(g('data-iplan'))return window.YPlanPrint&&YPlanPrint.instrPlan?plannerDialog(()=>YPlanPrint.instrPlan()):T('Print module not loaded');
  if(x=g('data-add'))return form(null,x.dataset.add);
  if(x=g('data-v')){view=x.dataset.v;return mount(1)}
  if(x=g('data-rng')){rng=x.dataset.rng;return mount(1)}
@@ -2179,12 +2341,12 @@ function onClick(e){const t=e.target,g=a=>t.closest('['+a+']');let x;
 
 /* ---------- add / edit form ---------- */
 window.YPlannerOpen=pre=>form(null,pre&&pre.date,pre);window.YPlannerApi={check,rooms,roomOf,flags,edit:(id,ov)=>form(id,undefined,ov?{override:ov}:undefined),del};
-function modal(h){const m=document.createElement('div');m.className='mo';m.innerHTML=`<div class="md">${h}</div>`;$('#modal-root').appendChild(m);
+function modal(h){const m=document.createElement('div');m.className='mo planner-modal';m.innerHTML=`<div class="md">${h}</div>`;localeButton(m);$('#modal-root').appendChild(m);applyLocale(m);
  m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-x]'))m.remove()});lucide.createIcons();return m}
-function roomOptsH(kind,cur){if(kind==='Flight')return'<option value="Yemenia flight">Yemenia flight (line training)</option>';const R=rooms(),isSim=r=>r.external&&/simulator/i.test(r.type||''),opt=r=>`<option value="${esc(r.name)}"${r.name===cur?' selected':''}>${esc(r.name)}${r.external?(r.capacity?' (cap '+r.capacity+')':''):' (cap '+r.capacity+')'}${r.override==='Maintenance'?' — MAINTENANCE':''}</option>`,
+function roomOptsH(kind,cur){if(kind==='Flight')return'<option value="Yemenia flight">Yemenia flight (line training)</option>';const R=rooms(),isSim=r=>r.external&&/simulator/i.test(r.type||''),cap=plannerLocale==='ar'?'السعة':'cap',maint=plannerLocale==='ar'?'صيانة':'MAINTENANCE',opt=r=>`<option data-pl-literal value="${esc(r.name)}"${r.name===cur?' selected':''}>${esc(r.name)}${r.external?(r.capacity?' ('+cap+' '+r.capacity+')':''):' ('+cap+' '+r.capacity+')'}${r.override==='Maintenance'?' — '+maint:''}</option>`,
  sv=R.filter(isSim),ov=R.filter(r=>r.external&&!isSim(r)),ad=R.filter(r=>!r.external),grp=(l,a)=>a.length?`<optgroup label="${l}">${a.map(opt).join('')}</optgroup>`:'';
  let h=kind==='Sim'?grp('Simulator centres (external)',sv)+grp('Other external venues',ov)+grp('Aden rooms',ad):grp('Aden training rooms',ad)+grp('External venues',sv.concat(ov));
- if(cur&&!roomOf(cur))h+=`<option selected>${esc(cur)}</option>`;return h}
+ if(cur&&!roomOf(cur))h+=`<option data-pl-literal selected>${esc(cur)}</option>`;return h}
 function form(id,date,pre){const old=id?S().find('sessions',id):null;if(id&&!old)return;
  const act=active(),actIds=new Set(act.map(c=>c.id)),dropped=old?ids(old).filter(i=>!actIds.has(i)):[];
  const d=old?{...old,traineeIds:ids(old).filter(i=>actIds.has(i)),headcount:ids(old).length?'':old.trainees}:{date:date||D.today(),start:'09:00',end:'12:00',course:'',room:(rooms().find(r=>r.override!=='Maintenance')||{}).name||'',instructor:'',traineeIds:[],headcount:''};
@@ -2200,7 +2362,7 @@ function form(id,date,pre){const old=id?S().find('sessions',id):null;if(id&&!old
   <label class="lb">Session type<select class="in" id="fK"><option value="Class"${d.kind==='Class'?' selected':''}>Classroom / ground</option><option value="Sim"${d.kind==='Sim'?' selected':''}>Simulator (FSS)</option><option value="Flight"${d.kind==='Flight'?' selected':''}>Flight training (Yemenia flights)</option></select></label>
   <div class="span2 pl-f" id="fFl" style="display:none"><label class="lb">Yemenia flight no.<input class="in" id="fFn" value="${esc((d.flight||{}).flights||'')}" placeholder="e.g. IY 601"></label><label class="lb">Sector<input class="in" id="fFs" value="${esc((d.flight||{}).sector||'')}" placeholder="e.g. ADE–CAI"></label><label class="lb">Flight hours<input type="number" min="0" step="0.1" class="in" id="fFh" value="${(d.flight||{}).hours??((d.flight||{}).unit==='sectors'?'':(d.flight||{}).amount||'')}"></label><label class="lb">Sectors flown<input type="number" min="0" step="1" class="in" id="fFx" value="${(d.flight||{}).sectors??((d.flight||{}).unit==='sectors'?(d.flight||{}).amount||'':'')}"></label><small class="span2" style="color:var(--mut)">Line training is flown on scheduled Yemenia flights (no room needed). Instructor field = instructor / LTC. Hours and sectors roll up toward the course targets below the calendar.</small></div>
   <label class="lb" id="fTw"${d.kind==='Sim'?'':' style="display:none"'}>Booking status<select class="in" id="fT"><option${d.status==='Requested'?' selected':''}>Requested</option><option${d.status==='Confirmed'?' selected':''}>Confirmed</option></select></label>
-  <label class="lb span2">Course<select class="in" id="fC"><option value="">Select a course…</option>${[...new Set([...courses,...(d.course&&!courses.includes(d.course)?[d.course]:[])])].map(c=>`<option value="${esc(c)}" ${c===d.course?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
+  <label class="lb span2">Course<select class="in" id="fC"><option value="">Select a course…</option>${[...new Set([...courses,...(d.course&&!courses.includes(d.course)?[d.course]:[])])].map(c=>`<option data-pl-literal value="${esc(c)}" ${c===d.course?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
   <label class="lb">Date<input type="date" class="in" id="fD" value="${d.date}"></label>
   <label class="lb">Start<input type="time" class="in" id="fS" value="${d.start}"></label>
   <label class="lb">End<input type="time" class="in" id="fE" value="${d.end}"></label>
@@ -2223,17 +2385,17 @@ function form(id,date,pre){const old=id?S().find('sessions',id):null;if(id&&!old
  const timRender=()=>{const k=g('#fK').value,bx=g('#fTim');if(k==='Sim'){tm.f=Math.max(0,dur()-tm.b-tm.d);bx.innerHTML=`<div class="sh">Session timing breakdown</div><div class="pl-tg"><label class="lb">Briefing (min)<input type="number" min="0" step="5" class="in" id="fTb" value="${tm.b}"></label><label class="lb">Simulator flight (min)<input type="number" min="0" step="5" class="in" id="fTf" value="${tm.f}"></label><label class="lb">Debriefing (min)<input type="number" min="0" step="5" class="in" id="fTd" value="${tm.d}"></label><div class="lb">Total<div id="fTt" style="padding-top:9px"><b>${hm(dur())}</b></div></div></div><small style="color:var(--mut)">Change a time and the end time follows; change start/end and the simulator flight time adjusts.</small>`}else bx.innerHTML=`<div class="sh">Session timing</div><div>Class time: <b id="fTc">${hm(dur())}</b> <small style="color:var(--mut)">(start–end)</small></div>`};
  const timSync=(src)=>{if(g('#fK').value==='Sim'){if(src==='se'){tm.f=Math.max(0,dur()-tm.b-tm.d)}const f=g('#fTf');if(f)f.value=tm.f;const t=g('#fTt');if(t)t.innerHTML='<b>'+hm(dur())+'</b>'}else{const c=g('#fTc');if(c)c.textContent=hm(dur())}};
  m.addEventListener('input',e=>{const i=e.target.id;if(i==='fTb'||i==='fTf'||i==='fTd'){tm[i==='fTb'?'b':i==='fTf'?'f':'d']=Math.max(0,parseInt(e.target.value,10)||0);const tot=tm.b+tm.f+tm.d,st=mins(g('#fS').value),en=Math.min(1439,st+tot);if(tot>0&&g('#fS').value){g('#fE').value=String(Math.floor(en/60)).padStart(2,'0')+':'+String(en%60).padStart(2,'0');g('#fE').dispatchEvent(new Event('input',{bubbles:true}))}timSync('t')}else if(i==='fS'||i==='fE')timSync('se')});
- const iFill=strict=>{const s=g('#fIsel');if(!s||!window.YInstructors)return;try{s.innerHTML=YInstructors.options(g('#fC').value,{id:id,date:g('#fD').value,start:g('#fS').value,end:g('#fE').value,current:g('#fI').value.trim(),kind:g('#fK').value,exclude:[...sel]});const cu=g('#fI').value.trim();if(cu&&![...s.options].some(o=>o.value===cu&&o.value))g('#fI').style.display='';
+ const iFill=strict=>{const s=g('#fIsel');if(!s||!window.YInstructors)return;try{s.innerHTML=YInstructors.options(g('#fC').value,{id:id,date:g('#fD').value,start:g('#fS').value,end:g('#fE').value,current:g('#fI').value.trim(),kind:g('#fK').value,exclude:[...sel]});[...s.options].filter(o=>o.value).forEach(o=>o.dataset.plLiteral='');const cu=g('#fI').value.trim();if(cu&&![...s.options].some(o=>o.value===cu&&o.value))g('#fI').style.display='';
   if(strict&&cu&&!/^provider instructor/i.test(cu)){const lc=cu.toLowerCase(),ic=(S().get('crew')||[]).find(c=>{const n=String(c.name||'').trim().toLowerCase();return n&&(lc===n||lc.endsWith(' '+n))});
    if(ic&&!YInstructors.suggest(g('#fC').value,{kind:g('#fK').value,exclude:[...sel]}).groups[0][1].some(x=>x.v.toLowerCase().includes(String(ic.name).trim().toLowerCase()))){g('#fI').value='';g('#fIsel').value='';g('#fI').dispatchEvent(new Event('input',{bubbles:true}));T('Instructor '+ic.name+' is not qualified / available for this subject — cleared')}}}catch(x){console.error(x)}};
  m.addEventListener('input',e=>{if(['fC','fD','fS','fE','fI'].includes(e.target.id))iFill(e.target.id==='fC');if(e.target.id==='fC'&&window.YCrewGroup)people()});
  g('#fIov').addEventListener('click',e=>{e.preventDefault();g('#fI').style.display='';g('#fI').focus()});
  g('#fIsel').addEventListener('change',e=>{if(e.target.value){g('#fI').value=e.target.value;g('#fI').dispatchEvent(new Event('input',{bubbles:true}))}else g('#fI').focus()});iFill();
  function cOpts(){const fc=g('#fC');if(!fc||!window.YCrewGroup)return;const cs=[...sel].map(i=>act.find(x=>x.id===i)).filter(Boolean),cu=fc.value,L=S().get('courses').map(c=>c.name).filter(n=>n===cu||!cs.length||cs.every(c=>YCrewGroup.targets(n,c))),sg=L.join('|')+'#'+cu;
-  if(fc._sg===sg)return;fc._sg=sg;fc.innerHTML='<option value="">Select a course…</option>'+[...new Set(L.concat(cu&&!L.includes(cu)?[cu]:[]))].map(n=>`<option value="${esc(n)}"${n===cu?' selected':''}>${esc(n)}</option>`).join('')}
+  if(fc._sg===sg)return;fc._sg=sg;fc.innerHTML='<option value="">Select a course…</option>'+[...new Set(L.concat(cu&&!L.includes(cu)?[cu]:[]))].map(n=>`<option data-pl-literal value="${esc(n)}"${n===cu?' selected':''}>${esc(n)}</option>`).join('')}
  function people(){cOpts();const ic=instCrewId();if(ic&&sel.has(ic)){sel.delete(ic);T('Instructor removed from the trainee list — an instructor cannot also be a trainee')}const b=busy(),q=tq.trim().toLowerCase(),na=c=>window.YCrewGroup&&!YCrewGroup.targets(g('#fC').value,c);
   const simM=g('#fK').value==='Sim',cf=/a320/i.test(g('#fC').value)?'A320':/a330/i.test(g('#fC').value)?'A330':'',l=act.filter(c=>c.id!==ic&&(sel.has(c.id)||!na(c))&&(!q||(c.name+' '+c.staffId+' '+c.rank).toLowerCase().includes(q))&&(!tf||[c.group,c.fleet].includes(tf))&&(!simM||(c.group==='Flight'&&(!cf||c.fleet===cf)))).sort((a,b)=>(na(a)-na(b))||(a.name<b.name?-1:1));
-  g('#tL').innerHTML=l.map(c=>{const bz=b[c.id]&&!sel.has(c.id);return`<label class="pl-tri ${bz?'dis':''}"><input type="checkbox" data-c="${c.id}" ${sel.has(c.id)?'checked':''} ${bz?'disabled':''}><span><b>${esc(c.name)}</b> <small>${esc(c.rank)} · ${esc(c.fleet)} · ${esc(c.staffId)}</small></span>${na(c)?'<span class="bdg">not target group</span>':''}${b[c.id]?`<span class="bdg a">Busy: ${esc(b[c.id])}</span>`:''}</label>`}).join('')||'<div class="pl-tri">No active crew match.</div>';
+  g('#tL').innerHTML=l.map(c=>{const bz=b[c.id]&&!sel.has(c.id);return`<label class="pl-tri ${bz?'dis':''}"><input type="checkbox" data-c="${c.id}" ${sel.has(c.id)?'checked':''} ${bz?'disabled':''}><span data-pl-literal><b>${esc(c.name)}</b> <small>${esc(c.rank)} · ${esc(c.fleet)} · ${esc(c.staffId)}</small></span>${na(c)?'<span class="bdg">not target group</span>':''}${b[c.id]?`<span class="bdg a">Busy: <span data-pl-literal>${esc(b[c.id])}</span></span>`:''}</label>`}).join('')||'<div class="pl-tri">No active crew match.</div>';
   g('#tL')._shown=l.filter(c=>!b[c.id]&&!na(c)).map(c=>c.id)}
  function upd(){const c=cur(),r=check(c,id),n=c.traineeIds.length,rm=roomOf(c.room);
   try{if(window.YInstructors&&c.instructor&&!/^provider instructor/i.test(c.instructor)&&c.course){const q=YInstructors.suggest(c.course,{kind:c.kind}).groups[0][1];if(!q.some(x=>x.v===c.instructor))r.W.push(`Instructor <b>${esc(c.instructor)}</b> is not on the qualified list for this course (no valid matching authorization in Crew Records).`)}}catch(x){console.error(x)}
@@ -2254,12 +2416,12 @@ function form(id,date,pre){const old=id?S().find('sessions',id):null;if(id&&!old
  m.addEventListener('input',e=>{const i=e.target.id,hf=n=>String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(n%60).padStart(2,'0');if(i==='fS'||i==='fDm'){const st=g('#fS').value,dm=parseInt(g('#fDm').value,10);if(st&&dm>0){g('#fE').value=hf(Math.min(1439,mins(st)+dm));g('#fE').dispatchEvent(new Event('input',{bubbles:true}))}}else if(i==='fE'){const dd=dur();g('#fDm').value=dd>0?dd:''}});g('#fT').addEventListener('change',()=>upd());
  g('#tAll').onclick=()=>{(g('#tL')._shown||[]).forEach(i=>sel.add(i));people();upd()};g('#tNone').onclick=()=>{sel.clear();people();upd()};
  if(old)g('#fDel').onclick=()=>{m.remove();del(id)};
- if(old)g('#fForms').onclick=()=>{m.remove();window.YSessForms?YSessForms.open(id):T('Forms module not loaded')};
- if(old)g('#fView').onclick=()=>{window.YPlanPrint?YPlanPrint.view(id):T('Print module not loaded')};
+ if(old)g('#fForms').onclick=()=>{m.remove();window.YSessForms?plannerDialog(()=>YSessForms.open(id)):T('Forms module not loaded')};
+ if(old)g('#fView').onclick=()=>{window.YPlanPrint?plannerDialog(()=>YPlanPrint.view(id)):T('Print module not loaded')};
  g('#fSave').onclick=function(e){if(e){e.preventDefault();e.stopPropagation()}const b=this;if(b.dataset.busy)return;b.dataset.busy='1';const c=cur(),lbl=b.textContent,n0=sess().length;b.disabled=true;b.textContent='Saving…';let ok=false;
   try{save(old,c);ok=true}catch(x){console.error('session save',x);ok=!old&&sess().length>n0;T(ok?'Session saved (display refresh issue: '+x.message+')':'Could not save the session: '+(x&&x.message||x))}
   if(ok)m.remove();else{b.dataset.busy='';b.disabled=false;b.textContent=lbl}};
- people();upd()}
+ people();upd();applyLocale(m)}
 function save(old,c){const n=c.traineeIds.length||c.trainees,rec={date:c.date,endDate:c.endDate,days:c.days,start:c.start,end:c.end,room:c.room,course:c.course,instructor:c.instructor,trainees:n,traineeIds:c.traineeIds,kind:c.kind==='Sim'?'Sim':c.kind==='Flight'?'Flight':'Class',flight:c.kind==='Flight'?c.flight:undefined,status:c.kind==='Sim'?(c.status||'Requested'):undefined,timing:c.timing};rec.title=title(rec);
  if(!old){const nr=S().add('sessions',rec);T('Session added');try{window.YTasks&&YTasks.sessionSaved(nr,true)}catch(e){console.error(e)}try{window.YProximityMerge&&YProximityMerge.offer(nr)}catch(e){console.error('merge chooser',e)}}
  else{const live=S().find('sessions',old.id),b=[],a=[];
@@ -2271,7 +2433,7 @@ function save(old,c){const n=c.traineeIds.length||c.trainees,rec={date:c.date,en
   if(b.length){S().log('sessions','UPDATE '+rec.title,b.join('; '),a.join('; '));T('Session updated')}else{S().log('sessions','UPDATE '+rec.title,'no field changes','saved');T('No changes')}try{window.YTasks&&YTasks.sessionSaved(live,false)}catch(e){console.error(e)}}
  try{refresh()}catch(x){console.error('refresh',x)}}
 function del(id){const s=S().find('sessions',id);if(!s)return;
- const m=modal(`<div class="hd"><h3>Delete session</h3></div><div class="bd">Delete <b>${esc(s.course)}</b> on ${fD(s.date)}, ${esc(s.start)}–${esc(s.end)} (${esc(s.room)})? This is written to the Audit Log.</div><div class="ft"><button class="btn btn-tonal" data-x>Cancel</button><button class="btn btn-primary" id="dY">Delete</button></div>`);
+ const m=modal(`<div class="hd"><h3>Delete session</h3></div><div class="bd">Delete <b data-pl-literal>${esc(s.course)}</b> on ${fD(s.date)}, ${esc(s.start)}–${esc(s.end)} (<span data-pl-literal>${esc(s.room)}</span>)? This is written to the Audit Log.</div><div class="ft"><button class="btn btn-tonal" data-x>Cancel</button><button class="btn btn-primary" id="dY">Delete</button></div>`);
  m.firstElementChild.classList.add('sm');m.querySelector('#dY').onclick=()=>{S().remove('sessions',id);m.remove();T('Session deleted');refresh()}}
 /* repaint planner + push to Dashboard (7-Day Summary, Live Room Status, Audit Log re-render from Store) */
 function refresh(){mount(1);document.dispatchEvent(new CustomEvent('yptrms:tab',{detail:'dashboard'}));try{document.dispatchEvent(new CustomEvent('yptrms:sessions-changed'))}catch(e){}}
@@ -2280,6 +2442,7 @@ function prep(){try{sess().forEach(s=>{if(!s.title)s.title=title(s);if(!Array.is
 document.addEventListener('yptrms:login',()=>{prep();mount()});
 document.addEventListener('yptrms:tab',e=>{if(e.detail==='planner'){prep();mount()}});
 window.YPlanner={refresh:mount};
+document.addEventListener('yptrms:login',()=>{if(root())applyLocale(root())});
 })();
 </script>
 <script id="y-proximity-merge">

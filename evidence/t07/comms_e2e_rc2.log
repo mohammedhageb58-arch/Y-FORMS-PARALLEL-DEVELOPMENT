@@ -1,0 +1,14 @@
+PASS CO-1 recipient list shows the three probe crew; the crew without contact is flagged
+PASS CO-2 nothing selected: sending is not offered
+PASS CO-3 recipient selected but no subject/message: sending is not enabled
+PASS CO-4 with subject and message, per-recipient Email/WhatsApp actions and bulk BCC are offered
+PASS CO-5 preview opens a message preview
+PASS CO-6 Email click builds a mailto link to the right recipient with encoded subject and body
+PASS CO-7 the recipient now shows "Confirm Email sent" (not yet recorded as sent)
+PASS CO-8 confirming records the send in the communications log and marks the row sent
+PASS CO-9 WhatsApp click builds a wa.me link with digits-only number
+PASS CO-10 Email all builds one mailto with both addresses in BCC (recipient without email excluded)
+PASS CO-11 a recipient with no email cannot produce a mailto link
+PASS CO-12 the sent log survives a reload
+PASS CO-13 no uncaught page errors
+TOTAL 13 pass 13 fail 0

@@ -1,0 +1,10 @@
+PASS SY-1 a visible sync status chip exists and reports a state
+PASS SY-2 a normal change is pushed to the (mocked) cloud and the pending flag clears
+PASS SY-3 a background (formerly skip-sync) write is no longer dropped: it shows as pending, then is pushed
+PASS SY-4 when the cloud rejects the write the status says retrying, the pending flag stays and local data is intact
+PASS SY-5 after the cloud recovers the retry delivers the queued change and clears the pending flag
+PASS SY-6 offline: the change is kept locally, the chip says it will sync when connected, nothing is lost
+PASS SY-7 back online the queued offline change is pushed automatically
+PASS SY-8 the pending marker is persisted in localStorage so it survives a reload
+PASS SY-ERR no uncaught page errors
+TOTAL 9 pass 0 fail

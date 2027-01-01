@@ -1,0 +1,24 @@
+PASS UF-1 typing in the search box keeps focus and caret in the box after every redraw (real keystrokes), and a search with no match shows an explicit empty message
+PASS UF-2 "Clear filters" restores the full list and the counter
+PASS UF-3 kind filter shows only fleet assignments and hides empty sections
+PASS UF-4 status filter "Ended only" combines with the kind filter (migrated records have no end date, so none match)
+PASS UF-5 search is case-insensitive and matches assignment values
+PASS UF-6 using search and filters writes nothing: stored data is byte-identical before and after
+PASS UF-7 training verification filter shows only records with that derived status
+PASS UF-8 category filter and search combine (course AND "beta")
+PASS UF-9 switching view resets filters and shows that view's own filter controls
+PASS UF-10 evidence search by document reference and status filter work with counts
+PASS UC-1 records render as collapsed compact cards (summary shows name, category and expiry with a status chip); details and actions are inside
+PASS UC-2 a card opens from the keyboard (Enter on the focused summary) and its actions become visible
+PASS UA-1 every visible input and select has an accessible name; tabs expose aria-selected, a single roving tab stop, a labelled tabpanel; the result counter is a polite live region
+PASS UA-2 no unnamed buttons in the Records view
+PASS UA-3 arrow, End and Home keys move between the Records views and keep keyboard focus on the selected tab
+PASS UA-4 with dir=rtl: ArrowRight moves to the previous tab (mirrored), the filter bar stays inside the viewport, no horizontal overflow, text aligns to the start edge (layout only; Arabic wording not reviewed)
+PASS UL-320 no horizontal overflow at 320px on the Records view with filter bar and cards
+PASS UL-390 no horizontal overflow at 390px on the Records view with filter bar and cards
+PASS UL-768 no horizontal overflow at 768px on the Records view with filter bar and cards
+PASS UL-1280 no horizontal overflow at 1280px on the Records view with filter bar and cards
+PASS UB-1 backend module, S3 rules and S4 hooks are byte-identical to the QA candidate sources (only the UI module differs)
+PASS UB-2 the QA candidate in the shared-repo clone still has the protected hash
+PASS UE-1 no page errors
+TOTAL 23 pass 0 fail

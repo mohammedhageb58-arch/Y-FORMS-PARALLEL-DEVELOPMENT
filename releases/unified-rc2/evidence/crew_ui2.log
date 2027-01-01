@@ -1,0 +1,37 @@
+PASS UI-ST-1 UI module has no key material, no airline names, and no control that sets VERIFIED directly on a training record
+PASS UI-ST-2 button labels avoid the baseline double-submit guard words
+PASS UI-SET-1 Settings shows "Crew and training records" with an empty aircraft-type list, the fixed ranks with counts and the migration status
+PASS UI-SET-2 the migration button (real click, confirmation accepted) derives records, reports the result, and leaves crew records unchanged
+PASS UI-AT-1 aircraft type: empty code is refused with a message; a valid type is stored (code upper-cased, fleet association from the registry) and listed
+PASS UI-AT-2 editing an aircraft type (real click) sets it inactive without creating a duplicate
+PASS UI-PR-1 crew profile has a "Records & Assignments" tab showing the identity strip and migrated assignment history with source labels
+PASS UI-AS-1 recording an aircraft-type assignment from the form works (active configured type offered) and appears in the history
+PASS UI-AS-2 a new fleet assignment ends the previous one, keeps it in history, and does not alter the crew record
+PASS UI-AS-3 the profile warns when the current assignment differs from the crew record and says records never change it
+PASS UI-AS-4 ending an assignment before its start date is refused with a visible message and changes nothing
+PASS UI-AS-5 ending an assignment with a valid date keeps the record (history preserved) and records the end date
+PASS UI-AS-6 editing an assignment through the form updates the note and shows a confirmation
+PASS UI-TR-1 recording training with an empty name is refused with a visible message
+PASS UI-TR-2 a valid training record is stored as MANUAL and RECORDED, and shown with the "Recorded" label
+PASS UI-TR-3 submitting the same training record again does not create a duplicate
+PASS UI-TR-4 an expiry date before the completion date is refused
+PASS UI-TR-5 the training form has no field to set verification: status cannot be chosen manually
+PASS UI-TR-6 editing a training record through the form stores the change
+PASS UI-EV-1 recording evidence without a document reference is refused
+PASS UI-EV-2 recording evidence links it to the training record and the derived status becomes "Evidence pending" (not verified)
+PASS UI-EV-3 the Evidence view shows status, dates and traceability to the training record, and the Verify and Reject controls for an administrator
+PASS UI-EV-4 administrator verification (confirmation accepted) makes the record Verified and records who verified it
+PASS UI-EV-5 missing (dangling) evidence is warned about without changing anything; rule-level evidence is labelled as such
+PASS UI-LY-1 no horizontal overflow at 390px on the Records tab
+PASS UI-LY-2 with dir=rtl the Records tab keeps its layout: no horizontal overflow and the form stays inside the viewport (layout check only; Arabic text not reviewed by a native reader)
+PASS UI-LY-3 no horizontal overflow at 1280px desktop width
+PASS UI-SID-1 editing a crew member to another member's Staff ID with different case and spaces is refused ("Staff ID already in use") and nothing is stored
+PASS UI-SID-2 Staff ID check normalises case and whitespace, ignores the member's own record, and treats empty as not taken
+PASS UI-SID-3 the import apply path and the edit path both carry the Staff ID hook in the built file
+PASS UI-SID-4 a duplicate that arrives by a path the form cannot guard (cloud merge, direct write) is reported by the diagnostics, case-insensitively, and nothing is merged or deleted automatically
+PASS UI-INT-1 integrity diagnostics (real click) list orphan assignments and dangling evidence, state that nothing was changed, and leave all records byte-identical
+PASS UI-PM-1 a read-only role sees the records but no add, edit, end or verify controls (application-level control only)
+PASS UI-PM-2 a manager (crew permission) can use the forms but cannot verify evidence
+PASS UI-TG-1 after all UI operations the Task Generator creates no duplicates and every pre-existing task keeps its id
+PASS UI-ER-1 no page errors during the UI scenarios
+TOTAL 36 pass 0 fail

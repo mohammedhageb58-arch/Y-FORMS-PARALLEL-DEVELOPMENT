@@ -1,0 +1,13 @@
+PASS CF-1 empty form is refused with the required-fields message; nothing stored
+PASS CF-2 create: crew record stored with the entered identity
+PASS CF-3 the new crew member is listed in the Crew Records table
+PASS CF-4 normalised duplicate Staff ID ("cf 001" vs "CF-001") is refused and nothing is added
+PASS CF-5 invalid passport number characters are refused
+PASS CF-6 DEF-012: a licence number without an expiry date blocks saving
+PASS CF-7 with the expiry added the record saves and keeps the credential
+PASS CF-8 DEF-009: the same licence number on another crew member is refused (case-insensitive)
+PASS CF-9 a unique licence number saves
+PASS CF-10 edit: changed name and rank persist in the store
+PASS CF-11 all saved crew and credentials survive a page reload
+PASS CF-12 no uncaught page errors during the run
+TOTAL 12 pass 12 fail 0

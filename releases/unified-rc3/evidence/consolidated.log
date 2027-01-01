@@ -1,0 +1,4 @@
+PASS CO-1 no Google Fonts or any font/stylesheet request; the app starts offline without errors. Baseline cloud integrations still attempt requests at startup (recorded in the detail, not a font dependency)
+PASS CO-2 page loads and logs in without uncaught errors; S8 module, rules, crew and design-system modules are present
+PASS CO-9 no native browser dialog fired
+TOTAL 3 pass 0 fail

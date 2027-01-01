@@ -1,0 +1,23 @@
+PASS CF-1 empty form is refused with the required-fields message; nothing stored
+PASS CF-2 create: crew record stored with the entered identity
+PASS CF-3 the new crew member is listed in the Crew Records table
+PASS CF-4 normalised duplicate Staff ID ("cf 001" vs "CF-001") is refused and nothing is added
+PASS CF-5 invalid passport number characters are refused
+FAIL CF-6 DEF-012: a licence number without an expiry date blocks saving :: Saved Form Probe Dup — 1 row(s) without expiry skipped (a number needs an expiry date)
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+locator.fill: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('#pb [data-c="Licence Validity"][data-p="expiry"]')[22m
+
+    at cred (/home/claude/uni_tests/crew_form_e2e_suite.js:19:78)
+    at /home/claude/uni_tests/crew_form_e2e_suite.js:38:7 {
+  log: [
+    `  - waiting for locator('#pb [data-c="Licence Validity"][data-p="expiry"]')`
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.5

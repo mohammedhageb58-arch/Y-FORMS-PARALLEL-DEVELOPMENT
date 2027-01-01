@@ -9,6 +9,11 @@ import { SESSION_STATUSES } from '../../contracts/s5-training-planner.contract.t
 export const DEFAULT_NON_BLOCKING: readonly SessionStatus[] = ['Cancelled'];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+const isValidDate = (value: string) => {
+  if (!DATE_RE.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+};
 
 export function overlaps(a: TrainingSession, b: TrainingSession, nonBlocking: readonly SessionStatus[] = DEFAULT_NON_BLOCKING): boolean {
   if (a.date !== b.date || a.id === b.id) return false;
@@ -42,7 +47,7 @@ export function validateSession(c: TrainingSession, data: PlannerData, sessions:
   const errors: string[] = [];
   if (!c.className.trim()) errors.push('Class / session name is required.');
   if (!data.courses.some(x => x.id === c.courseId)) errors.push('Select a course.');
-  if (!DATE_RE.test(c.date) || Number.isNaN(Date.parse(c.date))) errors.push('A valid date is required.');
+  if (!isValidDate(c.date)) errors.push('A valid date is required.');
   if (!TIME_RE.test(c.start) || !TIME_RE.test(c.end)) errors.push('Valid start and end times are required.');
   else if (c.start >= c.end) errors.push('End time must be after start time (same-day sessions only).');
   if (!data.instructors.some(x => x.id === c.instructorId)) errors.push('Select an instructor.');
@@ -107,7 +112,7 @@ export function sanitizeStoredSessions(raw: unknown, data: PlannerData): Trainin
     if (!Array.isArray(s.traineeIds) || s.traineeIds.some(x => typeof x !== 'string')) return null;
     if (typeof s.courseId !== 'string' || typeof s.instructorId !== 'string' || typeof s.resourceId !== 'string') return null;
     if (typeof s.capacity !== 'number' || !SESSION_STATUSES.includes(s.status)) return null;
-    if (!DATE_RE.test(s.date) || !TIME_RE.test(s.start) || !TIME_RE.test(s.end)) return null;
+    if (!isValidDate(s.date) || !TIME_RE.test(s.start) || !TIME_RE.test(s.end)) return null;
     // referential + range checks (IDs exist in roster, capacity positive integer, times forward, no duplicate trainees)
     if (validateSession(s, data, []).errors.length) return null;
     seen.add(s.id); out.push(s);

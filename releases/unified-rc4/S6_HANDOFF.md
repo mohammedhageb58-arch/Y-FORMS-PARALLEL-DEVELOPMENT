@@ -82,6 +82,44 @@ Additional checks from the fix commit:
 - `releases/unified-rc4/source/src_v3/yf-s4-crew.js`
 - `releases/unified-rc4/tests/crew_suite.js`
 
+## Check against actual S6 acceptance criteria
+
+Source of criteria: `GEMINI_PROGRESS_LEDGER.json` on base commit `de9f707` (stage S6, items S6-01 to S6-05). PR #5 came from the isolated S6 task instruction "select one meaningful defect", so it addresses one concrete integrity defect. It does not claim acceptance of the full S6 stage.
+
+| Criterion | Ledger state | PR #5 contribution | Outstanding work |
+|---|---|---|---|
+| S6-01 Conflict quarantine and local storage resilience (DEF-001 equal-rev/status guard, DEF-005 corrupt backup, DEF-010 quota guard) | implemented 1.0, verified dev 1.0, independent 1.0, accepted 0.0 | None; separate area | Formal ChatGPT acceptance |
+| S6-02 DEF-014 non-blocking background push hook (retry backoff, status chip, offline queue) | implemented 1.0, verified 0.5, independent 0.5, accepted 0.0 | None | Live Firebase cloud sync, multi-tab contention, real two-device verification |
+| S6-03 WP-B first-sync reconciliation, Staff-ID duplicate hold, recovery snapshot and admin review queue | implemented 0.5, verified 0.5, independent 0.5, accepted 0.5 | None | Merge WP-B with WP-C REM2; fix DEF-WPB-AUTH-01 (`addLocal`/`mark` admin guard); live multi-device Firebase sync |
+| S6-04 MIG-0002 migration derivation, checksum, rollback reversal and `YCrew.integrity()` diagnostics | implemented 1.0, verified 1.0, independent 1.0, accepted 0.0 | Prevents a backdated assignment from creating `BAD_RANGE` history; adds `CR-AS-3` | Formal ChatGPT acceptance; align the unrelated `CR-ST-2` static check; historical corrupt assignments are not migrated |
+| S6-05 Crew import end-to-end pipeline and duplicate Staff ID rejection on import | implemented 0.0, verified 0.0, independent 0.0, accepted 0.0 | None | Build and test end-to-end import validation |
+
+### Completed implementation (this PR)
+
+- `YCrew.assign()` now refuses a backdated rank/fleet/base assignment that would close an open assignment before its start date.
+- Regression test `CR-AS-3` verifies that the second assignment is refused and no `BAD_RANGE` history is created.
+- Fix commit: `d42e43b453c1fbca9fb5fdb85475dfad2861a6bf`.
+
+### Verified functionality (this PR, rebuilt artifact)
+
+- Rebuilt integrated artifact SHA-256: `d5a179d5a9d5ef5256f33b1fa59c82b456aa77278456a0440b31e540e7d05f15`.
+- Rebuilt artifact crew suite: `TOTAL 25 pass 24 fail 1`; `CR-AS-3` PASS; only failure is the pre-existing `CR-ST-2` static check.
+- Baseline artifact crew suite: `TOTAL 25 pass 23 fail 2`; `CR-AS-3` FAIL with `BAD_RANGE`; other failure is `CR-ST-2`.
+- The rebuilt artifact's `<script id="yf-s4-crew">` block contains the fix. No production release HTML changed.
+
+### Outstanding work and blockers (S6 stage)
+
+- Formal supervisor/ChatGPT acceptance for this candidate; PR #5 stays a draft.
+- `CR-ST-2` static-scan mismatch remains on both artifacts and was explicitly out of scope for this task.
+- S6-01 still needs formal acceptance.
+- S6-02 still needs live Firebase sync, multi-tab contention and real two-device verification.
+- S6-03 still needs WP-B/WP-C REM2 merge, `DEF-WPB-AUTH-01` fix and live multi-device sync.
+- S6-04 still needs formal acceptance and the `CR-ST-2` alignment; existing corrupt history is not repaired.
+- S6-05 still needs end-to-end import validation (the ledger records it as not implemented; the repository `HANDOFF.md` reports `import_e2e` 14/14 on RC3, so the acceptance owner should reconcile that record).
+- The untracked `work/yforms_s2_ported.html` build input was reconstructed from the published RC4 artifact; only the sanitized exposed-key hash list differs in the temporary rebuilt artifact.
+- All browser tests use synthetic data with blocked network; no live cloud or Firebase sync was tested.
+- The PR body still describes an earlier temporary patched copy because the available GitHub integration cannot edit PR metadata; this handoff file is the current evidence record.
+
 ## Limitations
 
 - No production release HTML was modified. `releases/unified-rc4/yforms_unified_rc4.html` is unchanged.

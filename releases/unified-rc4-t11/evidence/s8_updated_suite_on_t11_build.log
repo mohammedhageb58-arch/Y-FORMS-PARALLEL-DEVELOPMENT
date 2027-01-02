@@ -1,0 +1,101 @@
+PASS S8-1 eleven domain tabs (overview + ten reporting domains) render, each with KPI tiles and at least one table, and no placeholder text
+PASS S8-2 at 390px no domain overflows the page or the viewport: the S8 workspace, its cards and KPI tiles stay inside the viewport (tables scroll inside their own container)
+PASS S8-3 every tab, control and button meets the 44px touch target
+PASS S8-4 Arabic mode: RTL scoped to S8 (document direction untouched), Arabic tabs and table headers, no overflow
+PASS S8-5 EN and AR dictionaries have identical keys (parity)
+PASS D-1 a renewal (later expiry, VERIFIED evidence, another record) replaces the older expired entry
+PASS D-2 missing / malformed / whitespace expiry is "no valid expiry", never valid and never counted compliant
+PASS D-3 soft-deleted records in ALL eleven collections the reports read are excluded and each one is counted exactly once (crew, tasks, sessions, trainingRecords, rules, evidence, programmes, testResults, tests, courses, rooms)
+PASS D-4 duplicate sessions are counted once and reported
+PASS D-5 CSV: every table exports ALL rows (not the 30/100 shown), BOM + CRLF, formula injection neutralised incl. leading whitespace
+PASS D-5b overdue list is not truncated: 150 overdue tasks produce 150 rows in the data set behind the table and the CSV
+PASS D-6 crew-task links use stored ids, not name substrings
+PASS D-7 assessments: latest attempt drives current status, pass rate counts attempts, invalid-date results excluded and reported, ended validity flagged
+PASS D-8 overnight session = 4 h; fill uses the room capacity of that session (125% shown as over capacity, not capped); no summed-capacity denominator
+PASS D-9 tasks: superseded excluded (not "done"), blank department shown as Unassigned, on-hold past due reported separately, done never overdue
+PASS D-10 no rate above 100% is silently produced: over-capacity is a flag and the average fill is shown unclamped with the flag count
+PASS D-11 missing / null fields (name, courseId, rule fields, null records) do not crash any of the 11 domains
+PASS D-12 one filter scope drives EVERY domain consistently for fleet, group, search and combined filters (crew, expirations, tasks, evidence gaps, assessments, simulator requests, data-quality counts)
+PASS D-13 no substring/regex name-matching classification (the "elp" pattern): matching is by exact normalised name or id
+PASS D-14 as-of date is not hardcoded: default is the local date and any ISO date can be chosen
+PASS S8-6 stored XSS payloads in crew name, staff id and credential name are escaped in all domains
+PASS S8-7 rendering all domains writes nothing to application data (reports are read-only)
+PASS S8-8 overview KPI tiles drill down to the owning domain
+PASS S8-9 UI: choosing a group in the control re-renders the table and KPI to exactly the independently counted number of active crew in that group, and clearing the filter restores the full list
+PASS S8-10 tabs follow the ARIA tab pattern: arrow/Home/End keys move selection and focus (reversed in RTL), the panel is labelled by the active tab, one tab in the tab order
+PASS S8-11 "Show all rows" expands the table and the expansion is reset when the domain or filters change
+PASS WPC-01a expired credential is NOT masked by rejected, pending or unevidenced future-dated training records
+PASS WPC-01b a VERIFIED later record still renews the expired credential
+PASS WPC-01c an item known only from an unverified training record is "evidence not verified", never valid, and the crew member is not compliant
+PASS WPC-02 fleet filter reaches tasks, evidence, assessments and simulator requests (previously only crew tables); unlinked tasks hidden and counted
+PASS WPC-03a overnight session conflicts with same-night and next-day sessions in the same room; a session starting exactly when another ends is not a conflict
+PASS WPC-03b overnight instructor double-booking across midnight is detected
+PASS WPC-04 end-to-end through the live snapshot: soft-deleted records in all 11 collections raise the ignored count by exactly 11 (rules/evidence/programmes/trainingRecords were previously hidden before counting)
+PASS WPC-05a excluded-result count covers only the selected scope: invalid dates of other fleets or inactive crew do not leak in
+PASS WPC-05b in-scope invalid date is counted (B737 scope has exactly one)
+PASS WPC-05c malformed validUntil (31/12/2027, 2027-02-30) is flagged as an invalid date and counted; valid or empty values are unaffected
+PASS WPC-06 results with a missing testCode no longer collide: distinct tests (by name, or by record id when nothing identifies the test) each keep their own latest row and the gap is counted
+PASS WPC-07a crew identity diagnostics only (nothing excluded): records without id/name, shared ids, shared and missing Staff IDs are counted; orphan references (training, results, simulator requests) are counted and attributed to nobody; every crew record stays listed
+PASS WPC-07b negative: clean data raises no identity warnings and no orphans (a simulator request with no crew link is not an orphan)
+PASS WPC-08a room capacity must be a positive whole number: text, fraction, zero and ambiguous duplicate rooms give "capacity unknown" and no fill (never a fabricated percentage); duplicate conflict counted
+PASS WPC-08b invalid-time precedence: zero-length, impossible or missing times are flagged "invalid time" even when also over capacity; an invalid trainee count is flagged; over capacity only when the time is valid; invalid-time sessions add no booked hours
+PASS WPC-08c negative: normal sessions are flagged OK (no false BADTIME / NOCAP / OVERCAP)
+PASS WPC-09a department grouping is case- and whitespace-insensitive: Training/training/" TRAINING " are one row (master-list spelling), Ops/OPS one row (first spelling), no unmapped duplicates
+PASS WPC-09b negative: genuinely different department names are not merged
+PASS WPC-11a status styling: UNVERIFIED, pending, rejected, recorded, legacy, gap and every invalid state are never green; only genuinely good states are green
+PASS WPC-11b rendered "Evidence not verified" pill (English and Arabic) has the warning style, not the verified style
+PASS WPC-07c subject_ref.kind is honoured: a DEPARTMENT task with id D1 never links to crew member D1 (shows no crew name); a CREW task with the same id does
+PASS WPC-07d negative/filters: under a crew filter the DEPARTMENT task is not pulled into crew D1's scope (hidden and counted as unlinked), and valid links with memberIds/crewId/parent still work
+PASS WPC-07e negative: memberIds, crewId and parentType=crew links still resolve
+PASS WPC-08d room capacity 0, blank or missing produces NOCAP (never OK) in both the sessions table and the rooms table; a valid capacity stays OK
+PASS WPC-08e invalid time (99:00, 99:99) is BADTIME for every capacity case; NOCAP no longer masks it; a valid time with blank capacity is still NOCAP
+PASS WPC-09c Training / training / " TRAINING " (tasks, contacts, master list) are ONE department row with summed open, overdue, hold, done and contact counts; Ops stays separate
+PASS WPC-09d task-by-department table: Training/training/" TRAINING " are one row displayed with the master-list (first) spelling "Training" and summed counts
+PASS WPC-10a CSV: a leading | (also after whitespace) is neutralised with a prefix; a pipe inside text, numbers and plain text are unchanged; = is still neutralised
+PASS WPC-10b CSV: an ended result validity exports its status ("2020-12-31 (Result validity ended)"); a still-valid date exports as the plain date
+PASS WPC-10c n/a is localised: English "n/a", Arabic "غير متاح" in KPI tiles when there is nothing to divide (no Latin "n/a" in Arabic)
+PASS WPC-10d at 390px every "How this is calculated" summary is at least 44px high in English and Arabic
+PASS WPC-10e fleet and group lists come from active, non-deleted crew only: inactive-only B777-INACT (and deleted-only) are absent, active A320 is present
+PASS WPC-10f crew.courseRecs appear in the legacy-credentials evidence-gap table (source crew.courseRecs) and in the KPI; a course that already has a training record, an unknown course id and null entries do not
+PASS WPC-02a sessions follow the crew filters: unfiltered 4; fleet B737 keeps sessions with an enrolled B737 member (s2, s4) and the headcount-only session s3 (cannot be attributed, so kept and counted separately); the A320-only session s1 is hidden and counted
+PASS WPC-02b instructors follow the filters: unfiltered 3 instructors; fleet B737 lists Inst A (s4), Inst B (s2) and Inst C (headcount-only s3), not s1
+PASS WPC-02c rooms follow the filters: RA has 3 sessions unfiltered, 2 for B737 (s3 headcount-only, s4), 3 for A320 (s1, s3, s4); double-booking count is computed on the filtered sessions
+PASS WPC-02d overview k_sessions14 and k_overcap follow the filters (s1 is the only over-capacity session: 30 in a room of 10)
+PASS WPC-02e departments follow the filters: unfiltered lists both departments with contacts (Ops:1, Cabin Ops:2); fleet B737 lists only Cabin Ops (in-scope task) with its 2 contacts
+PASS WPC-02f superseded tasks outside the selection are not counted as "unlinked" (and not as excluded); superseded tasks inside it are counted as excluded; unfiltered counts every superseded task as excluded
+PASS WPC-02g negative: with no crew filter sessions without an enrolment list are kept and nothing is counted as hidden
+PASS F-1a finding 1: a headcount-only session stays visible under a crew/fleet filter (is not dropped) and is counted separately; an enrolled session with nobody in the selection is hidden
+PASS F-1b finding 1 (instructor, room, overview follow): the kept headcount-only session feeds instructors, rooms and k_sessions14 under the filter
+PASS F-1c finding 1 negative: sessions with enrolment lists are still filtered normally (none in a non-matching search is hidden; matching selection keeps its own sessions only)
+PASS F-2a finding 2: the Departments KPI equals the number of master-list departments in the table, filtered and unfiltered (unfiltered 3; fleet A320 shows Ops only = 1)
+PASS F-2b finding 2 negative: a task-only department (not in the master list) still appears as a table row but is not counted in the KPI; open-task KPI unchanged
+PASS F-3a finding 3: blank ids never match a blank-ID crew record: a task with blank crewId/memberIds shows no crew name; the task with a real id still links to Real Two
+PASS F-3c finding 3 under a filter: a blank-ID crew record cannot pull blank-linked tasks or blank-enrolment sessions into scope (blank-linked task hidden as unlinked while the real-id task stays; blank traineeIds session treated as headcount-only; a blank-crew-id test result is not pulled into the filtered assessments)
+PASS F-4a finding 4: room records with blank, whitespace or missing names create no table row (no empty NOCAP rows) and are counted in the data-quality notes; the named room keeps its row and status
+PASS T01 empty string ID: a crew record with this ID gets no crew attribution from a training record carrying the same blank reference (T11 rule: the invalid-ID crew record also gets no legacy credential; no expiration, no renewal, no evidence-gap row, k_recorded 0, orphan counted)
+PASS T02 whitespace ID: a crew record with this ID gets no crew attribution from a training record carrying the same blank reference (T11 rule: the invalid-ID crew record also gets no legacy credential; no expiration, no renewal, no evidence-gap row, k_recorded 0, orphan counted)
+PASS T03 missing ID property: a crew record with this ID gets no crew attribution from a training record carrying the same blank reference (T11 rule: the invalid-ID crew record also gets no legacy credential; no expiration, no renewal, no evidence-gap row, k_recorded 0, orphan counted)
+PASS T04 training record with crew_id "" is an orphan and is attributed to nobody (valid crew keep only their own records)
+PASS T05 training records with crew_id " ", null and missing are orphans too, and create no expiration or evidence-gap row for any crew
+PASS T06 two crew with ID "": both stay separate rows and neither carries a legacy credential (T11 rule: invalid ID means no attribution, so no collision and no inheritance)
+PASS T06-order two crew with ID "": the result does not depend on record order (both rows still empty)
+PASS T07a two crew with whitespace IDs: both stay separate rows and neither carries a legacy credential (T11 rule: invalid ID means no attribution, so no collision and no inheritance)
+PASS T07a-order two crew with whitespace IDs: the result does not depend on record order (both rows still empty)
+PASS T07 two crew with missing IDs: both stay separate rows and neither carries a legacy credential (T11 rule: invalid ID means no attribution, so no collision and no inheritance)
+PASS T07-order two crew with missing IDs: the result does not depend on record order (both rows still empty)
+PASS T08 two valid distinct crew IDs: each gets its own records (v1: 1 verified; v2: 2 records) and the unverified record of v2 is the only evidence gap
+PASS T09 mixed fixture, crew_compliance: six crew records stay distinct; invalid-ID crew carry nothing (Blank1 0, Blank2 0, White 0, Missing 0); valid crew get only their own (Val One 2, Val Two 2); states as expected
+PASS T10 mixed fixture, expirations: no expiration at all for an invalid-ID crew (neither from orphan records nor from their own legacy credentials); Val One and Val Two rows come from trainingRecords
+PASS T11 mixed fixture, evidence_gaps: exactly one genuine gap (Val One DG, recorded not verified); no gap row has a blank or invalid crew name; legacy list is empty (invalid-ID crew excluded)
+PASS T12 mixed fixture, KPIs: orphan 6; k_recorded 1 (not inflated by orphans); k_pending 0; k_legacy 0; overview k_unverified 1 (the gap only); crew counts 6; items per KPI consistent with the tables
+PASS F-3b finding 3 expanded: orphans counted (6, none lost); crew_compliance, expirations and evidence_gaps attribute nothing through blank keys; k_recorded and overview KPIs not inflated; all six crew records and the valid crew attribution preserved
+PASS T12b mixed fixture under a name filter ("blank"): only Blank1 and Blank2 are in scope, still distinct, neither carries a credential; no orphan records become evidence for them
+PASS T13 assessments follow the same identity rule: results with blank, whitespace or missing crew references are orphans and never shown against a blank-ID crew record
+PASS T06v two crew with distinct valid IDs stay separate; the second does not overwrite the first or inherit its legacy credential
+PASS T06v-order two crew with distinct valid IDs stay separate; the second does not overwrite the first or inherit its legacy credential (record order reversed)
+PASS T10v valid-ID legacy credentials keep their own expiry and source (crew.creds); orphan training records with blank/whitespace/missing IDs never renew them (2027-03-01 not 2029)
+PASS T11v-T12v valid-ID legacy list holds exactly Gold1, Gold2, Gold3; orphans counted (4); k_legacy 3; overview k_unverified 4 (1 gap + 3 legacy)
+PASS T14 a training record with a missing crew_id or crew_id null is an orphan and is never attributed to crew whose ID is the text "undefined" or "null"; under the T11 rule the text "undefined" is itself an invalid ID, so the record referencing it is an orphan too (3 orphans, nothing attributed)
+PASS T15 a crew record with a missing ID does not read the records of the crew whose ID is the text "undefined"
+PASS S8-ERR no uncaught page errors
+TOTAL 100 pass 0 fail

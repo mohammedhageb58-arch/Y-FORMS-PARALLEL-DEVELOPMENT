@@ -5,6 +5,7 @@ Status: review-ready verification evidence for supervisor review. Do not merge w
 Base: `claude/t11-rc4-integration` @ `de9f70701b7c92a26f2d9cf2c34705425eae31a1`
 Branch: `freebuff/s4-gen-3`
 Fix commit: `d72299d99a90b20255281f87a9adf6abd86b951b`
+S4 test commit: `ee69289` (`S4-ST-1` scan correction, `S4-PERSIST-1`)
 
 ## Defect and fix
 
@@ -115,6 +116,10 @@ Full logs:
 - `releases/unified-rc4/source/src_v3/yf-s4-tasks.js` (3 insertions, 1 deletion; `openEngine` guard)
 - `releases/unified-rc4/tests/s4_suite.js` (adds `S4-GEN-3B`, `S4-PERSIST-1`, and the evidence-based `S4-ST-1` scan correction)
 - `releases/unified-rc4/S4_HANDOFF.md` (this handoff)
+
+## Preservation and final rerun
+
+S4 source and test files were not changed during the follow-up S6 CR-ST-2 and S6-05 work. `S4-GEN-3B`, `S4-PERSIST-1` and the corrected `S4-ST-1` assertion are kept. The final rerun of the 32-test suite gave `TOTAL 32 pass 0 fail` on the rebuilt artifact and `TOTAL 31 pass 1 fail` on the baseline (`S4-GEN-3B` fails, reproducing the defect).
 
 ## Limitations
 

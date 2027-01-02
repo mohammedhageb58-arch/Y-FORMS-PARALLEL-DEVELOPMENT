@@ -1,0 +1,161 @@
+name: Y-FORMS S5 Planner — Gemini Hydrogen implementation
+
+on:
+  push:
+    branches: [copilot/s5-training-planner]
+    paths:
+      - '.github/workflows/gemini-s5-planner.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: yforms-s5-gemini-hydrogen
+  cancel-in-progress: false
+
+jobs:
+  implement:
+    if: github.ref == 'refs/heads/copilot/s5-training-planner'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout isolated S5 branch
+        uses: actions/checkout@v6
+        with:
+          ref: copilot/s5-training-planner
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Install project dependencies
+        run: npm install --include=dev --no-audit --no-fund
+
+      - name: Install Gemini CLI
+        run: npm install --global @google/gemini-cli
+
+      - name: Record clean starting point
+        run: |
+          echo "START_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          git status --short
+
+      - name: Gemini 4 Hydrogen — implement the Training Planner
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "${GEMINI_API_KEY:-}" || { echo "GEMINI_API_KEY secret is missing"; exit 2; }
+          cat > /tmp/s5-gemini-task.txt <<'TASK'
+          You are the sole implementation agent for Y-FORMS task S5-PLANNER-01. Use Gemini 4 Hydrogen.
+          Read the existing task authorization at coordination/S5_PLANNER_01_TASK.md and the architecture boundaries/checklist before editing.
+          This branch already contains an incomplete Training Planner. Improve the existing implementation; do not replace it with a static mockup or write another planning report.
+
+          REQUIRED WORKING BEHAVIOR:
+          1. A clear week/date-range schedule view plus session list.
+          2. Create, edit and cancel training sessions.
+          3. Assign course/class, date/time, instructor, multiple crew trainees and training resource.
+          4. Live conflict warnings for overlapping instructor, trainee and resource bookings; exclude the session being edited and cancelled sessions.
+          5. Capacity validation and visible unscheduled/unassigned items. If no upstream unscheduled source exists, clearly show "Not configured" rather than hardcode zero as if measured.
+          6. Filters for date/range, course, instructor and status; useful empty states.
+          7. Session detail panel with linked entities and status.
+          8. Persist demo changes locally if appropriate; synthetic records only.
+          9. Responsive, touch-friendly UI. Keep the existing Y-FORMS visual identity and use accessible labels.
+          10. No Yemenia policy, legal eligibility, licensing, duty/rest or qualification decisions.
+
+          TESTS / EVIDENCE:
+          - Add focused unit tests for create/edit/cancel logic, instructor/trainee/resource conflicts, adjacency/no-overlap, capacity, filters and empty states.
+          - Add a Playwright browser smoke test that opens the real Vite app, creates a session, edits it, confirms a conflict is displayed for a double-booked resource or instructor, cancels a session, and captures a screenshot to artifacts/s5-training-planner.png.
+          - Ensure the test can run headlessly in GitHub Actions.
+          - Do not claim tests pass unless you actually execute them.
+
+          STRICT CHANGE SCOPE:
+          Allowed:
+            src/modules/crew-planning/**
+            src/contracts/s5-training-planner.contract.ts
+            src/fixtures/s5.training-planner.synthetic.json
+            tests/s5-training-planner*
+            src/App.tsx only if required to expose the working module (it already renders TrainingPlanner).
+          Do not change package.json, package-lock.json, Vite config, index.html, workflows, coordination files, REM4/REM5/S8, Firebase/Auth/security, production HTML, or other modules.
+          Do not modify other branches. Do not commit or push; the workflow performs checks and creates the candidate commit.
+          Do not add paid services, external APIs, secrets, real personal data, or extra dependencies.
+          Inspect actual contracts and existing tests before editing. Keep changes focused and preserve current working behavior.
+          Finish by summarizing exact files changed and any remaining limitations.
+          TASK
+          gemini --skip-trust -p "$(cat /tmp/s5-gemini-task.txt)" --model gemini-4-hydrogen --approval-mode=yolo --output-format=text | tee /tmp/GEMINI_S5_IMPLEMENTATION.txt
+
+      - name: Remove generated npm lockfile
+        run: rm -f package-lock.json
+
+      - name: Enforce implementation scope
+        run: |
+          set -euo pipefail
+          git status --short
+          python - <<'PY'
+          import subprocess,sys
+          allowed_prefixes=("src/modules/crew-planning/","tests/s5-training-planner","artifacts/")
+          allowed_exact={"src/contracts/s5-training-planner.contract.ts","src/fixtures/s5.training-planner.synthetic.json","src/App.tsx"}
+          rows=subprocess.check_output(["git","status","--porcelain","--untracked-files=all"],text=True).splitlines()
+          changed={line[3:] for line in rows}
+          bad={p for p in changed if p not in allowed_exact and not p.startswith(allowed_prefixes)}
+          if bad:
+              print("SCOPE REJECTED:", sorted(bad)); sys.exit(1)
+          if not any(p.startswith("src/modules/crew-planning/") for p in changed):
+              print("No planner implementation changes detected"); sys.exit(1)
+          print("Scope PASS:", *sorted(changed), sep="\\n")
+          PY
+
+      - name: Run unit tests, lint and production build
+        run: |
+          set -euo pipefail
+          npm test
+          npm run lint
+          npm run build
+
+      - name: Install browser for real UI smoke test
+        run: npx playwright install --with-deps chromium
+
+      - name: Run browser UI test and capture screenshot
+        run: |
+          set -euo pipefail
+          npm run dev -- --host 127.0.0.1 > /tmp/yforms-vite.log 2>&1 &
+          echo $! > /tmp/yforms-vite.pid
+          for i in $(seq 1 40); do
+            if curl --silent --fail http://127.0.0.1:3000/ > /dev/null; then break; fi
+            sleep 2
+          done
+          curl --fail http://127.0.0.1:3000/ > /dev/null
+          node tests/s5-training-planner-ui.mjs
+
+      - name: Create immutable implementation candidate
+        if: success()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/modules/crew-planning src/contracts/s5-training-planner.contract.ts src/fixtures/s5.training-planner.synthetic.json tests/s5-training-planner*
+          if ! git diff --cached --quiet; then
+            git commit -m "S5: implement functional Training Planner with Gemini Hydrogen"
+          fi
+          echo "CANDIDATE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          git show --stat --oneline HEAD
+          mkdir -p artifacts
+          tar -czf artifacts/s5-training-planner-dist.tar.gz dist
+          sha256sum artifacts/s5-training-planner-dist.tar.gz | tee artifacts/S5_BUILD_SHA256.txt
+          wc -c artifacts/s5-training-planner-dist.tar.gz | tee artifacts/S5_BUILD_SIZE.txt
+          git push origin HEAD:copilot/s5-training-planner
+
+      - name: Upload runnable build and UI evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: yforms-s5-gemini-hydrogen-candidate
+          path: |
+            dist/
+            artifacts/
+            artifacts/s5-training-planner.png
+            /tmp/GEMINI_S5_IMPLEMENTATION.txt
+            /tmp/yforms-vite.log
+          if-no-files-found: warn

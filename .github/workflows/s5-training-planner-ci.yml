@@ -1,0 +1,26 @@
+name: S5 Training Planner CI
+on:
+  push:
+    branches: [copilot/s5-training-planner]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/modules/crew-planning/**'
+      - 'src/contracts/s5-training-planner.contract.ts'
+      - 'src/fixtures/s5.training-planner.synthetic.json'
+      - 'src/App.tsx'
+      - 'tests/s5-training-planner.test.mjs'
+      - 'tsconfig.json'
+      - 'package.json'
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm test
+      - run: npm run lint
+      - run: npm run build

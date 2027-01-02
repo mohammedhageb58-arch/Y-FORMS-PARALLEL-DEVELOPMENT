@@ -1,0 +1,92 @@
+[
+ {
+  "id": "X-0",
+  "pass": true,
+  "detail": "magic=504b0304 version=0.20.1"
+ },
+ {
+  "id": "X-1",
+  "pass": true,
+  "detail": "version=0.20.1"
+ },
+ {
+  "id": "X-2",
+  "pass": true,
+  "detail": "{\"n\":3,\"u\":0,\"s\":5}"
+ },
+ {
+  "id": "X-3",
+  "pass": true,
+  "detail": "ROW\tACTION\tNAME\tSTAFF ID\tRANK\tDETAILS\n2\tNew\tImport Alpha\tIM-001\tCAPT\t0 credential(s)\n3\tNew\tImport Beta\tIM-002\tCAPT\t0 credential(s)\n4\tSkip\tImport NoId\t—\t\tMissing Staff ID\n5\tSkip\t(no name)\tIM-004\t\tMissing name\n6\tSkip\tImport BadRank\tIM-005\t\tUnknown rank \"ZZZ\"\n7\tNew\tImport Gamma\tIM-006\tCAPT\t0 credential"
+ },
+ {
+  "id": "X-4",
+  "pass": true,
+  "detail": "ROW\tACTION\tNAME\tSTAFF ID\tRANK\tDETAILS\n2\tNew\tImport Alpha\tIM-001\tCAPT\t0 credential(s)\n3\tNew\tImport Beta\tIM-002\tCAPT\t0 credential(s)\n4\tSkip\tImport NoId\t—\t\tMissing Staff ID\n5\tSkip\t(no name)\tIM-004\t\tMissing name\n6\tSkip\tImport BadRank\tIM-005\t\tUnknown rank \"ZZZ\"\n7\tNew\tImport Gamma\tIM-006\tCAPT\t0 credential"
+ },
+ {
+  "id": "X-5",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "X-6",
+  "pass": true,
+  "detail": "Import complete: 3 new, 0 updated, 5 skipped"
+ },
+ {
+  "id": "X-7",
+  "pass": true,
+  "detail": "{\"a\":{\"name\":\"Import Alpha\",\"rank\":\"CAPT\",\"fleet\":\"A320\",\"phone\":\"+967711234567\",\"email\":\"alpha@example.invalid\"},\"g\":{\"name\":\"Import Gamma\",\"rank\":\"CAPT\",\"fleet\":\"A320\",\"phone\":\"\",\"email\":\"\"},\"nb\":null,\"ni\":false}"
+ },
+ {
+  "id": "X-8",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "X-9",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "X-10",
+  "pass": true,
+  "detail": "{\"n\":1,\"u\":1,\"s\":3}ROW\tACTION\tNAME\tSTAFF ID\tRANK\tDETAILS\n2\tUpdate\tImport Alpha\tIM-001\tF/O\trank: F/O\n3\tUnchanged\tImport Beta\tim-002\tCAPT\tNo changes\n4\tSkip\tImport Spaced\tIM 001\t\tStaff ID already in use\n5\tNew\tImport Seven\tIM-007\tCAPT\t0 credential(s)\n6\tSkip\tImport SevenSpaced\tim 007\t\tDuplicate row in fi"
+ },
+ {
+  "id": "X-11",
+  "pass": true,
+  "detail": "{\"n\":1,\"u\":1,\"s\":3} ROW\tACTION\tNAME\tSTAFF ID\tRANK\tDETAILS\n2\tUpdate\tImport Alpha\tIM-001\tF/O\trank: F/O\n3\tUnchanged\tImport Beta\tim-002\tCAPT\tNo changes\n4\tSkip\tImport Spaced\tIM 001\t\tStaff ID already in use\n5\tNew\tImport Seven\tIM-007\tCAPT\t0 credential(s)\n6\tSkip\tImport SevenSpaced\tim 007\t\tDuplicate row in f"
+ },
+ {
+  "id": "X-12",
+  "pass": true,
+  "detail": "Import complete: 1 new, 1 updated, 3 skipped {\"name\":\"Import Alpha\",\"rank\":\"F/O\",\"fleet\":\"A320\",\"phone\":\"+967711234567\",\"email\":\"alpha@example.invalid\"}"
+ },
+ {
+  "id": "X-13",
+  "pass": true,
+  "detail": "{\"n\":1,\"u\":0,\"s\":1} Sheet \"Notes\": no header row with a NAME column found – skipped\nAmbiguous dates are read day-first (dd/mm/yyyy). Blank rows are skipped. Nothing is saved until you press Apply."
+ },
+ {
+  "id": "X-14",
+  "pass": true,
+  "detail": "{\"name\":\"Import Multi\",\"rank\":\"CAPT\",\"fleet\":\"A320\",\"phone\":\"\",\"email\":\"\"}"
+ },
+ {
+  "id": "X-15",
+  "pass": true,
+  "detail": "Sheet \"Sheet1\": no header row with a NAME column found – skipped"
+ },
+ {
+  "id": "X-16",
+  "pass": true,
+  "detail": "[{\"name\":\"Import Beta\",\"rank\":\"CAPT\",\"fleet\":\"A330\",\"phone\":\"+967711234568\",\"email\":\"beta@example.invalid\"},{\"name\":\"Import Alpha\",\"rank\":\"F/O\",\"fleet\":\"A320\",\"phone\":\"+967711234567\",\"email\":\"alpha@example.invalid\"}]"
+ },
+ {
+  "id": "X-17",
+  "pass": true,
+  "detail": ""
+ }
+]

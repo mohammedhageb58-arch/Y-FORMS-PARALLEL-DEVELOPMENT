@@ -107,9 +107,12 @@ The suite prints passing count after `TOTAL` and failing count after `fail`.
   - `S4-PERSIST-1`: PASS
   - `S4-ST-1`: PASS
 
-Full logs:
-- Corrected: `/tmp/s4_crew_corrected.log`
-- Baseline: `/tmp/s4_crew_baseline.log`
+Full logs (committed in the repository, not /tmp):
+- Corrected: `releases/unified-rc4/evidence/s4/s4_rebuilt.log` and `s4_rebuilt_results.json`
+- Baseline: `releases/unified-rc4/evidence/s4/s4_baseline.log` and `s4_baseline_results.json`
+- Artifact hashes: `releases/unified-rc4/evidence/s4/artifact_hashes.txt`
+
+See `releases/unified-rc4/S4_S6_VERIFICATION_HANDOFF.md` for the consolidated S4/S6 review handoff (PR SHAs, reproduction commands, all test results, real .xlsx import evidence on PR #5, limitations, outstanding acceptance criteria).
 
 ## Changed files already in this PR
 
@@ -120,6 +123,14 @@ Full logs:
 ## Preservation and final rerun
 
 S4 source and test files were not changed during the follow-up S6 CR-ST-2 and S6-05 work. `S4-GEN-3B`, `S4-PERSIST-1` and the corrected `S4-ST-1` assertion are kept. The final rerun of the 32-test suite gave `TOTAL 32 pass 0 fail` on the rebuilt artifact and `TOTAL 31 pass 1 fail` on the baseline (`S4-GEN-3B` fails, reproducing the defect).
+
+## Review handoff addendum
+
+- Evidence logs and result JSON are committed under `releases/unified-rc4/evidence/s4/`.
+- The consolidated S4/S6 handoff is in `releases/unified-rc4/S4_S6_VERIFICATION_HANDOFF.md`.
+- `S4-GEN-3B`, `S4-PERSIST-1`, and the corrected `S4-ST-1` scan remain preserved; the 32-test rerun gives `TOTAL 32 pass 0 fail` on the rebuilt artifact and `TOTAL 31 pass 1 fail` on baseline (`S4-GEN-3B` FAIL).
+- PR #4 stays open and draft, targeting `claude/t11-rc4-integration`. No merge, close, retarget, or production HTML change.
+- Real `.xlsx` import test and its evidence are on PR #5 (S6-05 scope); see the consolidated handoff.
 
 ## Limitations
 

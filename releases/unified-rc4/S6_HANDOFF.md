@@ -5,12 +5,38 @@ Status: review-ready handoff for supervisor acceptance. Do not merge without sup
 Base: `claude/t11-rc4-integration` @ `de9f70701b7c92a26f2d9cf2c34705425eae31a1`
 Branch: `freebuff/s6-integrity-01`
 Fix commit: `d42e43b453c1fbca9fb5fdb85475dfad2861a6bf`
+CR-ST-2 test commit: `fa217b2`
 
 ## Defect and fix
 
 `YCrew.assign()` accepted a backdated rank/fleet/base assignment whose `from` date was earlier than the open assignment's `from`. It closed the open record with `to < from` and created `BAD_RANGE` history.
 
 The fix refuses that conflicting backdated assignment and leaves the open record unchanged. Regression test `CR-AS-3` was added to `releases/unified-rc4/tests/crew_suite.js`.
+
+## CR-ST-2 resolution
+
+Old assertion:
+
+```js
+!/Store\.(add|update|remove)\('crew'|S\(\)\.(add|update|remove)\('crew'/.test(src)
+```
+
+Why it failed: `yf-s4-crew.js` line 74 has this call inside `archiveCrew()`:
+
+```js
+S().update('crew',id,{status:'Inactive',reason:'Archived',archivedAt:NOW(),archivedBy:YData.who().id})
+```
+
+Source evidence: the comment above `refsOf` and `archiveCrew` says `S4-FIX DEF-003: a crew member with linked records cannot be hard-deleted; the safe action is to archive (kept, inactive, audit lineage intact)`. The remediation suite test `R-003` checks that archive keeps records and sets status Inactive, archived stamp and audit history. This write is intentional soft archive, not deletion or an unintended overwrite.
+
+Conclusion: **outdated, over-broad test expectation**, not a genuine defect. The module must not create or delete crew records, but it is designed to archive a crew record by updating its archive fields.
+
+Correction: the static check now:
+- rejects any `add` or `remove` on `crew`;
+- requires exactly one crew write, an `update`;
+- requires that update to match the `archiveCrew()` archive pattern (`status:'Inactive'`, `reason:'Archived'`, `archivedAt`, `archivedBy`).
+
+No legitimate check was removed. Crew creation, crew deletion and extra crew writes still fail the test. `R-003` continues to cover the runtime archive behavior.
 
 ## Rebuilt artifact evidence
 
@@ -20,7 +46,7 @@ The repository build input `work/yforms_s2_ported.html` is not tracked (known S1
 
 Fidelity:
 - Rebuild with parent (`HEAD^`) `yf-s4-crew.js` matches the published RC4 artifact byte-for-byte after normalizing only the already-sanitized `yf-s2-exposed` hash list.
-- The rebuilt artifact's `<script id="yf-s4-crew">` block equals the branch source exactly and contains the S6 guard.
+- The rebuilt artifact's `<script id="yf-s4-crew">` block contains the branch source and the S6 guard. The block text equals the branch source except for build-added leading and trailing newlines.
 - The rebuilt `yf-s2-exposed` hash list has 3 hashes computed from the sanitized empty `SEED` instead of the 4 original hashes. The original key literals are absent from the repository. No functional code differs.
 
 Artifacts:
@@ -55,22 +81,33 @@ node /tmp/yf_s6_root_rebuilt/tests/crew_suite.js > /tmp/s6_crew_rebuilt.log 2>&1
 YF_ROOT=/tmp/yf_s6_root_baseline \
 BUILD=/workspace/chats/171eac8db5bd033cc13bb796/releases/unified-rc4/yforms_unified_rc4.html \
 node /tmp/yf_s6_root_baseline/tests/crew_suite.js > /tmp/s6_crew_baseline.log 2>&1
+
+BUILD=/tmp/yforms_s6_rebuilt.html \
+node /workspace/chats/171eac8db5bd033cc13bb796/releases/unified-rc4/tests/import_e2e_suite.js > /tmp/import_rebuilt.log 2>&1
+
+BUILD=/workspace/chats/171eac8db5bd033cc13bb796/releases/unified-rc4/yforms_unified_rc4.html \
+node /workspace/chats/171eac8db5bd033cc13bb796/releases/unified-rc4/tests/import_e2e_suite.js > /tmp/import_baseline.log 2>&1
 ```
 
 ## Test totals
 
-- Rebuilt artifact: `TOTAL 25 pass 24 fail 1`
+Crew suite (25 tests):
+- Rebuilt artifact: `TOTAL 25 pass 25 fail 0`
   - `CR-AS-3`: PASS
-  - Only failure: pre-existing static-scan mismatch `CR-ST-2`
-- Baseline artifact: `TOTAL 25 pass 23 fail 2`
+  - `CR-ST-2`: PASS
+- Baseline artifact: `TOTAL 25 pass 24 fail 1`
   - `CR-AS-3`: FAIL with `secondOk: true`, `bad: 1`, `valid: false`; `SYN-BASE-A` has `from: 2026-06-01, to: 2026-01-01`
-  - Other failure: pre-existing static-scan mismatch `CR-ST-2`
+  - `CR-ST-2`: PASS
 
-`CR-ST-2` is a pre-existing static regex mismatch in `crew_suite.js` against `source/src_v3/yf-s4-crew.js`. It fails on both artifacts and is not counted as a passing test.
+Import E2E suite (14 tests):
+- Rebuilt S6 artifact: `TOTAL 14 pass 14 fail 0`
+- Baseline RC4 artifact: `TOTAL 14 pass 14 fail 0`
 
 Full logs:
-- Rebuilt: `/tmp/s6_crew_rebuilt.log`
-- Baseline: `/tmp/s6_crew_baseline.log`
+- Crew rebuilt: `/tmp/s6_crew_rebuilt.log`
+- Crew baseline: `/tmp/s6_crew_baseline.log`
+- Import rebuilt: `/tmp/import_rebuilt.log`
+- Import baseline: `/tmp/import_baseline.log`
 
 Additional checks from the fix commit:
 - `npm test`: 49/49 pass
@@ -79,43 +116,76 @@ Additional checks from the fix commit:
 
 ## Changed files
 
-- `releases/unified-rc4/source/src_v3/yf-s4-crew.js`
-- `releases/unified-rc4/tests/crew_suite.js`
+- `releases/unified-rc4/source/src_v3/yf-s4-crew.js` (fix)
+- `releases/unified-rc4/tests/crew_suite.js` (`CR-AS-3`, corrected `CR-ST-2`)
+- `releases/unified-rc4/S6_HANDOFF.md` (evidence)
+
+## S6-05 import acceptance reconciliation
+
+Official ledger entry (base `de9f707`): S6-05 "Crew import end-to-end pipeline & duplicate Staff ID rejection on import"; implemented `0.0`, verified dev `0.0`, independent `0.0`, accepted `0.0`; evidence says "Claude S4-10 confirms import E2E & duplicate Staff ID rejection on import are NOT implemented"; remaining "Build & test E2E import validation". Task register T08 acceptance text: "Import suite: valid, duplicate, malformed rows; no data loss".
+
+Existing evidence:
+- Commit `2db3102` ("T08: crew import preview honours normalised Staff ID uniqueness (RC3)") added `releases/unified-rc3/tests/import_e2e_suite.js`, the import implementation change and `evidence/t08/import_e2e_on_rc3.log`.
+- `evidence/t08/import_e2e_on_rc3.log`: `TOTAL 14 pass 14 fail 0`.
+- `evidence/t08/import_e2e_on_previous_build.log`: `TOTAL 14 pass 12 fail 2`; `IM-9` and `IM-10` fail on the earlier build because normalized duplicate Staff IDs were shown as New instead of skipped. This shows the suite detects the missing duplicate behavior.
+- Fresh run on baseline RC4 `releases/unified-rc4/yforms_unified_rc4.html`: `TOTAL 14 pass 14 fail 0`.
+- Fresh run on the rebuilt S6 artifact: `TOTAL 14 pass 14 fail 0`.
+
+Mapping to S6-05 criteria:
+- End-to-end import pipeline: real UI file chooser, preview modal and Apply action; `IM-1` to `IM-14`.
+- Valid rows import correctly: `IM-1`, `IM-5`, `IM-6`, `IM-7`, `IM-9`, `IM-11`.
+- Malformed rows: missing ID/name, unknown rank, blank row, bad header and invalid email are rejected or flagged with reasons; `IM-1`, `IM-2`, `IM-3`, `IM-12`.
+- Duplicate Staff ID rejection on import: duplicate row in file, normalized Staff ID against an existing record (`IM 001` vs `IM-001`), case/space variants and duplicate in the same file are skipped in preview and not created on Apply; `IM-2`, `IM-7`, `IM-9`, `IM-10`, `IM-11`.
+- No data loss and safe persistence: cancelled preview saves nothing; existing record is not overwritten by a duplicate; updates change only the changed row; imported/updated rows survive reload; audit entry is written; `IM-4`, `IM-7`, `IM-8`, `IM-11`, `IM-13`.
+
+Limitation: the suite replaces SheetJS with a small CSV shim served for the app's CDN URL. It exercises the app's analyse, preview, apply and persistence logic, but it does not test real `.xlsx` parsing. No live cloud sync is tested.
+
+Conclusion: the RC3 evidence, the earlier failing-build log and the fresh RC4/S6 runs satisfy the S6-05 functional criteria as written. The ledger entry is stale.
+
+Recommended ledger correction (owner/supervisor decision):
+- S6-05 `implemented`: `0.0` -> `1.0`
+- S6-05 `verified_dev`: `0.0` -> `1.0` (synthetic headless run, CSV shim limitation recorded)
+- S6-05 `verified_independent`: keep `0.0` until independent verification
+- S6-05 `accepted`: keep `0.0` until formal acceptance
+- Evidence: `evidence/t08/import_e2e_on_rc3.log`, `evidence/t08/import_e2e_on_previous_build.log`, `/tmp/import_baseline.log`, `/tmp/import_rebuilt.log`
+- Remaining: independent verification, formal acceptance, and an owner decision on whether real `.xlsx` parsing is required for acceptance.
 
 ## Check against actual S6 acceptance criteria
 
-Source of criteria: `GEMINI_PROGRESS_LEDGER.json` on base commit `de9f707` (stage S6, items S6-01 to S6-05). PR #5 came from the isolated S6 task instruction "select one meaningful defect", so it addresses one concrete integrity defect. It does not claim acceptance of the full S6 stage.
+Source of criteria: `GEMINI_PROGRESS_LEDGER.json` on base commit `de9f707` (stage S6, items S6-01 to S6-05). PR #5 came from the isolated S6 task instruction "select one meaningful defect", so it addresses concrete integrity defects and test alignment. It does not claim acceptance of the full S6 stage.
 
 | Criterion | Ledger state | PR #5 contribution | Outstanding work |
 |---|---|---|---|
 | S6-01 Conflict quarantine and local storage resilience (DEF-001 equal-rev/status guard, DEF-005 corrupt backup, DEF-010 quota guard) | implemented 1.0, verified dev 1.0, independent 1.0, accepted 0.0 | None; separate area | Formal ChatGPT acceptance |
 | S6-02 DEF-014 non-blocking background push hook (retry backoff, status chip, offline queue) | implemented 1.0, verified 0.5, independent 0.5, accepted 0.0 | None | Live Firebase cloud sync, multi-tab contention, real two-device verification |
 | S6-03 WP-B first-sync reconciliation, Staff-ID duplicate hold, recovery snapshot and admin review queue | implemented 0.5, verified 0.5, independent 0.5, accepted 0.5 | None | Merge WP-B with WP-C REM2; fix DEF-WPB-AUTH-01 (`addLocal`/`mark` admin guard); live multi-device Firebase sync |
-| S6-04 MIG-0002 migration derivation, checksum, rollback reversal and `YCrew.integrity()` diagnostics | implemented 1.0, verified 1.0, independent 1.0, accepted 0.0 | Prevents a backdated assignment from creating `BAD_RANGE` history; adds `CR-AS-3` | Formal ChatGPT acceptance; align the unrelated `CR-ST-2` static check; historical corrupt assignments are not migrated |
-| S6-05 Crew import end-to-end pipeline and duplicate Staff ID rejection on import | implemented 0.0, verified 0.0, independent 0.0, accepted 0.0 | None | Build and test end-to-end import validation |
+| S6-04 MIG-0002 migration derivation, checksum, rollback reversal and `YCrew.integrity()` diagnostics | implemented 1.0, verified 1.0, independent 1.0, accepted 0.0 | Prevents a backdated assignment from creating `BAD_RANGE` history; adds `CR-AS-3`; aligns `CR-ST-2` to the intended archive write | Formal ChatGPT acceptance; historical corrupt assignments are not migrated |
+| S6-05 Crew import end-to-end pipeline and duplicate Staff ID rejection on import | implemented 0.0, verified 0.0, independent 0.0, accepted 0.0 | None; code is already in RC4 | Ledger correction recommended to implemented 1.0 and verified_dev 1.0; independent verification, formal acceptance, and decision on real `.xlsx` parsing remain |
 
 ### Completed implementation (this PR)
 
-- `YCrew.assign()` now refuses a backdated rank/fleet/base assignment that would close an open assignment before its start date.
+- `YCrew.assign()` refuses a backdated rank/fleet/base assignment that would close an open assignment before its start date.
 - Regression test `CR-AS-3` verifies that the second assignment is refused and no `BAD_RANGE` history is created.
+- `CR-ST-2` now checks the source-supported rule: no crew creation/deletion and only the intentional `archiveCrew()` update.
 - Fix commit: `d42e43b453c1fbca9fb5fdb85475dfad2861a6bf`.
+- Test commit: `fa217b2`.
 
 ### Verified functionality (this PR, rebuilt artifact)
 
 - Rebuilt integrated artifact SHA-256: `d5a179d5a9d5ef5256f33b1fa59c82b456aa77278456a0440b31e540e7d05f15`.
-- Rebuilt artifact crew suite: `TOTAL 25 pass 24 fail 1`; `CR-AS-3` PASS; only failure is the pre-existing `CR-ST-2` static check.
-- Baseline artifact crew suite: `TOTAL 25 pass 23 fail 2`; `CR-AS-3` FAIL with `BAD_RANGE`; other failure is `CR-ST-2`.
+- Rebuilt crew suite: `TOTAL 25 pass 25 fail 0`; `CR-AS-3` PASS; `CR-ST-2` PASS.
+- Baseline crew suite: `TOTAL 25 pass 24 fail 1`; `CR-AS-3` FAIL with `BAD_RANGE`; `CR-ST-2` PASS.
+- Import suite: 14 pass, 0 fail on both baseline RC4 and rebuilt S6 artifact.
 - The rebuilt artifact's `<script id="yf-s4-crew">` block contains the fix. No production release HTML changed.
 
 ### Outstanding work and blockers (S6 stage)
 
 - Formal supervisor/ChatGPT acceptance for this candidate; PR #5 stays a draft.
-- `CR-ST-2` static-scan mismatch remains on both artifacts and was explicitly out of scope for this task.
 - S6-01 still needs formal acceptance.
 - S6-02 still needs live Firebase sync, multi-tab contention and real two-device verification.
 - S6-03 still needs WP-B/WP-C REM2 merge, `DEF-WPB-AUTH-01` fix and live multi-device sync.
-- S6-04 still needs formal acceptance and the `CR-ST-2` alignment; existing corrupt history is not repaired.
-- S6-05 still needs end-to-end import validation (the ledger records it as not implemented; the repository `HANDOFF.md` reports `import_e2e` 14/14 on RC3, so the acceptance owner should reconcile that record).
+- S6-04 still needs formal acceptance; existing corrupt history is not repaired.
+- S6-05 needs ledger correction, independent verification and formal acceptance; real `.xlsx` parsing is not tested.
 - The untracked `work/yforms_s2_ported.html` build input was reconstructed from the published RC4 artifact; only the sanitized exposed-key hash list differs in the temporary rebuilt artifact.
 - All browser tests use synthetic data with blocked network; no live cloud or Firebase sync was tested.
 - The PR body still describes an earlier temporary patched copy because the available GitHub integration cannot edit PR metadata; this handoff file is the current evidence record.
@@ -125,4 +195,5 @@ Source of criteria: `GEMINI_PROGRESS_LEDGER.json` on base commit `de9f707` (stag
 - No production release HTML was modified. `releases/unified-rc4/yforms_unified_rc4.html` is unchanged.
 - The untracked `work/yforms_s2_ported.html` input was reconstructed from the published RC4 artifact; only the sanitized exposed-key hash list differs in the temporary rebuilt artifact.
 - Browser tests use synthetic data with local `file://` Chromium and blocked network; no live cloud/Firebase sync was tested.
+- Import E2E uses a CSV shim instead of real SheetJS; real `.xlsx` parsing is not tested.
 - Existing historical corrupt assignments are not repaired automatically; the fix only prevents new invalid ranges.

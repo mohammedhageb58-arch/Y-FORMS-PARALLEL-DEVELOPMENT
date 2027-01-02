@@ -110,7 +110,7 @@ blk="<script id=\"yf-s2-exposed\">window.YExposed={hashes:%s};</script>\n<script
 if ui: blk+="<script id=\"yf-s2-ui\">\n%s\n</script>\n"%ui
 S3=os.environ.get('S3')=='1' or S4
 if S3:
-    for nm in (['yf-ds'] if REM else [])+['yf-s3-rules','yf-s3-ui']+(['yf-s4-crew']+(['yf-s4-syncreview'] if REM else [])+(['yf-s4-crew-ui'] if UI else []) if CREW else [])+(['yf-s4-tasks'] if S4 else [])+(['yf-s4-full','yf-s6-exec'] if CREW else []):
+    for nm in (['yf-ds'] if REM else [])+['yf-s3-rules','yf-s3-ui']+(['yf-s4-crew']+(['yf-s4-syncreview'] if REM else [])+(['yf-s4-crew-ui'] if UI else []) if CREW else [])+(['yf-s4-tasks'] if S4 else [])+(['yf-s4-full','yf-s6-exec','yf-s8-validation'] if CREW else []):
         f=R+('src_v3/' if REM else 'src_v2/' if (UI2 and nm=='yf-s4-crew-ui') else 'src/')+'%s.js'%nm
         if os.path.exists(f): blk+="<script id=\"%s\">\n%s\n</script>\n"%(nm,open(f,encoding='utf-8').read())
 if CAN:

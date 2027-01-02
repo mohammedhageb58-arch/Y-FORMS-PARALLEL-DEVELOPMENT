@@ -1,0 +1,31 @@
+PASS S4-ST-1 engine feeds the existing Task Generator through its extra-controller hook; no airline/fleet names in the S4 module; titles only from YRules.plan/formatTaskTitle
+PASS S4-ST-2 no key material in S4 module
+PASS S4-GEN-1 engine tasks are created through the Task Generator: source BRAIN, unique fingerprints, titles exactly from formatTaskTitle (individual or Brain "N crew" group form), no banned verbs, no ids/rule codes, no scrubbed text
+PASS S4-GEN-2 repeated evaluations/reconciles (5 refresh + 3 full reconcile) create no duplicates and change no task id, status or history length
+PASS S4-GEN-3 next-day evaluation keeps the same task id, title and closure signature (no daily churn; a user-closed task does not reappear just because a day passed)
+PASS S4-LEG-1 where a legacy Task Generator task already covers a credential renewal the engine creates no second task and leaves the legacy task untouched
+PASS S4-LEG-2 if the legacy task is closed but the renewal is still needed, the engine takes it over on the next evaluation (no gap, still one task)
+PASS S4-OWN-1 person-level task goes to the crew member when they have an account (and oversight users are notified); with no account it stays with Training; subject_ref recorded
+PASS S4-OWN-2 rule-level (department) work goes to Training: parentType department, no crew assignee, subject DEPARTMENT, verification-only for an unverified rule
+PASS S4-OWN-3 ownership mode TRAINING_ONLY keeps person-level tasks with the Training department even when the crew member has an account
+PASS S4-PM-1 non-administrator cannot change task-generator settings or rules (application-level only)
+PASS S4-LC-1 missing, unknown or unverified information never becomes INELIGIBLE; every INELIGIBLE decision rests on a documented expiry, unmet recency or an unmet prerequisite
+PASS S4-AP-1 task generation never changes crew records and never creates or approves a qualification/status change
+PASS S4-VR-1 editing a rule (version 2) keeps the same task (same fingerprint, no duplicate, owner kept), updates its title/version
+PASS S4-VW-1 all eight views are present in the specified order with live counts
+PASS S4-VW-2 Overdue shows only open tasks due before today; Today shows due-today and undated; Coming Next shows later dates; none show held, done or other users' tasks
+PASS S4-VW-3 On Hold lists held tasks with the reason on record; Assigned to me, Delegated by me and Recently Done filter correctly
+PASS S4-VW-4 consistency: My open = Overdue + Today + Coming Next; held tasks are excluded from them and from the open badge
+PASS S4-HOLD-1 hold needs a reason (empty refused), records status, reason and history; resume restores and is logged
+PASS S4-HOLD-2 a held engine task stays On Hold through Task Generator reconciles; resume returns the task to Open
+PASS S4-HOLD-3 the Put on hold button on a task row works end to end (prompt, status, reason)
+PASS S4-UI-1 eight chips wrap at 390px with no horizontal page overflow
+PASS S4-UI-2 layout sanity in RTL direction: no horizontal overflow, eight chips still rendered (direction flag only; Arabic translation of the new labels is NOT implemented)
+PASS S4-EN-1 switching engine tasks off removes only engine tasks (logged as condition cleared); legacy tasks untouched; switching on restores tasks (tasks the user had closed stay closed) without duplicates
+PASS S4-OFF-1 with the browser in offline mode evaluation, task generation and reconcile still work (no network needed)
+PASS S4-PF-1 full Task Generator reconcile with ~330 crew and the rules engine active completes in under 5 s (desktop headless Chromium; not measured on a phone)
+PASS S4-HI-1 integrity: schema still v2, migration ledger unchanged, no new collections beyond S2, history chain valid
+PASS S4-HI-2 pre-existing task ids that were still wanted by their generators keep their identity (no id churn from S4 activity)
+PASS S4-ER-1 no page errors during the S4 scenarios
+PASS S4-NW-1 network requests attempted by the page during the whole suite were all blocked (count recorded; none are needed for the tested paths)
+TOTAL 30 pass 0 fail

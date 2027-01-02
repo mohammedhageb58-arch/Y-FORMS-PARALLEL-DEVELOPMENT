@@ -1,0 +1,16 @@
+PASS DS-ST-yf-s4-crew-ui no native alert/confirm/prompt in yf-s4-crew-ui
+PASS DS-ST-yf-s3-ui no native alert/confirm/prompt in yf-s3-ui
+PASS DS-ST-yf-s4-tasks no native alert/confirm/prompt in yf-s4-tasks
+PASS DS-ST-yf-s4-crew no native alert/confirm/prompt in yf-s4-crew
+PASS DS-ST-yf-s3-rules no native alert/confirm/prompt in yf-s3-rules
+PASS DS-ST-built the built file contains no native alert/confirm/prompt call (local helper functions named confirm/prompt excluded)
+PASS DS-ST-ext design system makes no external request and names no web font
+PASS DS-1 dialog is a labelled modal, focuses its input, renders as a full-width bottom sheet at 390px with 44px controls
+PASS DS-2 a required reason cannot be submitted empty: inline message, dialog stays open, nothing returned
+PASS DS-3 Enter submits a valid reason; value is returned (trimmed)
+PASS DS-4 a destructive confirmation is an alertdialog that focuses Cancel by default; Escape cancels and returns false
+PASS DS-5 RTL: dialog uses logical alignment, stays inside the viewport, no horizontal overflow (layout only; Arabic wording not reviewed)
+PASS DS-7 legacy synchronous confirmations: action does not run before approval, runs exactly once after Continue, and never runs after Cancel/Escape
+PASS DS-6 no native browser dialog fired during the suite
+PASS DS-ERR no uncaught page errors
+TOTAL 15 pass 0 fail

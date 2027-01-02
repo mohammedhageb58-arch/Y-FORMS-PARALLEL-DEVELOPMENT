@@ -1,0 +1,10 @@
+PASS FS-0 device A pushed its crew to the mocked cloud
+PASS FS-1 after the first pull the cloud crew are present and local-only crew are not silently merged
+PASS FS-2 no Staff ID duplicates exist after the first pull
+PASS FS-3 review list holds exactly one LOCAL_ONLY item and the Staff-ID duplicates (incl. DupLocal and the independently seeded demo crew)
+PASS FS-4 a recovery copy with the complete pre-pull local data was stored
+PASS FS-5 administrator approval adds the held member with its original id; duplicate is kept as cloud record; nothing pending
+PASS FS-6 the approved member is pushed to the (mocked) cloud
+PASS FS-7 a live (non-initial) merge keeps an unpushed local addition
+PASS FS-ERR no uncaught page errors
+TOTAL 9 pass 0 fail

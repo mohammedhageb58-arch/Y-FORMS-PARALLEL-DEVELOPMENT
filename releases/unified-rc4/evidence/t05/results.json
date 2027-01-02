@@ -1,0 +1,121 @@
+{
+  "class": "test-auth local file build; not production-auth",
+  "build": "/root/copilot-worktrees/Y-FORMS-PARALLEL-DEVELOPMENT/releases/unified-rc4/yforms_unified_rc4.html",
+  "viewport": "1280x900 then 390x844",
+  "results": [
+    {
+      "id": "T05-1",
+      "name": "safe local test-auth enters the application",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "T05-2",
+      "name": "English planner is the initial default",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "T05-3",
+      "name": "Arabic toggle translates the planner heading",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "T05-4",
+      "name": "Arabic toggle applies RTL to the planner",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "T05-5",
+      "name": "Arabic toggle updates the tab label",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "T05-6",
+      "name": "open form receives Arabic direction",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "T05-7",
+      "name": "instructor form value is editable",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "T05-8",
+      "name": "date form value is retained",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "T05-9",
+      "name": "switching to English preserves instructor",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "T05-10",
+      "name": "switching to English preserves date",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "T05-11",
+      "name": "Arabic validation text is translated",
+      "pass": true,
+      "detail": "⛔ أكمل الدورة والتاريخ ووقت البداية والنهاية والقاعة والمدرّب."
+    },
+    {
+      "id": "T05-12",
+      "name": "Arabic form retains instructor",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "T05-13",
+      "name": "multiple language switches preserve latest form value",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "T05-14",
+      "name": "Arabic conflict section is within the open form",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "T05-15",
+      "name": "Arabic modal fits 390px without horizontal overflow",
+      "pass": true,
+      "detail": "{\"width\":390,\"client\":390,\"scroll\":390,\"viewport\":390,\"doc\":390,\"grid\":\"362px\"}"
+    },
+    {
+      "id": "T05-16",
+      "name": "390px planner form uses a single column",
+      "pass": true,
+      "detail": "{\"width\":390,\"client\":390,\"scroll\":390,\"viewport\":390,\"doc\":390,\"grid\":\"362px\"}"
+    },
+    {
+      "id": "T05-17",
+      "name": "Arabic 390px screenshot is recorded",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "T05-18",
+      "name": "switching back to English restores form direction",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "T05-19",
+      "name": "no uncaught browser page errors",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

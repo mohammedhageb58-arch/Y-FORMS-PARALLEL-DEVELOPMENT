@@ -1,0 +1,235 @@
+{
+ "results": [
+  {
+   "id": "S4-ST-1",
+   "cls": "STATIC",
+   "name": "engine feeds the existing Task Generator through its extra-controller hook; no airline/fleet names in the S4 module; titles only from YRules.plan/formatTaskTitle",
+   "pass": true,
+   "detail": "scan; excludes YDS.prompt dialog title"
+  },
+  {
+   "id": "S4-ST-2",
+   "cls": "STATIC",
+   "name": "no key material in S4 module",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "S4-GEN-1",
+   "cls": "HEADLESS",
+   "name": "engine tasks are created through the Task Generator: source BRAIN, unique fingerprints, titles exactly from formatTaskTitle (individual or Brain \"N crew\" group form), no banned verbs, no ids/rule codes, no scrubbed text",
+   "pass": true,
+   "detail": "{\"n\":3,\"rule\":0,\"grp\":3,\"banned\":0,\"withIds\":0,\"garbled\":0,\"titlesFromPlan\":true,\"uniqueFp\":true,\"sources\":[\"BRAIN\"],\"stages\":[\"Evidence\"],\"sample\":[\"Obtain proof of Demo: recurrent ground course for 14 crew\",\"Obtain proof of Demo: medical certificate validity for 6 crew\",\"Obtain proof of Demo: lice"
+  },
+  {
+   "id": "S4-GEN-2",
+   "cls": "HEADLESS",
+   "name": "repeated evaluations/reconciles (5 refresh + 3 full reconcile) create no duplicates and change no task id, status or history length",
+   "pass": true,
+   "detail": "{\"same\":true,\"n0\":48,\"n1\":48}"
+  },
+  {
+   "id": "S4-GEN-3",
+   "cls": "HEADLESS",
+   "name": "next-day evaluation keeps the same task id, title and closure signature (no daily churn; a user-closed task does not reappear just because a day passed)",
+   "pass": true,
+   "detail": "{\"a\":[[\"s1k2p55\",\"Rule: Probe requirement (version 1). Status: expiring. Expiry: 2027-03-23.\",\"Arrange renewal of Probe requirement for Probe Alpha\",\"2027-03-23\"]],\"b\":[[\"s1k2p55\",\"Rule: Probe requirement (version 1). Status: expiring. Expiry: 2027-0"
+  },
+  {
+   "id": "S4-GEN-3B",
+   "cls": "HEADLESS",
+   "name": "when a legacy task also covers the credential, an already-open engine task keeps the same id, title and closure signature on the next day (no daily churn); the legacy duplicate is not left open",
+   "pass": true,
+   "detail": "{\"a\":[[\"2o7r6at\",\"Rule: Probe legacy requirement (version 1). Status: expiring. Expiry: 2027-03-01.\",\"Arrange renewal of Probe legacy requirement for Probe Legacy Alpha\",\"2027-03-01\",\"v2:1cwxq2h1mdgzbx4b\"]],\"b\":[[\"2o7r6at\",\"Rule: Probe legacy requirement (version 1). Status: expiring. Expiry: 2027-0"
+  },
+  {
+   "id": "S4-GEN-3C",
+   "cls": "HEADLESS",
+   "name": "when legacy and engine tasks cover the same credential, reconciliation leaves exactly one open authoritative task with a stable id across repeated runs and the next day; the legacy duplicate is superseded with history and unrelated tasks are untouched",
+   "pass": true,
+   "detail": "{\"n0\":1,\"n0b\":1,\"n1\":1,\"id0\":\"y8ao7zf\",\"id0b\":\"y8ao7zf\",\"id1\":\"y8ao7zf\",\"fp0\":\"RULE::ARRANGE_RENEWAL::b022816615d092cf\",\"legacy0\":[{\"id\":\"lq9uq85\",\"done\":true,\"status\":\"Superseded\",\"hist\":2}],\"legacy1\":[{\"id\":\"lq9uq85\",\"done\":true,\"status\":\"Superseded\",\"hist\":2}],\"unrel0\":{\"done\":false,\"status\":\"Ope"
+  },
+  {
+   "id": "S4-LEG-1",
+   "cls": "HEADLESS",
+   "name": "where a legacy Task Generator task already covers a credential renewal the engine creates no second task and leaves the legacy task untouched",
+   "pass": true,
+   "detail": "{\"skipped\":3,\"reasons\":[\"COVERED_BY_EXISTING_TASK\"],\"noDup\":true,\"legacyOpen\":true,\"legacyN\":3}"
+  },
+  {
+   "id": "S4-LEG-2",
+   "cls": "HEADLESS",
+   "name": "if the legacy task is closed but the renewal is still needed, the engine takes it over on the next evaluation (no gap, still one task)",
+   "pass": true,
+   "detail": "{\"reappears\":true}"
+  },
+  {
+   "id": "S4-OWN-1",
+   "cls": "HEADLESS",
+   "name": "person-level task goes to the crew member when they have an account (and oversight users are notified); with no account it stays with Training; subject_ref recorded",
+   "pass": true,
+   "detail": "{\"aAssignee\":\"P902\",\"aNotify\":[\"82900\",\"1002\",\"C001\",\"C002\",\"C003\"],\"aParent\":[\"crew\",\"CREW\"],\"bAssignee\":\"\",\"bDept\":\"Training Dept\",\"dParent\":[\"department\",\"Training\",\"Training Dept\",\"\",\"DEPARTMENT\"],\"dTitle\":\"Obtain Yemenia confirmation of the requirement: Department level test\",\"aTitle\":\"Obtain p"
+  },
+  {
+   "id": "S4-OWN-2",
+   "cls": "HEADLESS",
+   "name": "rule-level (department) work goes to Training: parentType department, no crew assignee, subject DEPARTMENT, verification-only for an unverified rule",
+   "pass": true,
+   "detail": "[\"department\",\"Training\",\"Training Dept\",\"\",\"DEPARTMENT\"]Obtain Yemenia confirmation of the requirement: Department level test"
+  },
+  {
+   "id": "S4-OWN-3",
+   "cls": "HEADLESS",
+   "name": "ownership mode TRAINING_ONLY keeps person-level tasks with the Training department even when the crew member has an account",
+   "pass": true,
+   "detail": "{\"assignee\":\"\",\"exists\":true}"
+  },
+  {
+   "id": "S4-PM-1",
+   "cls": "HEADLESS",
+   "name": "non-administrator cannot change task-generator settings or rules (application-level only)",
+   "pass": true,
+   "detail": "{\"cfgDenied\":true,\"ruleDenied\":true,\"enabled\":true}"
+  },
+  {
+   "id": "S4-LC-1",
+   "cls": "HEADLESS",
+   "name": "missing, unknown or unverified information never becomes INELIGIBLE; every INELIGIBLE decision rests on a documented expiry, unmet recency or an unmet prerequisite",
+   "pass": true,
+   "detail": "{\"n\":48,\"bad\":0,\"badWhy\":[[\"DEMO.RECURRENT\",\"MISSING_EVIDENCE\",\"PREREQUISITE_NOT_MET+EVIDENCE_MISSING\"]],\"inel\":true}"
+  },
+  {
+   "id": "S4-AP-1",
+   "cls": "HEADLESS",
+   "name": "task generation never changes crew records and never creates or approves a qualification/status change",
+   "pass": true,
+   "detail": "{\"crewSame\":true,\"q\":true}"
+  },
+  {
+   "id": "S4-VR-1",
+   "cls": "HEADLESS",
+   "name": "editing a rule (version 2) keeps the same task (same fingerprint, no duplicate, owner kept), updates its title/version",
+   "pass": true,
+   "detail": "{\"ok\":true,\"ver\":2,\"sameFps\":true,\"taskVer\":2,\"title\":\"Obtain proof of Owner test alpha edited for Owner Beta\",\"assignee\":\"P902\"}"
+  },
+  {
+   "id": "S4-VW-1",
+   "cls": "HEADLESS",
+   "name": "all eight views are present in the specified order with live counts",
+   "pass": true,
+   "detail": "[{\"v\":\"over\",\"t\":\"Overdue 1\",\"n\":1},{\"v\":\"today\",\"t\":\"Today 2\",\"n\":2},{\"v\":\"next\",\"t\":\"Coming Next 5\",\"n\":5},{\"v\":\"hold\",\"t\":\"On Hold 1\",\"n\":1},{\"v\":\"open\",\"t\":\"My open 8\",\"n\":8},{\"v\":\"me\",\"t\":\"Assigned to me 1\",\"n\":1},{\"v\":\"deleg\",\"t\":\"Delegated by me 1\",\"n\":1},{\"v\":\"done\",\"t\":\"Recently Done 4\",\"n\""
+  },
+  {
+   "id": "S4-VW-2",
+   "cls": "HEADLESS",
+   "name": "Overdue shows only open tasks due before today; Today shows due-today and undated; Coming Next shows later dates; none show held, done or other users' tasks",
+   "pass": true,
+   "detail": "{\"over\":\"V over 2026-12-31\",\"today\":\"V today 2027-01-02 ## V nodue No date\",\"next\":\"Arrange renewal of Demo: medical certificate validity for F/O Rami Al-Sayed 2027-01-07 ## Arrange renewal of Demo: licen\",\"hold\":\"V hold On hold Waiting for the examiner roster 2027-01-01\",\"me\":\"V assigned me 2027-01"
+  },
+  {
+   "id": "S4-VW-3",
+   "cls": "HEADLESS",
+   "name": "On Hold lists held tasks with the reason on record; Assigned to me, Delegated by me and Recently Done filter correctly",
+   "pass": true,
+   "detail": "{\"hold\":true,\"holdBadge\":true,\"me\":true,\"meNoDeleg\":true,\"deleg\":true,\"done\":true,\"sample\":{\"hold\":\"V hold On hold Waiting for the examiner roster 2027-01-01\",\"done\":\"V done Recipient: — · 2 Jan 2027, 15:42 ## Do not roster Capt. Omar Baobaid until Class 1 Medical is renewed Recipient: — · 2 Jan 202"
+  },
+  {
+   "id": "S4-VW-4",
+   "cls": "HEADLESS",
+   "name": "consistency: My open = Overdue + Today + Coming Next; held tasks are excluded from them and from the open badge",
+   "pass": true,
+   "detail": "{\"over\":1,\"today\":2,\"next\":5,\"open\":8,\"hold\":1,\"badge\":\"8 open\",\"reason\":\"Waiting for the examiner roster\",\"status\":\"On Hold\",\"hist\":\"Status → On Hold (Waiting for the examiner roster)\",\"openTxt\":false}"
+  },
+  {
+   "id": "S4-HOLD-1",
+   "cls": "HEADLESS",
+   "name": "hold needs a reason (empty refused), records status, reason and history; resume restores and is logged",
+   "pass": true,
+   "detail": "{\"r1\":false,\"r2\":true,\"hist\":\"Status → On Hold (Waiting for the examiner roster)\"}"
+  },
+  {
+   "id": "S4-HOLD-2",
+   "cls": "HEADLESS",
+   "name": "a held engine task stays On Hold through Task Generator reconciles; resume returns the task to Open",
+   "pass": true,
+   "detail": "{\"engHeld\":\"On Hold\",\"hasEng\":true,\"resumed\":\"Open\",\"r\":true,\"hist\":\"Status → Open (resumed from hold)\"}"
+  },
+  {
+   "id": "S4-HOLD-3",
+   "cls": "HEADLESS",
+   "name": "the Put on hold button on a task row works end to end (prompt, status, reason)",
+   "pass": true,
+   "detail": "{\"id\":\"zkn52wq\",\"status\":\"On Hold\",\"reason\":\"ui hold reason\"}"
+  },
+  {
+   "id": "S4-UI-1",
+   "cls": "HEADLESS",
+   "name": "eight chips wrap at 390px with no horizontal page overflow",
+   "pass": true,
+   "detail": "{\"sw\":390,\"iw\":390}"
+  },
+  {
+   "id": "S4-UI-2",
+   "cls": "HEADLESS",
+   "name": "layout sanity in RTL direction: no horizontal overflow, eight chips still rendered (direction flag only; Arabic translation of the new labels is NOT implemented)",
+   "pass": true,
+   "detail": "{\"sw\":390,\"iw\":390,\"chips\":8}"
+  },
+  {
+   "id": "S4-EN-1",
+   "cls": "HEADLESS",
+   "name": "switching engine tasks off removes only engine tasks (logged as condition cleared); legacy tasks untouched; switching on restores tasks (tasks the user had closed stay closed) without duplicates",
+   "pass": true,
+   "detail": "{\"n0\":2,\"n1\":0,\"n2\":10,\"legacyBefore\":9,\"legacyMid\":9,\"dup\":false}"
+  },
+  {
+   "id": "S4-OFF-1",
+   "cls": "HEADLESS",
+   "name": "with the browser in offline mode evaluation, task generation and reconcile still work (no network needed)",
+   "pass": true,
+   "detail": "{\"open\":10,\"ds\":200,\"online\":false}"
+  },
+  {
+   "id": "S4-PF-1",
+   "cls": "HEADLESS",
+   "name": "full Task Generator reconcile with ~330 crew and the rules engine active completes in under 5 s (desktop headless Chromium; not measured on a phone)",
+   "pass": true,
+   "detail": "{\"ms\":82,\"crew\":323}"
+  },
+  {
+   "id": "S4-HI-1",
+   "cls": "HEADLESS",
+   "name": "integrity: schema still v2, migration ledger unchanged, no new collections beyond S2, history chain valid",
+   "pass": true,
+   "detail": "{\"v\":2,\"mig\":1,\"pre\":1,\"tamp\":0,\"same\":true}"
+  },
+  {
+   "id": "S4-HI-2",
+   "cls": "HEADLESS",
+   "name": "pre-existing task ids that were still wanted by their generators keep their identity (no id churn from S4 activity)",
+   "pass": true,
+   "detail": "checked indirectly by S4-GEN-2 (ids identical across 8 reconciles) and S4-LEG-1 (legacy tasks untouched)"
+  },
+  {
+   "id": "S4-ER-1",
+   "cls": "HEADLESS",
+   "name": "no page errors during the S4 scenarios",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "S4-NW-1",
+   "cls": "HEADLESS",
+   "name": "network requests attempted by the page during the whole suite were all blocked (count recorded; none are needed for the tested paths)",
+   "pass": true,
+   "detail": "blocked requests: 5"
+  },
+  {
+   "id": "S4-PERSIST-1",
+   "cls": "HEADLESS",
+   "name": "existing engine tasks persist in YPTRMS_V1 and survive a page reload with the same id, fingerprint, title and status, without duplicates",
+   "pass": true,
+   "detail": "{\"n\":10,\"storedSame\":true,\"reloadSame\":true,\"dup\":false}"
+  }
+ ]
+}

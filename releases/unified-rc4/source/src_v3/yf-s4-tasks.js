@@ -23,9 +23,10 @@ const NOTE=' Created from a configured rule. Planned is not booked, delivered, a
 function stableReason(d,n){const bits=['Rule: '+d.rule_title+' (version '+d.rule_version+')','Status: '+String(d.requirement_status||'').toLowerCase().replace(/_/g,' '),d.expiry?'Expiry: '+d.expiry:'',n.field?'Missing: '+n.field:''].filter(Boolean);return bits.join('. ')+'.'}
 function build(){const out=[],skipped=[],map=new Map();GRP=[];let ds;try{ds=decisions()}catch(e){console.warn('S4 evaluate',e);return{out,skipped,map}}
  const open=(Store.get('tasks')||[]).filter(t=>!t.done);
+ const openEngine=new Set(open.map(t=>t.fingerprint).filter(fp=>String(fp||'').startsWith(PRE)));
  YRules.plan(ds).forEach(t=>{const d=t.decision,n=t.need;
-  if(t.kind==='ARRANGE_RENEWAL'&&t.subject_ref.kind==='CREW'){const c=legacyCovers(open,t.subject_ref.id,d.req_name);if(c){skipped.push({fingerprint:PRE+t.kind+'::'+t.fingerprint,reason:'COVERED_BY_EXISTING_TASK',by:c.by});return}}
   const crew=t.subject_ref.kind==='CREW',fp=PRE+t.kind+'::'+t.fingerprint;
+  if(t.kind==='ARRANGE_RENEWAL'&&crew&&!openEngine.has(fp)){const c=legacyCovers(open,t.subject_ref.id,d.req_name);if(c){skipped.push({fingerprint:fp,reason:'COVERED_BY_EXISTING_TASK',by:c.by});return}}
   const due=t.kind==='ARRANGE_RENEWAL'?(d.expiry||''):'';
   const desc={source:'BRAIN',fingerprint:fp,template:'RULES_ENGINE',title:t.title,detail:(d.explain||'').slice(0,480)+NOTE+(due?'':' No deadline is configured for this item; set one when assigning.'),causalReason:stableReason(d,n),
    kind:KIND[t.kind]||'internal',priority:(t.kind==='ARRANGE_RENEWAL'&&d.requirement_status==='EXPIRED')?'HIGH':'NORMAL',dueDate:due,department:'Training',assignedTo:'Training Dept',

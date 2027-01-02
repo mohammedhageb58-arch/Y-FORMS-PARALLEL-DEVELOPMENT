@@ -29,6 +29,13 @@ const g3=await E(async()=>{const rid='S4.PROBE';const ex=(()=>{const d=new Date(
  const real=YDate.today;YDate.today=()=>{const d=new Date(real()+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10)};YS4.refresh();const b=find().map(t=>[t.id,t.causalReason,t.title,t.due||t.dueDate]);YDate.today=real;
  return{a,b,same:JSON.stringify(a.map(x=>x.slice(0,3)))===JSON.stringify(b.map(x=>x.slice(0,3)))&&a.length>0}});
 T('S4-GEN-3','HEADLESS','next-day evaluation keeps the same task id, title and closure signature (no daily churn; a user-closed task does not reappear just because a day passed)',g3.same,JSON.stringify(g3).slice(0,250));
+// ---------- stability across days while a legacy task also covers the same credential
+const g3b=await E(async()=>{const rid='S4.PROBE.LEGACY';const ex=(()=>{const d=new Date(YDate.today()+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+58);return d.toISOString().slice(0,10)})();const cr=Store.add('crew',{name:'Probe Legacy Alpha',staffId:'P902',rank:'CAPT',group:'Flight',fleet:'S4FLEET',status:'Active',creds:[{name:'Probe Legacy Cred',expiry:ex}]});
+ YRules.saveRule({rule_id:rid,title:'Probe legacy requirement',status:'SYNTHETIC_DEMO',applicability:{crew_ids:[cr.id]},requirement:{type:'VALIDITY',name:'Probe Legacy Cred'},warning_days:{value:90,basis:'SYNTHETIC'},evidence:{required:false},sources:[{authority:'SYNTHETIC'}]});
+ const find=()=>Store.get('tasks').filter(t=>t.rule_id===rid&&!t.done),legacy=()=>Store.get('tasks').filter(t=>!t.done&&t.fingerprint==='CREW::EXPIRING_CREDENTIAL::'+cr.id+'::Probe Legacy Cred');
+ YS4.refresh();const a=find().map(t=>[t.id,t.causalReason,t.title,t.due||t.dueDate,t.stateSig]);const legacyDay0=legacy().length;const real=YDate.today;YDate.today=()=>{const d=new Date(real()+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10)};YS4.refresh();const b=find().map(t=>[t.id,t.causalReason,t.title,t.due||t.dueDate,t.stateSig]);const legacyDay1=legacy().length;YDate.today=real;
+ return{a,b,legacyDay0,legacyDay1,same:JSON.stringify(a)===JSON.stringify(b)&&a.length===1}});
+T('S4-GEN-3B','HEADLESS','when a legacy task also covers the credential, an already-open engine task keeps the same id, title and closure signature on the next day (no daily churn)',g3b.same&&g3b.legacyDay0>0&&g3b.legacyDay1>0,JSON.stringify(g3b).slice(0,300));
 // ---------- legacy reconciliation
 const lg=await E(()=>{const b=YS4.build();const sk=b.skipped;const eng=Store.get('tasks').filter(t=>String(t.fingerprint).startsWith('RULE::ARRANGE_RENEWAL'));
  const covered=sk.map(s=>s.by);const legacy=Store.get('tasks').filter(t=>covered.includes(t.fingerprint));

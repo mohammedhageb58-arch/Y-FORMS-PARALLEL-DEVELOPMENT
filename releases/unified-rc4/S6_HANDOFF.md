@@ -51,8 +51,8 @@ Fidelity:
 
 Artifacts:
 - Rebuilt artifact: `/tmp/yforms_s6_rebuilt.html`
-- Rebuilt size: `1,502,398` bytes
-- Rebuilt SHA-256: `d5a179d5a9d5ef5256f33b1fa59c82b456aa77278456a0440b31e540e7d05f15`
+- Rebuilt size: `1,502,415` bytes
+- Rebuilt SHA-256: `db92c4b69b00aa01173f1eec21cc34ae7f6919f513606c418b2e36f34e213238`
 - Baseline artifact: `releases/unified-rc4/yforms_unified_rc4.html`
 - Baseline SHA-256: `1be8b1c52678348e5046fe2dbe34efcd25e0ab8caa0d3ab50fa517c5528639c5`
 
@@ -91,12 +91,14 @@ node /workspace/chats/171eac8db5bd033cc13bb796/releases/unified-rc4/tests/import
 
 ## Test totals
 
-Crew suite (25 tests):
-- Rebuilt artifact: `TOTAL 25 pass 25 fail 0`
+Crew suite (26 tests):
+- Rebuilt artifact: `TOTAL 26 pass 26 fail 0`
   - `CR-AS-3`: PASS
+  - `CR-AS-4`: PASS
   - `CR-ST-2`: PASS
-- Baseline artifact: `TOTAL 25 pass 24 fail 1`
+- Baseline artifact: `TOTAL 26 pass 24 fail 2`
   - `CR-AS-3`: FAIL with `secondOk: true`, `bad: 1`, `valid: false`; `SYN-BASE-A` has `from: 2026-06-01, to: 2026-01-01`
+  - `CR-AS-4`: FAIL; backdated assignment accepted, both open assignments modified and a new record created
   - `CR-ST-2`: PASS
 
 Import E2E suite (14 tests):
@@ -174,12 +176,13 @@ Source of criteria: `GEMINI_PROGRESS_LEDGER.json` on base commit `de9f707` (stag
 
 ### Verified functionality (this PR, rebuilt artifact)
 
-- Rebuilt integrated artifact SHA-256: `d5a179d5a9d5ef5256f33b1fa59c82b456aa77278456a0440b31e540e7d05f15`.
-- Rebuilt crew suite: `TOTAL 25 pass 25 fail 0`; `CR-AS-3` PASS; `CR-ST-2` PASS.
-- Baseline crew suite: `TOTAL 25 pass 24 fail 1`; `CR-AS-3` FAIL with `BAD_RANGE`; `CR-ST-2` PASS.
+- Rebuilt integrated artifact SHA-256: `db92c4b69b00aa01173f1eec21cc34ae7f6919f513606c418b2e36f34e213238`.
+- Rebuilt crew suite: `TOTAL 26 pass 26 fail 0`; `CR-AS-3` and `CR-AS-4` PASS; `CR-ST-2` PASS.
+- Baseline crew suite: `TOTAL 26 pass 24 fail 2`; `CR-AS-3` FAIL with `BAD_RANGE`; `CR-AS-4` FAIL; `CR-ST-2` PASS.
 - Import CSV-shim suite: 14 pass, 0 fail on both baseline RC4 and rebuilt S6 artifact.
 - Import real `.xlsx` suite (new, `import_e2e_xlsx_suite.js`): 18 pass, 0 fail on both baseline RC4 and rebuilt S6 artifact.
 - The rebuilt artifact's `<script id="yf-s4-crew">` block contains the fix. No production release HTML changed.
+- Correction commit: `5e7ae0bd0c847ccd4c10a5bdc68764e297142f2d`; `CR-AS-4` added; artifact SHA-256 `db92c4b69b00aa01173f1eec21cc34ae7f6919f513606c418b2e36f34e213238`.
 
 ### Outstanding work and blockers (S6 stage)
 
@@ -200,3 +203,40 @@ Source of criteria: `GEMINI_PROGRESS_LEDGER.json` on base commit `de9f707` (stag
 - Browser tests use synthetic data with local `file://` Chromium and blocked network; no live cloud/Firebase sync was tested.
 - The CSV-shim import suite still uses a shim; real `.xlsx` parsing is covered by `import_e2e_xlsx_suite.js` (real SheetJS 0.20.1, real workbooks). That suite needs one download of SheetJS from the app's CDN URL unless `YF_SHEETJS` is set.
 - Existing historical corrupt assignments are not repaired automatically; the fix only prevents new invalid ranges.
+
+
+## Targeted correction after independent source review (candidate `5c6a16daf2550d762b0d4ff8e9ee9c28b0d4d638`)
+
+Review finding: a guard using `open.find(...)` could leave another open assignment to be closed before its start date when corrupted history has multiple open assignments, recreating `BAD_RANGE`.
+
+Correction in `releases/unified-rc4/source/src_v3/yf-s4-crew.js`:
+- `YCrew.assign()` now collects every open assignment of the same kind whose `from` is after the proposed new `from` (`open.filter(...)`).
+- If any exist, it returns `ok:false` with one error per conflicting assignment and makes no `put` call, so no record is partially closed.
+- The fix is in correction commit `5e7ae0bd0c847ccd4c10a5bdc68764e297142f2d`.
+
+Regression test `CR-AS-4` in `releases/unified-rc4/tests/crew_suite.js`:
+- Creates a crew member with two open BASE assignments: `SYN-MULTI-A` from `2026-01-01` and `SYN-MULTI-B` from `2026-09-01`.
+- Calls `YCrew.assign()` with `from: 2026-06-01`.
+- Confirms rejection, the error names the later-starting open assignment, the snapshot of all assignments for that crew member is unchanged, both open records stay open, and no `BAD_RANGE` issue exists.
+- On baseline RC4 the test fails: the call succeeds, modifies both open records and creates a new assignment.
+
+Result totals after this correction:
+- Rebuilt S6 artifact `/tmp/yforms_s6_rebuilt.html` (`1,502,415` bytes, SHA-256 `db92c4b69b00aa01173f1eec21cc34ae7f6919f513606c418b2e36f34e213238`): crew suite `TOTAL 26 pass 26 fail 0`.
+- Baseline RC4 artifact (`1,502,305` bytes, SHA-256 `1be8b1c52678348e5046fe2dbe34efcd25e0ab8caa0d3ab50fa517c5528639c5`): crew suite `TOTAL 26 pass 24 fail 2`; only `CR-AS-3` and `CR-AS-4` fail.
+- Import CSV-shim suite: `TOTAL 14 pass 14 fail 0` on both artifacts.
+- Import real `.xlsx` suite: `TOTAL 18 pass 18 fail 0` on both artifacts.
+- Fresh committed logs and result JSON are in `releases/unified-rc4/evidence/s6/`; hashes are in `artifact_hashes.txt`.
+- Production RC4 HTML and `main` are unchanged. No PR metadata was changed.
+
+Changed files for this correction:
+- Source: `releases/unified-rc4/source/src_v3/yf-s4-crew.js`
+- Tests: `releases/unified-rc4/tests/crew_suite.js`
+- Evidence: `releases/unified-rc4/evidence/s6/crew_*.log`, `crew_*_results.json`, `import_*.log`, `import_*_results.json`, `artifact_hashes.txt`
+- Documentation: `releases/unified-rc4/S6_HANDOFF.md`, `releases/unified-rc4/S4_S6_VERIFICATION_HANDOFF.md`
+
+Note on the previous implementation: `open.find(a=>a.from&&from<a.from)` scanned the array and stopped at the first offending record rather than only checking the first open record. The correction makes the all-open validation explicit, reports every offending start date, and adds the required multi-open regression test.
+
+Limitations:
+- Browser tests use synthetic data with local `file://` Chromium and blocked network; no live cloud/Firebase sync was tested.
+- Existing corrupted historical assignments are not repaired; the guard only prevents new invalid ranges.
+- This is developer verification only. Independent verification and formal acceptance remain pending. PR #5 stays an open draft.

@@ -1,0 +1,120 @@
+/* Y-FORMS S7 design tokens. Single source of truth for colour, type, spacing, radius, motion and hit targets.
+   Everything is scoped to .ys so it can be embedded next to other modules without leaking. */
+.ys {
+  /* brand */
+  --ys-navy: #0A1E46;
+  --ys-red: #D71920;
+
+  /* neutrals (light) */
+  --ys-bg: #F4F5F8;
+  --ys-surface: #FFFFFF;
+  --ys-surface-2: #EEF0F5;
+  --ys-surface-3: #E4E7EE;
+  --ys-line: #D5D9E2;
+  --ys-line-strong: #8790A4;
+  --ys-ink: #0F1729;
+  --ys-ink-2: #465164;
+  --ys-ink-3: #5B6577;
+
+  /* interactive */
+  --ys-primary: #0A1E46;
+  --ys-primary-hover: #13306E;
+  --ys-on-primary: #FFFFFF;
+  --ys-accent: #1E40AF;
+  --ys-select-bg: #E3EAFB;
+  --ys-select-ink: #0A1E46;
+  --ys-danger: #B91C1C;
+  --ys-on-danger: #FFFFFF;
+  --ys-focus: #2563EB;
+
+  /* status pairs: background / text */
+  --ys-ok-bg: #DCFCE7;   --ys-ok-ink: #14532D;
+  --ys-warn-bg: #FEF3C7; --ys-warn-ink: #78350F;
+  --ys-err-bg: #FEE2E2;  --ys-err-ink: #7F1D1D;
+  --ys-info-bg: #DBEAFE; --ys-info-ink: #1E3A8A;
+  --ys-neutral-bg: #E4E7EE; --ys-neutral-ink: #2B3547;
+
+  /* calendar event categories: background / text / edge */
+  --ys-ev1-bg: #DBEAFE; --ys-ev1-ink: #1E3A8A; --ys-ev1-edge: #2563EB;
+  --ys-ev2-bg: #DCFCE7; --ys-ev2-ink: #14532D; --ys-ev2-edge: #16A34A;
+  --ys-ev3-bg: #FEF3C7; --ys-ev3-ink: #78350F; --ys-ev3-edge: #B45309;
+  --ys-ev4-bg: #EDE9FE; --ys-ev4-ink: #4C1D95; --ys-ev4-edge: #7C3AED;
+
+  --ys-shadow-1: 0 1px 2px rgba(15, 23, 41, .08);
+  --ys-shadow-2: 0 8px 24px rgba(15, 23, 41, .14);
+  --ys-scrim: rgba(10, 16, 32, .45);
+
+  /* spacing, 4px grid */
+  --ys-s1: 4px; --ys-s2: 8px; --ys-s3: 12px; --ys-s4: 16px; --ys-s5: 20px; --ys-s6: 24px; --ys-s8: 32px; --ys-s10: 40px;
+
+  /* radius */
+  --ys-r-sm: 6px; --ys-r-md: 10px; --ys-r-lg: 14px; --ys-r-pill: 999px;
+
+  /* type */
+  --ys-font-latin: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --ys-font-arabic: "SF Arabic", "Geeza Pro", "Segoe UI", "Noto Sans Arabic", "Noto Naskh Arabic", "Dubai", Tahoma, system-ui, sans-serif;
+  --ys-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ys-font: var(--ys-font-latin);
+  --ys-scale: 1;
+  --ys-fs-xs: calc(12px * var(--ys-scale));
+  --ys-fs-sm: calc(13.5px * var(--ys-scale));
+  --ys-fs-md: calc(15px * var(--ys-scale));
+  --ys-fs-lg: calc(18px * var(--ys-scale));
+  --ys-fs-xl: calc(24px * var(--ys-scale));
+  --ys-fs-2xl: calc(30px * var(--ys-scale));
+  --ys-lh: 1.45;
+
+  /* controls */
+  --ys-hit: 44px;           /* minimum touch target (WCAG 2.5.5 / Apple HIG) */
+  --ys-control-h: 34px;     /* pointer-precision control height */
+  --ys-row-h: 44px;
+  --ys-dur: 160ms;
+
+  /* layout */
+  --ys-sidebar-w: 248px;
+  --ys-rail-w: 76px;
+  --ys-inspector-w: 340px;
+  --ys-toolbar-h: 56px;
+  --ys-tabbar-h: 60px;
+}
+
+.ys[data-theme="dark"] {
+  --ys-bg: #0A1020;
+  --ys-surface: #121A2E;
+  --ys-surface-2: #0E1528;
+  --ys-surface-3: #1B2540;
+  --ys-line: #27324D;
+  --ys-line-strong: #6B7A99;
+  --ys-ink: #EEF1F8;
+  --ys-ink-2: #B4BED2;
+  --ys-ink-3: #9AA6BD;
+  --ys-primary: #2F5FCF;
+  --ys-primary-hover: #3B6BDB;
+  --ys-on-primary: #FFFFFF;
+  --ys-accent: #8FB0FF;
+  --ys-select-bg: #1F2F5C;
+  --ys-select-ink: #EAF0FF;
+  --ys-danger: #DC2626;
+  --ys-on-danger: #FFFFFF;
+  --ys-focus: #7FA6FF;
+  --ys-ok-bg: #123524;   --ys-ok-ink: #86EFAC;
+  --ys-warn-bg: #3A2A0B; --ys-warn-ink: #FCD34D;
+  --ys-err-bg: #441616;  --ys-err-ink: #FCA5A5;
+  --ys-info-bg: #14274D; --ys-info-ink: #93C5FD;
+  --ys-neutral-bg: #27324D; --ys-neutral-ink: #D5DCEB;
+  --ys-ev1-bg: #14274D; --ys-ev1-ink: #BFDBFE; --ys-ev1-edge: #60A5FA;
+  --ys-ev2-bg: #123524; --ys-ev2-ink: #BBF7D0; --ys-ev2-edge: #4ADE80;
+  --ys-ev3-bg: #3A2A0B; --ys-ev3-ink: #FDE68A; --ys-ev3-edge: #FBBF24;
+  --ys-ev4-bg: #2A1B55; --ys-ev4-ink: #DDD6FE; --ys-ev4-edge: #A78BFA;
+  --ys-shadow-1: 0 1px 2px rgba(0, 0, 0, .4);
+  --ys-shadow-2: 0 8px 24px rgba(0, 0, 0, .55);
+  --ys-scrim: rgba(0, 0, 0, .6);
+}
+
+.ys[dir="rtl"] { --ys-font: var(--ys-font-arabic); --ys-lh: 1.7; }
+
+.ys[data-density="compact"] { --ys-control-h: 28px; --ys-row-h: 36px; }
+
+@media (pointer: coarse), (max-width: 699px) {
+  .ys { --ys-control-h: var(--ys-hit); --ys-row-h: var(--ys-hit); }
+}

@@ -1,0 +1,43 @@
+name: S7 design system verification
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - claude/s7-design-system
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: npm test
+        run: npm test
+      - name: npm run lint
+        run: npm run lint
+      - name: npm run build
+        run: npm run build
+      - name: Build standalone S7 demo
+        run: npm run build:s7
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: S7 real-browser verification
+        run: S7_HTML=releases/s7-design-system/yforms-s7-design-system-demo.html S7_SHOTS=s7-ci-shots node tests/browser/s7-design-system.browser.mjs
+      - name: Artifact checksum
+        run: sha256sum releases/s7-design-system/yforms-s7-design-system-demo.html dist/s7-design-system.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: s7-ci-evidence
+          path: |
+            s7-ci-shots
+            dist/s7-design-system.html

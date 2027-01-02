@@ -1,0 +1,127 @@
+PASS A-desktop-en-overview no horizontal page overflow; html dir=ltr lang=en
+PASS A-desktop-en-schedule no horizontal page overflow; html dir=ltr lang=en
+PASS A-desktop-en-directory no horizontal page overflow; html dir=ltr lang=en
+PASS A-desktop-en-notices no horizontal page overflow; html dir=ltr lang=en
+PASS A-desktop-en-tasks no horizontal page overflow; html dir=ltr lang=en
+PASS A-desktop-en-settings no horizontal page overflow; html dir=ltr lang=en
+PASS A-desktop-en-components no horizontal page overflow; html dir=ltr lang=en
+PASS A-desktop-en-errors no console or page errors, no network requests
+PASS A-desktop-ar-overview no horizontal page overflow; html dir=rtl lang=ar
+PASS A-desktop-ar-schedule no horizontal page overflow; html dir=rtl lang=ar
+PASS A-desktop-ar-directory no horizontal page overflow; html dir=rtl lang=ar
+PASS A-desktop-ar-notices no horizontal page overflow; html dir=rtl lang=ar
+PASS A-desktop-ar-tasks no horizontal page overflow; html dir=rtl lang=ar
+PASS A-desktop-ar-settings no horizontal page overflow; html dir=rtl lang=ar
+PASS A-desktop-ar-components no horizontal page overflow; html dir=rtl lang=ar
+PASS A-desktop-ar-errors no console or page errors, no network requests
+PASS A-tablet-en-overview no horizontal page overflow; html dir=ltr lang=en
+PASS A-tablet-en-schedule no horizontal page overflow; html dir=ltr lang=en
+PASS A-tablet-en-directory no horizontal page overflow; html dir=ltr lang=en
+PASS A-tablet-en-notices no horizontal page overflow; html dir=ltr lang=en
+PASS A-tablet-en-tasks no horizontal page overflow; html dir=ltr lang=en
+PASS A-tablet-en-settings no horizontal page overflow; html dir=ltr lang=en
+PASS A-tablet-en-components no horizontal page overflow; html dir=ltr lang=en
+PASS A-tablet-en-errors no console or page errors, no network requests
+PASS A-tablet-ar-overview no horizontal page overflow; html dir=rtl lang=ar
+PASS A-tablet-ar-schedule no horizontal page overflow; html dir=rtl lang=ar
+PASS A-tablet-ar-directory no horizontal page overflow; html dir=rtl lang=ar
+PASS A-tablet-ar-notices no horizontal page overflow; html dir=rtl lang=ar
+PASS A-tablet-ar-tasks no horizontal page overflow; html dir=rtl lang=ar
+PASS A-tablet-ar-settings no horizontal page overflow; html dir=rtl lang=ar
+PASS A-tablet-ar-components no horizontal page overflow; html dir=rtl lang=ar
+PASS A-tablet-ar-errors no console or page errors, no network requests
+PASS A-phone-en-overview no horizontal page overflow; html dir=ltr lang=en
+PASS A-phone-en-schedule no horizontal page overflow; html dir=ltr lang=en
+PASS A-phone-en-directory no horizontal page overflow; html dir=ltr lang=en
+PASS A-phone-en-notices no horizontal page overflow; html dir=ltr lang=en
+PASS A-phone-en-tasks no horizontal page overflow; html dir=ltr lang=en
+PASS A-phone-en-settings no horizontal page overflow; html dir=ltr lang=en
+PASS A-phone-en-components no horizontal page overflow; html dir=ltr lang=en
+PASS A-phone-en-errors no console or page errors, no network requests
+PASS A-phone-ar-overview no horizontal page overflow; html dir=rtl lang=ar
+PASS A-phone-ar-schedule no horizontal page overflow; html dir=rtl lang=ar
+PASS A-phone-ar-directory no horizontal page overflow; html dir=rtl lang=ar
+PASS A-phone-ar-notices no horizontal page overflow; html dir=rtl lang=ar
+PASS A-phone-ar-tasks no horizontal page overflow; html dir=rtl lang=ar
+PASS A-phone-ar-settings no horizontal page overflow; html dir=rtl lang=ar
+PASS A-phone-ar-components no horizontal page overflow; html dir=rtl lang=ar
+PASS A-phone-ar-errors no console or page errors, no network requests
+PASS B-desktop-en-sidebar sidebar sits at the inline-start edge (left)
+PASS B-desktop-en-toolbar toolbar title at inline-start, actions at inline-end
+PASS B-desktop-ar-sidebar sidebar sits at the inline-start edge (right)
+PASS B-desktop-ar-toolbar toolbar title at inline-start, actions at inline-end
+PASS B-tablet-en-sidebar sidebar sits at the inline-start edge (left)
+PASS B-tablet-en-toolbar toolbar title at inline-start, actions at inline-end
+PASS B-tablet-ar-sidebar sidebar sits at the inline-start edge (right)
+PASS B-tablet-ar-toolbar toolbar title at inline-start, actions at inline-end
+PASS B-phone-en-tabbar tab bar order follows reading direction
+PASS B-phone-ar-tabbar tab bar order follows reading direction
+PASS C-1 toggle switches to Arabic RTL with translated navigation and persists the choice
+PASS C-2 language survives a reload (localStorage) and deep link opens the Arabic Schedule
+PASS C-3 toggle back to English LTR
+PASS D-en-1 week shows 7 day columns, first day at the inline-start side
+PASS D-en-2 time axis is on the inline-start side
+PASS D-en-3 all 10 synthetic sessions are rendered
+PASS D-en-4 selecting an event fills the docked inspector with details
+PASS D-en-5 same-room overlap is flagged visually (se9/se10, Room A)
+PASS D-ar-1 week shows 7 day columns, first day at the inline-start side
+PASS D-ar-2 time axis is on the inline-start side
+PASS D-ar-3 all 10 synthetic sessions are rendered
+PASS D-ar-4 selecting an event fills the docked inspector with details
+PASS D-ar-5 same-room overlap is flagged visually (se9/se10, Room A)
+PASS D-nav next-week button moves the range (10 Jan – 16 Jan)
+PASS D-agenda agenda view lists sessions as buttons
+PASS D-tablet-sheet event opens the contextual panel as a modal sheet
+PASS D-tablet-focus focus moves into the sheet
+PASS D-tablet-esc Escape closes the sheet and returns focus to the event
+PASS D-phone-sheet event opens the contextual panel as a modal sheet
+PASS D-phone-focus focus moves into the sheet
+PASS D-phone-esc Escape closes the sheet and returns focus to the event
+PASS E-en-1 dialog opens with an accessible name
+PASS E-en-2 Tab and Shift+Tab keep focus inside the dialog
+PASS E-en-3 empty title shows an announced error and marks the field invalid
+PASS E-en-4 end before start shows the range error
+PASS E-en-5 valid save closes the dialog, shows a status notification and adds the event
+PASS E-en-6 focus returns to the button that opened the dialog
+PASS E-ar-1 dialog opens with an accessible name
+PASS E-ar-2 Tab and Shift+Tab keep focus inside the dialog
+PASS E-ar-3 empty title shows an announced error and marks the field invalid
+PASS E-ar-4 end before start shows the range error
+PASS E-ar-5 valid save closes the dialog, shows a status notification and adds the event
+PASS E-ar-6 focus returns to the button that opened the dialog
+PASS E-esc Escape closes the dialog
+PASS F-1 menu opens with 3 items and focuses the first
+PASS F-2 ArrowDown moves through items
+PASS F-3 focus wraps to the first item
+PASS F-4 Escape closes the menu and returns focus to the trigger
+PASS F-5 notification appears with role=status
+PASS G-en-1 12 synthetic rows listed
+PASS G-en-2 column sorting toggles aria-sort ascending/descending and reorders rows
+PASS G-en-3 first column is at the inline-start edge of the table
+PASS G-en-4 filter narrows to one row (search works in the active language)
+PASS G-en-5 row selection populates the inspector
+PASS G-en-6 icon view renders 12 selectable tiles
+PASS G-ar-1 12 synthetic rows listed
+PASS G-ar-2 column sorting toggles aria-sort ascending/descending and reorders rows
+PASS G-ar-3 first column is at the inline-start edge of the table
+PASS G-ar-4 filter narrows to one row (search works in the active language)
+PASS G-ar-5 row selection populates the inspector
+PASS G-ar-6 icon view renders 12 selectable tiles
+PASS H-1 opening an unread notice marks it read
+PASS H-2 archive removes it from the inbox and announces it
+PASS H-3 phone shows the reading pane stacked (no list) and a mirrored back control
+PASS H-4 back returns to the list
+PASS I-1 Enter adds a task (visible in All)
+PASS I-2 checking a task moves it from All to Completed
+PASS J-1 dark theme changes the palette
+PASS J-2 text size A++ scales type by 25%
+PASS J-3 reduce motion switch sets data-motion and aria-checked
+PASS J-4 preferences persist across reload
+PASS J-5 Arabic-Indic numerals apply to the calendar
+PASS K-en phone: every interactive control on all 7 screens is at least 44x44 CSS px
+PASS K-ar phone: every interactive control on all 7 screens is at least 44x44 CSS px
+PASS L-1 phone More opens a dialog with Tasks, Settings and Components
+PASS L-2 choosing an item navigates and closes the dialog
+PASS L-3 tablet rail: icon-only navigation keeps accessible names
+PASS L-4 skip link becomes visible on keyboard focus
+TOTAL 126 pass 126 fail 0

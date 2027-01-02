@@ -9,7 +9,10 @@ if(await p.$('#yaOk')){await p.fill('#yaCur',''+process.env.YF_TEST_PW+'');await
 const E=(f,a)=>p.evaluate(f,a);
 const src=fs.readFileSync(R+'src/yf-s4-crew.js','utf8');
 T('CR-ST-1','STATIC','no key material and no airline/aircraft names in the crew module',!/AIza|sk-or-|xai-/.test(src)&&!/A3\d\d|B7\d\d|Lion|Jet Airways|airBaltic|Yemenia/.test(src.replace(/^\/\*[\s\S]*?\*\//,'')),'');
-T('CR-ST-2','STATIC','module never writes the crew collection (no Store.add/update/remove on crew)',!/Store\.(add|update|remove)\('crew'|S\(\)\.(add|update|remove)\('crew'/.test(src),'');
+// Source evidence: the only crew write is archiveCrew() setting status Inactive plus archive stamps (S4-FIX DEF-003 soft archive instead of delete).
+const crewWrites=[...src.matchAll(/(?:Store|S\(\))\s*\.\s*(add|update|remove)\s*\(\s*'crew'/g)].map(m=>m[1]);
+const archiveOnly=/S\(\)\.update\('crew',id,\{status:'Inactive',reason:'Archived',archivedAt:NOW\(\),archivedBy:YData\.who\(\)\.id\}\)/.test(src);
+T('CR-ST-2','STATIC','module never creates or deletes crew records; the only crew write is archiveCrew setting status Inactive with archive stamps (DEF-003)',!/(?:Store|S\(\))\s*\.\s*(add|remove)\s*\(\s*'crew'/.test(src)&&crewWrites.length===1&&crewWrites[0]==='update'&&archiveOnly,'scan: '+crewWrites.join('|'));
 const s0=await E(()=>{const d=Store._db();return{crew:JSON.stringify(Store.get('crew')),nCrew:Store.get('crew').length,nCreds:Store.get('crew').reduce((a,c)=>a+(c.creds||[]).filter(x=>x&&x.name).length,0),nCourse:Store.get('crew').reduce((a,c)=>a+(c.courseRecs||[]).filter(r=>d.courses.some(k=>k.id===r.courseId)).length,0),rankFleetBase:Store.get('crew').reduce((a,c)=>a+['rank','fleet','base'].filter(k=>c[k]).length,0),rawBefore:localStorage.getItem('YPTRMS_V1'),hasCols:['assignments','trainingRecords','aircraftTypes'].map(k=>k in d)}});
 T('CR-MIG-0','HEADLESS','before migration the new collections are absent or empty and the module is loaded',!!(await E(()=>window.YCrew))&&(await E(()=>YCrew.status().migration==='NOT_RUN')),JSON.stringify(s0.hasCols));
 const dec0=await E(()=>{YRules.loadDemo();return JSON.stringify(YRules.evaluateAll({}).map(d=>[d.subject.id,d.rule_id,d.state,d.expiry||'']))});
@@ -43,6 +46,26 @@ const as=await E(()=>{const c=Store.get('crew').find(x=>x.fleet==='A320'&&x.stat
  o.end=YCrew.endAssignment(o.at.record.id,'2025-01-01');o.crewFleet=Store.find('crew',c.id).fleet;o.cid=c.id;return o});
 T('CR-AS-1','HEADLESS','assignments validate fleet registry, configured aircraft types, ranks and calendar dates; unknown values refused with reasons',!as.badFleet.ok&&!as.badType.ok&&!as.cfgBad.ok&&as.cfg.ok&&!as.cfgDup.ok&&!as.badDate.ok&&!as.end.ok,JSON.stringify({a:as.badFleet.ok,b:as.badType.ok,c:as.cfgBad.ok,d:as.cfg.ok,e:as.cfgDup.ok,f:as.badDate.ok,g:as.end.ok}));
 T('CR-AS-2','HEADLESS','a new fleet assignment ends the previous one (history kept, exactly one open), the same assignment twice is a no-op, and the existing crew record is not rewritten',as.at.ok&&as.dup.duplicate&&as.f2.ok&&as.open===1&&as.hist.length>=2&&as.asof.join()==='A320'&&as.crewFleet==='A320',JSON.stringify(as.hist)+as.asof+as.crewFleet);
+// ---- backdated assignment must not close an open assignment before its start
+const bd=await E(()=>{const c=Store.add('crew',{name:'S6 Backdate Probe',staffId:'S6-BD-001',rank:'F/O',group:'Flight',fleet:'A320',status:'Active',creds:[]});
+ const first=YCrew.assign({crew_id:c.id,kind:'BASE',value:'SYN-BASE-A',from:'2026-06-01',source:'SYNTHETIC'});
+ const second=YCrew.assign({crew_id:c.id,kind:'BASE',value:'SYN-BASE-B',from:'2026-01-01',source:'SYNTHETIC'});
+ const hist=YData.live('assignments').filter(a=>a.crew_id===String(c.id)).map(a=>({id:a.id,value:a.value,from:a.from,to:a.to}));
+ const bad=YCrew.integrity().issues.filter(i=>i.code==='BAD_RANGE'&&hist.some(h=>h.id===i.ref));
+ const valid=hist.every(h=>!h.to||h.to>=h.from)&&hist.filter(h=>!h.to).length===1;
+ YData.live('assignments').filter(a=>a.crew_id===String(c.id)).forEach(a=>YData.tomb('assignments',a.id,'S6 test cleanup'));Store.remove('crew',c.id);
+ return{firstOk:first.ok,secondOk:second.ok,secondErrors:second.errors||[],hist,bad:bad.length,valid}});
+T('CR-AS-3','HEADLESS','a backdated assignment cannot close an open assignment before its start date; it is refused and no BAD_RANGE history is created',bd.firstOk&&!bd.secondOk&&bd.valid&&bd.bad===0&&bd.hist.filter(h=>h.value==='SYN-BASE-A').length===1,JSON.stringify(bd).slice(0,400));
+// ---- multiple open assignments: validate every record that would be closed before changing any
+const md=await E(()=>{const c=Store.add('crew',{name:'S6 Multi Open Probe',staffId:'S6-BD-002',rank:'F/O',group:'Flight',fleet:'A320',status:'Active',creds:[]});
+ const a1=YData.put('assignments',{crew_id:String(c.id),kind:'BASE',value:'SYN-MULTI-A',from:'2026-01-01',to:'',source:'SYNTHETIC'},{allow:true});
+ const a2=YData.put('assignments',{crew_id:String(c.id),kind:'BASE',value:'SYN-MULTI-B',from:'2026-09-01',to:'',source:'SYNTHETIC'},{allow:true});
+ const snap=()=>JSON.stringify(YData.live('assignments').filter(a=>a.crew_id===String(c.id)).map(a=>({id:a.id,value:a.value,from:a.from,to:a.to,rev:a.rev})).sort((x,y)=>x.id<y.id?-1:1));
+ const before=snap();const r=YCrew.assign({crew_id:c.id,kind:'BASE',value:'SYN-MULTI-C',from:'2026-06-01',source:'SYNTHETIC'});const after=snap();const hist=JSON.parse(after);const ids=hist.map(h=>h.id);
+ const bad=YCrew.integrity().issues.filter(i=>i.code==='BAD_RANGE'&&ids.includes(i.ref));
+ YData.live('assignments').filter(a=>a.crew_id===String(c.id)).forEach(a=>YData.tomb('assignments',a.id,'S6 test cleanup'));Store.remove('crew',c.id);
+ return{rejected:!r.ok,errors:r.errors||[],unchanged:before===after,before:JSON.parse(before),after:hist,open:hist.filter(h=>!h.to).length,n:hist.length,bad:bad.length}});
+T('CR-AS-4','HEADLESS','with multiple open assignments, a new assignment whose date is before any open start is rejected before changing any record; all ranges stay valid and no existing record is modified',md.rejected&&md.errors.length===1&&md.errors[0].includes('2026-09-01')&&md.unchanged&&md.open===2&&md.n===2&&md.bad===0,JSON.stringify(md).slice(0,500));
 // ---- training records and evidence
 const tr=await E(()=>{const c=Store.get('crew').find(x=>x.status==='Active'),o={};
  o.noName=YCrew.recordTraining({crew_id:c.id,name:''});o.badDate=YCrew.recordTraining({crew_id:c.id,name:'X',completed:'2026-13-01'});o.order=YCrew.recordTraining({crew_id:c.id,name:'X',completed:'2026-05-01',expiry:'2026-01-01'});o.noCrew=YCrew.recordTraining({crew_id:'nope',name:'X'});

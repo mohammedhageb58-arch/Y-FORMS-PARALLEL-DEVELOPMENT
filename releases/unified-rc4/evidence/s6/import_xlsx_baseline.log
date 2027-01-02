@@ -1,0 +1,19 @@
+PASS X-0 fixtures are real .xlsx (ZIP local-file header 504b0304) and SheetJS 0.20.1 is the real library
+PASS X-1 the page loaded real SheetJS served for its own CDN URL
+PASS X-2 real .xlsx preview counts: 3 new, 0 updated, 5 skipped (no ID, no name, bad rank, duplicate row, blank)
+PASS X-3 real .xlsx preview gives a reason for each rejected row
+PASS X-4 invalid email is flagged in the preview but the record is still importable
+PASS X-5 cancelling the real .xlsx preview saves nothing
+PASS X-6 Apply reports the result and adds exactly the 3 valid crew from the .xlsx
+PASS X-7 imported .xlsx data is correct: phone normalised, fleet/rank mapped, invalid email dropped, rejected rows absent
+PASS X-8 the duplicate row in the .xlsx did not overwrite the first (IM-001 is still "Import Alpha")
+PASS X-9 the .xlsx import is recorded in the audit log
+PASS X-10 real .xlsx re-import: 1 updated (rank change), 1 genuinely new (IM-007), unchanged row not counted
+PASS X-11 a spaced Staff ID (IM 001 vs IM-001) is skipped in preview, and a spaced copy of IM-007 is skipped as a duplicate row
+PASS X-12 Apply updates only what changed; no second record is created for the spaced Staff ID
+PASS X-13 multi-sheet .xlsx: sheet without a NAME header is skipped with a visible warning; valid sheet still previews 1 new and 1 skipped
+PASS X-14 multi-sheet .xlsx apply imports the valid row and rejects the bad-rank row
+PASS X-15 a corrupt .xlsx file is rejected with a message and no preview
+PASS X-16 real .xlsx imported and updated records survive a reload
+PASS X-17 no uncaught page errors
+TOTAL 18 pass 18 fail 0

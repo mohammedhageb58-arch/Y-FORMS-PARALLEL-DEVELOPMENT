@@ -50,4 +50,4 @@ T('IM-12','a file with no usable header is rejected with a message and no previe
 await p.reload();await p.waitForTimeout(1500);if(await p.$('#lgPw')){await p.fill('#lgId','82900');await p.fill('#lgPw',NPW);await p.click('#loginForm button[type=submit]');await p.waitForTimeout(3500)}
 const r=await one('IM-002'),r1=await one('IM-001');T('IM-13','imported and updated records survive a reload',r&&r.name==='Import Beta'&&r1&&r1.rank==='F/O',JSON.stringify([r,r1]));
 T('IM-14','no uncaught page errors',errs.length===0,errs.join('|'));
-await b.close();const f=RES.filter(x=>!x.pass).length;console.log('TOTAL '+RES.length+' pass '+(RES.length-f)+' fail '+f);process.exit(f?1:0)})();
+await b.close();fs.writeFileSync(process.env.YF_RESULT_JSON||path.join(os.tmpdir(),'import_results.json'),JSON.stringify(RES,null,1));const f=RES.filter(x=>!x.pass).length;console.log('TOTAL '+RES.length+' pass '+(RES.length-f)+' fail '+f);process.exit(f?1:0)})();

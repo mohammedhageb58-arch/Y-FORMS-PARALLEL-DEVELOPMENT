@@ -37,7 +37,7 @@ function assign(o){if(!canWrite())return deny();const e=[];const c=crewById(o.cr
  if(o.kind==='RANK'&&v&&window.YRank&&!YRank.ROLES.includes(v))e.push('Rank '+v+' is not a known rank');
  if(e.length)return{ok:false,errors:e};
  const open=openOf(c.id,o.kind);if(open.some(a=>a.value===v))return{ok:true,duplicate:true,record:open.find(a=>a.value===v)};
- if(o.kind==='RANK'||o.kind==='FLEET'||o.kind==='BASE')open.forEach(a=>put('assignments',{id:a.id,to:from,ended_by_assignment:true},'assignment ended by new '+o.kind+' assignment'));
+ if(o.kind==='RANK'||o.kind==='FLEET'||o.kind==='BASE'){const early=open.find(a=>a.from&&from<a.from);if(early)return{ok:false,errors:['Start date is before the current open '+o.kind+' assignment ('+early.from+')']};open.forEach(a=>put('assignments',{id:a.id,to:from,ended_by_assignment:true},'assignment ended by new '+o.kind+' assignment'))}
  return{ok:true,record:put('assignments',{crew_id:String(c.id),kind:o.kind,value:v,from,to:'',source:o.source&&SRC.includes(o.source)?o.source:'MANUAL',note:String(o.note||'')},'assignment recorded')}}
 /* S4-FIX DEF-016: a rank/fleet/base change on the crew form also records an assignment (history), so the record and its assignments cannot drift apart */
 function syncScalars(old,patch){const out={recorded:[],failed:[]};if(!old||!patch)return out;if(((db().migrations||[]).find(m=>m.id==='MIG-0002')||{}).status!=='APPLIED')return out;

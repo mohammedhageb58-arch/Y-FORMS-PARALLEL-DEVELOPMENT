@@ -43,6 +43,16 @@ const as=await E(()=>{const c=Store.get('crew').find(x=>x.fleet==='A320'&&x.stat
  o.end=YCrew.endAssignment(o.at.record.id,'2025-01-01');o.crewFleet=Store.find('crew',c.id).fleet;o.cid=c.id;return o});
 T('CR-AS-1','HEADLESS','assignments validate fleet registry, configured aircraft types, ranks and calendar dates; unknown values refused with reasons',!as.badFleet.ok&&!as.badType.ok&&!as.cfgBad.ok&&as.cfg.ok&&!as.cfgDup.ok&&!as.badDate.ok&&!as.end.ok,JSON.stringify({a:as.badFleet.ok,b:as.badType.ok,c:as.cfgBad.ok,d:as.cfg.ok,e:as.cfgDup.ok,f:as.badDate.ok,g:as.end.ok}));
 T('CR-AS-2','HEADLESS','a new fleet assignment ends the previous one (history kept, exactly one open), the same assignment twice is a no-op, and the existing crew record is not rewritten',as.at.ok&&as.dup.duplicate&&as.f2.ok&&as.open===1&&as.hist.length>=2&&as.asof.join()==='A320'&&as.crewFleet==='A320',JSON.stringify(as.hist)+as.asof+as.crewFleet);
+// ---- backdated assignment must not close an open assignment before its start
+const bd=await E(()=>{const c=Store.add('crew',{name:'S6 Backdate Probe',staffId:'S6-BD-001',rank:'F/O',group:'Flight',fleet:'A320',status:'Active',creds:[]});
+ const first=YCrew.assign({crew_id:c.id,kind:'BASE',value:'SYN-BASE-A',from:'2026-06-01',source:'SYNTHETIC'});
+ const second=YCrew.assign({crew_id:c.id,kind:'BASE',value:'SYN-BASE-B',from:'2026-01-01',source:'SYNTHETIC'});
+ const hist=YData.live('assignments').filter(a=>a.crew_id===String(c.id)).map(a=>({id:a.id,value:a.value,from:a.from,to:a.to}));
+ const bad=YCrew.integrity().issues.filter(i=>i.code==='BAD_RANGE'&&hist.some(h=>h.id===i.ref));
+ const valid=hist.every(h=>!h.to||h.to>=h.from)&&hist.filter(h=>!h.to).length===1;
+ YData.live('assignments').filter(a=>a.crew_id===String(c.id)).forEach(a=>YData.tomb('assignments',a.id,'S6 test cleanup'));Store.remove('crew',c.id);
+ return{firstOk:first.ok,secondOk:second.ok,secondErrors:second.errors||[],hist,bad:bad.length,valid}});
+T('CR-AS-3','HEADLESS','a backdated assignment cannot close an open assignment before its start date; it is refused and no BAD_RANGE history is created',bd.firstOk&&!bd.secondOk&&bd.valid&&bd.bad===0&&bd.hist.filter(h=>h.value==='SYN-BASE-A').length===1,JSON.stringify(bd).slice(0,400));
 // ---- training records and evidence
 const tr=await E(()=>{const c=Store.get('crew').find(x=>x.status==='Active'),o={};
  o.noName=YCrew.recordTraining({crew_id:c.id,name:''});o.badDate=YCrew.recordTraining({crew_id:c.id,name:'X',completed:'2026-13-01'});o.order=YCrew.recordTraining({crew_id:c.id,name:'X',completed:'2026-05-01',expiry:'2026-01-01'});o.noCrew=YCrew.recordTraining({crew_id:'nope',name:'X'});

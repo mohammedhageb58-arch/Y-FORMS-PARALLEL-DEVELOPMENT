@@ -10758,7 +10758,7 @@ function compute(sn,o){o=o||{};const asOf=isDate(o.asOf)?o.asOf:todayLocal(),A=d
  const isActive=c=>/^active$/i.test(nz(c.status));
  const inScope=c=>isActive(c)&&(!fl||nz(c.fleet)===fl)&&(!gr||nz(c.group)===gr)&&(!q||nk(c.name).includes(q)||nk(c.staffId).includes(q));
  const fq=c=>(!fl||nz(c.fleet)===fl)&&(!gr||nz(c.group)===gr)&&(!q||nk(c.name).includes(q)||nk(c.staffId).includes(q));dq.inactive=crewAll.filter(c=>!isActive(c)&&fq(c)).length;
- const okId=v=>nz(v)!=='';const crew=crewAll.filter(inScope);const crewById=new Map(crewAll.filter(c=>nz(c.id)!=='').map(c=>[String(c.id),c]));
+ const okId=v=>v!=null&&String(v).trim()!==''&&String(v).trim().toLowerCase()!=='undefined';const crew=crewAll.filter(inScope);const crewById=new Map(crewAll.filter(c=>okId(c.id)).map(c=>[String(c.id),c]));
  trAll.forEach(t=>{if(!okId(t.crew_id)||!crewById.has(String(t.crew_id)))dq.orphan++});resRaw.forEach(r=>{const rid=r.crewId||r.crew_id;if(!okId(rid)||!crewById.has(String(rid)))dq.orphan++});fssReqs.forEach(r=>{if(r.crewId!=null&&nz(r.crewId)!==''&&!crewById.has(String(r.crewId)))dq.orphan++});
  const courseById=new Map(courses.map(c=>[String(c.id),c]));
  const evState=t=>{if(typeof sn.statusOf==='function'){try{return sn.statusOf(t)}catch(e){}}const ev=(t.evidence_ids||[]).map(i=>evById.get(i)).filter(Boolean);if(!ev.length)return'RECORDED';if(ev.some(e=>e.status==='VERIFIED'))return'VERIFIED';if(ev.every(e=>e.status==='REJECTED'))return'REJECTED';return'EVIDENCE_PENDING'};
@@ -10768,8 +10768,8 @@ function compute(sn,o){o=o||{};const asOf=isDate(o.asOf)?o.asOf:todayLocal(),A=d
  const itemsOf=c=>{const cands=new Map();const add=(name,exp,src,ev,legacy)=>{const k=nk(name);if(!k)return;if(!cands.has(k))cands.set(k,{ok:null,unv:null});const e=cands.get(k);const rec={name:nz(name),exp:nz(exp),src,ev,legacy};
    /* only legacy credentials and VERIFIED training records can establish or renew validity; RECORDED / EVIDENCE_PENDING / REJECTED records never mask an older expiry */
    const slot=(legacy||ev==='VERIFIED')?'ok':'unv';const cur=e[slot];if(!cur){e[slot]=rec;return}const cv=isDate(cur.exp),nv=isDate(rec.exp);if(nv&&(!cv||rec.exp>cur.exp))e[slot]=rec};
-  (c.creds||[]).forEach(x=>x&&add(x.name,x.expiry,'crew.creds','LEGACY',true));
-  (c.courseRecs||[]).forEach(x=>{if(!x)return;const co=courseById.get(String(x.courseId));if(co)add(co.name,x.expiry,'crew.courseRecs','LEGACY',true)});
+  if(okId(c.id)){(c.creds||[]).forEach(x=>x&&add(x.name,x.expiry,'crew.creds','LEGACY',true));
+  (c.courseRecs||[]).forEach(x=>{if(!x)return;const co=courseById.get(String(x.courseId));if(co)add(co.name,x.expiry,'crew.courseRecs','LEGACY',true)});}
   (okId(c.id)?trByCrew.get(String(c.id))||[]:[]).forEach(t=>add(t.name,t.expiry,'trainingRecords',evState(t),false));
   return[...cands.values()].map(e=>{const r=e.ok||e.unv;const k=e.ok?classify(r.exp):{st:'UNVERIFIED',days:isDate(r.exp)?dn(r.exp)-A:null};return{name:r.name,exp:isDate(r.exp)?r.exp:'',st:k.st,days:k.days,src:r.src,ev:r.ev,unvExp:e.ok&&e.unv&&isDate(e.unv.exp)?e.unv.exp:''}})};
  const crewItems=new Map();let allItems=[];crew.forEach(c=>{const it=itemsOf(c);crewItems.set(c,it);it.forEach(i=>{allItems.push(Object.assign({c},i));if(i.st==='NO_EXPIRY')dq.noExp++})});
@@ -10825,7 +10825,7 @@ function compute(sn,o){o=o||{};const asOf=isDate(o.asOf)?o.asOf:todayLocal(),A=d
  const crewIds=new Set(crew.filter(c=>okId(c.id)).map(c=>String(c.id)));const trScope=trAll.filter(t=>okId(t.crew_id)&&crewIds.has(String(t.crew_id)));
  const trSt=trScope.map(t=>({t,st:evState(t)}));const gapRows=trSt.filter(x=>x.st!=='VERIFIED');
  const trNames=new Map();trScope.forEach(t=>{const k=String(t.crew_id)+'|'+nk(t.name);trNames.set(k,1)});
- const legacy=[];const hasTr=(c,n)=>okId(c.id)&&trNames.has(String(c.id)+'|'+nk(n));crew.forEach(c=>{(c.creds||[]).forEach(x=>{if(x&&nz(x.name)&&!hasTr(c,x.name))legacy.push({c,x,src:'crew.creds'})});(c.courseRecs||[]).forEach(x=>{const co=x&&courseById.get(String(x.courseId));if(co&&nz(co.name)&&!hasTr(c,co.name))legacy.push({c,x:{name:co.name,expiry:x.expiry},src:'crew.courseRecs'})})});
+ const legacy=[];const hasTr=(c,n)=>okId(c.id)&&trNames.has(String(c.id)+'|'+nk(n));crew.forEach(c=>{if(!okId(c.id))return;(c.creds||[]).forEach(x=>{if(x&&nz(x.name)&&!hasTr(c,x.name))legacy.push({c,x,src:'crew.creds'})});(c.courseRecs||[]).forEach(x=>{const co=x&&courseById.get(String(x.courseId));if(co&&nz(co.name)&&!hasTr(c,co.name))legacy.push({c,x:{name:co.name,expiry:x.expiry},src:'crew.courseRecs'})})});
  const evCnt={VERIFIED:0,EVIDENCE_PENDING:0,REJECTED:0,RECORDED:0};trSt.forEach(x=>evCnt[x.st]=(evCnt[x.st]||0)+1);
  /* --- departments --- */
  const dNames=new Map();depts.forEach(d=>{const k=nk(d.name);if(k&&!dNames.has(k))dNames.set(k,d)});const taskDepts=[...dm.keys()].filter(k=>k);const unmapped=taskDepts.filter(k=>!dNames.has(k));const canon=d=>{const k=nk(d);if(!k)return'';return dNames.has(k)?nz(dNames.get(k).name):(dispFirst.get(k)||nz(d))};

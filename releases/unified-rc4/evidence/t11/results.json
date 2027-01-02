@@ -1,0 +1,55 @@
+{
+  "class": "test-auth local file build; not production-auth",
+  "build": "/root/copilot-worktrees/Y-FORMS-PARALLEL-DEVELOPMENT/releases/unified-rc4/yforms_unified_rc4.html",
+  "viewport": "390x844",
+  "results": [
+    {
+      "id": "T11-B1",
+      "name": "local test-auth opens the unified RC4 application",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "T11-B2",
+      "name": "S8 reporting domain opens",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "T11-B3",
+      "name": "valid FSS crew ID resolves",
+      "pass": true,
+      "detail": "[\"Valid Crew\",\"\",\"\"]"
+    },
+    {
+      "id": "T11-B4",
+      "name": "missing and literal-undefined FSS IDs produce blank attribution",
+      "pass": true,
+      "detail": "[\"Valid Crew\",\"\",\"\"]"
+    },
+    {
+      "id": "T11-B5",
+      "name": "invalid-ID legacy evidence is excluded while valid legacy evidence remains",
+      "pass": true,
+      "detail": "[{\"c_staff\":\"S1\",\"c_name\":\"Valid Crew\",\"c_item\":\"Valid Credential\",\"c_expiry\":\"2030-01-01\",\"c_evidence\":{\"st\":\"LEGACY\"},\"c_source\":\"crew.creds\"},{\"c_staff\":\"S1\",\"c_name\":\"Valid Crew\",\"c_item\":\"Course K1\",\"c_expiry\":\"2030-02-01\",\"c_evidence\":{\"st\":\"LEGACY\"},\"c_source\":\"crew.courseRecs\"}]"
+    },
+    {
+      "id": "T11-B6",
+      "name": "390px S8 workflow has no page overflow",
+      "pass": true,
+      "detail": "{\"viewport\":390,\"document\":390,\"app\":{\"x\":12,\"y\":810,\"width\":366,\"height\":1264.984375,\"top\":810,\"right\":378,\"bottom\":2074.984375,\"left\":12}}"
+    },
+    {
+      "id": "T11-B7",
+      "name": "390px S8 screenshot is recorded",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "T11-B8",
+      "name": "no uncaught browser page errors",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

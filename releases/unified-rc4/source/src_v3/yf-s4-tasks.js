@@ -23,14 +23,15 @@ const NOTE=' Created from a configured rule. Planned is not booked, delivered, a
 function stableReason(d,n){const bits=['Rule: '+d.rule_title+' (version '+d.rule_version+')','Status: '+String(d.requirement_status||'').toLowerCase().replace(/_/g,' '),d.expiry?'Expiry: '+d.expiry:'',n.field?'Missing: '+n.field:''].filter(Boolean);return bits.join('. ')+'.'}
 function build(){const out=[],skipped=[],map=new Map();GRP=[];let ds;try{ds=decisions()}catch(e){console.warn('S4 evaluate',e);return{out,skipped,map}}
  const open=(Store.get('tasks')||[]).filter(t=>!t.done);
+ const openEngine=new Set(open.map(t=>t.fingerprint).filter(fp=>String(fp||'').startsWith(PRE)));
  YRules.plan(ds).forEach(t=>{const d=t.decision,n=t.need;
-  if(t.kind==='ARRANGE_RENEWAL'&&t.subject_ref.kind==='CREW'){const c=legacyCovers(open,t.subject_ref.id,d.req_name);if(c){skipped.push({fingerprint:PRE+t.kind+'::'+t.fingerprint,reason:'COVERED_BY_EXISTING_TASK',by:c.by});return}}
   const crew=t.subject_ref.kind==='CREW',fp=PRE+t.kind+'::'+t.fingerprint;
+  if(t.kind==='ARRANGE_RENEWAL'&&crew&&!openEngine.has(fp)){const c=legacyCovers(open,t.subject_ref.id,d.req_name);if(c){skipped.push({fingerprint:fp,reason:'COVERED_BY_EXISTING_TASK',by:c.by});return}}
   const due=t.kind==='ARRANGE_RENEWAL'?(d.expiry||''):'';
   const desc={source:'BRAIN',fingerprint:fp,template:'RULES_ENGINE',title:t.title,detail:(d.explain||'').slice(0,480)+NOTE+(due?'':' No deadline is configured for this item; set one when assigning.'),causalReason:stableReason(d,n),
    kind:KIND[t.kind]||'internal',priority:(t.kind==='ARRANGE_RENEWAL'&&d.requirement_status==='EXPIRED')?'HIGH':'NORMAL',dueDate:due,department:'Training',assignedTo:'Training Dept',
    parentType:crew?'crew':'department',parentId:crew?t.subject_ref.id:'TRAINING',parentLabel:crew?'Crew':'Training Department',actions:[]};
-  out.push(desc);map.set(fp,{rule_id:t.rule_id,rule_version:t.rule_version,stage:t.lifecycle_stage,subject:t.subject_ref,need:t.kind});
+  out.push(desc);map.set(fp,{rule_id:t.rule_id,rule_version:t.rule_version,stage:t.lifecycle_stage,subject:t.subject_ref,need:t.kind,req:crew&&t.kind==='ARRANGE_RENEWAL'?(d.req_name||''):''});
   if(crew){const nm=d.subject.name,tpl=t.title.split(nm).join('{crew}'),rx='^'+tpl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace('\\{crew\\}','\\d+ crew')+'$';GRP.push({rx:new RegExp(rx),m:map.get(fp)})}});
  return{out,skipped,map}}
 function controller(W){if(!cfg().enabled)return[];const r=build();LAST={fp:r.map,skipped:r.skipped,grp:GRP.slice(),ts:new Date().toISOString()};clearTimeout(controller._t);controller._t=setTimeout(enrich,0);return r.out}
@@ -43,6 +44,8 @@ function enrich(){try{const all=Store.get('tasks')||[],mg=Store.get('managers')|
   const want={origin:'RULES_ENGINE',rule_id:m.rule_id,rule_version:m.rule_version,lifecycle_stage:m.stage,subject_ref:m.subject};Object.keys(want).forEach(k=>{if(JSON.stringify(t[k])!==JSON.stringify(want[k])){t[k]=want[k];ch=1}});
   if(c.ownership_mode==='CREW_ACCOUNT_IF_AVAILABLE'&&m.subject.kind==='CREW'&&!t.assignee&&!t.ownerSet){const cr=crew.find(x=>x.id===m.subject.id),acc=cr&&mg.find(x=>String(x.staffId)===String(cr.staffId));
    t.ownerSet=1;ch=1;if(acc){t.assignee=String(acc.staffId);t.notify=[...new Set([...(t.notify||[]),...oversee.filter(x=>x!==t.assignee)])];(t.hist=t.hist||[]).push({ts:new Date().toISOString(),by:'Task Brain',a:'Assigned to the crew member\'s account (ownership mode: crew account if available)'})}}});
+ const engOpen=all.filter(t=>String(t.fingerprint||'').startsWith(PRE)&&!t.done&&LAST.fp.has(t.fingerprint));
+ if(engOpen.length)all.filter(t=>t.source==='BRAIN'&&!t.done&&!String(t.fingerprint||'').startsWith(PRE)).forEach(t=>{const hit=engOpen.find(e=>{const m=LAST.fp.get(e.fingerprint);return m&&m.need==='ARRANGE_RENEWAL'&&m.req&&m.subject&&m.subject.kind==='CREW'&&legacyCovers([t],m.subject.id,m.req)});if(hit){t.done=true;t.doneAt=new Date().toISOString();t.status='Superseded';(t.hist=t.hist||[]).push({ts:t.doneAt,by:'system',a:'Superseded by the integrated Task Generator task '+hit.id});ch=1}});
  all.filter(t=>/^TRN::GROUP::/.test(t.fingerprint||'')&&!t.done).forEach(t=>{const g=(LAST.grp||[]).find(x=>x.rx.test(String(t.title)));if(!g)return;const want={origin:'RULES_ENGINE',rule_id:g.m.rule_id,rule_version:g.m.rule_version,lifecycle_stage:g.m.stage,engine_need:g.m.need};Object.keys(want).forEach(k=>{if(t[k]!==want[k]){t[k]=want[k];ch=1}})});
  const live=new Set(all.filter(t=>String(t.fingerprint||'').startsWith(PRE)&&!t.done).map(t=>t.rule_id+'|'+(t.subject_ref||{}).id));
  all.filter(t=>t.source==='RULES_ENGINE'&&!t.done&&!String(t.fingerprint||'').startsWith(PRE)).forEach(t=>{if(live.has(t.rule_id+'|'+(t.subject_ref||{}).id)){t.done=true;t.doneAt=new Date().toISOString();t.status='Superseded';(t.hist=t.hist||[]).push({ts:t.doneAt,by:'system',a:'Superseded by the integrated Task Generator task'});ch=1}});

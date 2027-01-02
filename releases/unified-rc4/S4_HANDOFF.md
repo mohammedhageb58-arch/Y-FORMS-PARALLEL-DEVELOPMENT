@@ -12,6 +12,41 @@ On day 0, the S4 engine creates its task while the legacy Task Generator also cr
 
 The fix checks whether an engine task for the same fingerprint is already open before applying `legacyCovers()`. It keeps the open engine task and preserves legacy coverage when no engine task exists. Regression test `S4-GEN-3B` was added to `releases/unified-rc4/tests/s4_suite.js`.
 
+## S4-ST-1 investigation (resolved as an outdated test scan)
+
+Exact failing assertion before this update:
+
+```js
+/__ybExtraCTL/.test(src)&&!/A3\d\d|B7\d\d|Lion|Jet Airways|airBaltic/.test(src)&&/YRules\.plan\(/.test(src)&&!/title:\s*[`'"]/.test(src.replace(/title:t\.title/,''))
+```
+
+Why it failed:
+- `src` is `releases/unified-rc4/source/src_v3/yf-s4-tasks.js`.
+- The regex `/title:\s*[`'"]/` matched `title:'Put this task on hold'` inside the `YDS.prompt('Reason',{...})` options at line 58.
+- That literal is the title of the reason dialog, not a task title.
+- The same literal is present in the base source. It is not caused by the S4-GEN-3 fix.
+
+Why it is an outdated test expectation, not a genuine defect:
+- Every generated task title comes from `title:t.title` in `build()`, where `t` comes from `YRules.plan(ds)`.
+- The dialog title never enters task creation.
+- `S4-GEN-1` also verifies at runtime that engine task titles come from the plan and contain no banned text or IDs.
+- The old scan was too broad: it was intended to reject hard-coded task titles, but it also rejected dialog option titles.
+
+Correction with evidence:
+- The scan now removes only complete `YDS.prompt(...)` dialog calls before checking for hard-coded title literals. The check for hard-coded task titles is kept, not removed or suppressed.
+- The test name and all other checks are unchanged. The detail field now records `scan; excludes YDS.prompt dialog title`.
+- `S4-ST-1` now passes on both the corrected and baseline artifacts.
+
+## Added regression test for existing task persistence
+
+`S4-PERSIST-1` was added to `s4_suite.js`. It confirms that open engine tasks:
+- exist in `YPTRMS_V1` storage with the same id, fingerprint, title and status as memory;
+- survive a real page reload and login;
+- keep the same id, fingerprint, title and status after reload;
+- create no duplicate fingerprints.
+
+Daily task generation and stability are covered by `S4-GEN-1`, `S4-GEN-2`, `S4-GEN-3` and `S4-GEN-3B`. `S4-PERSIST-1` passes on both artifacts.
+
 ## Rebuilt artifact evidence
 
 Established build process: `CAN=1 CREW=1 python3 source/build_s2.py` from the exact `freebuff/s4-gen-3` source tree.
@@ -20,7 +55,7 @@ The repository build input `work/yforms_s2_ported.html` is not tracked (known S1
 
 Fidelity:
 - Rebuild with parent (`de9f707`) `yf-s4-tasks.js` matches the published RC4 artifact byte-for-byte after normalizing only the already-sanitized `yf-s2-exposed` hash list.
-- The rebuilt artifact's `<script id="yf-s4-tasks">` block equals the branch source exactly and contains the S4-GEN-3 guard.
+- The rebuilt artifact's `<script id="yf-s4-tasks">` block contains the branch source and the S4-GEN-3 `openEngine` guard. The block text equals the branch source except for build-added leading and trailing newlines.
 - The rebuilt `yf-s2-exposed` hash list has 3 hashes computed from the sanitized empty `SEED` instead of the 4 original hashes. The original key literals are absent from the repository. No functional code differs.
 
 Artifacts:
@@ -58,16 +93,18 @@ BUILD=/workspace/chats/171eac8db5bd033cc13bb796/releases/unified-rc4/yforms_unif
 node /tmp/yf_s4_root_baseline/tests/s4_suite.js > /tmp/s4_crew_baseline.log 2>&1
 ```
 
-## Test totals
+## Test totals (latest run, 32 tests)
 
-- Corrected rebuilt artifact: `TOTAL 30 pass 1 fail`
+The suite prints passing count after `TOTAL` and failing count after `fail`.
+
+- Corrected rebuilt artifact: `TOTAL 32 pass 0 fail`
   - `S4-GEN-3B`: PASS
-  - Only failure: pre-existing static-scan mismatch `S4-ST-1`
-- Baseline artifact: `TOTAL 29 pass 2 fail`
+  - `S4-PERSIST-1`: PASS
+  - `S4-ST-1`: PASS
+- Baseline artifact: `TOTAL 31 pass 1 fail`
   - `S4-GEN-3B`: FAIL; on day 1 the engine task list is empty (`"a"` has one task, `"b":[]`, `legacyDay0:1`, `legacyDay1:1`, `same:false`), reproducing the task-id churn defect
-  - Other failure: pre-existing static-scan mismatch `S4-ST-1`
-
-`S4-ST-1` is a pre-existing static check mismatch: `yf-s4-tasks.js` contains the prompt title literal `title:'Put this task on hold'`, which the static scan rejects. It fails on both artifacts and is not counted as a passing test.
+  - `S4-PERSIST-1`: PASS
+  - `S4-ST-1`: PASS
 
 Full logs:
 - Corrected: `/tmp/s4_crew_corrected.log`
@@ -75,8 +112,9 @@ Full logs:
 
 ## Changed files already in this PR
 
-- `releases/unified-rc4/source/src_v3/yf-s4-tasks.js` (3 insertions, 1 deletion)
-- `releases/unified-rc4/tests/s4_suite.js` (7 insertions, new test `S4-GEN-3B`)
+- `releases/unified-rc4/source/src_v3/yf-s4-tasks.js` (3 insertions, 1 deletion; `openEngine` guard)
+- `releases/unified-rc4/tests/s4_suite.js` (adds `S4-GEN-3B`, `S4-PERSIST-1`, and the evidence-based `S4-ST-1` scan correction)
+- `releases/unified-rc4/S4_HANDOFF.md` (this handoff)
 
 ## Limitations
 

@@ -1,0 +1,33 @@
+{
+ "build": "/tmp/yforms_s4s6_integration.html",
+ "results": [
+  {
+   "id": "WA-1",
+   "cls": "HEADLESS",
+   "name": "changing Base on the crew form records a new BASE assignment, ends the previous one, and leaves no drift",
+   "pass": true,
+   "detail": "{\"before\":{\"id\":\"6epk27g\",\"fleet\":\"A330\",\"openBase\":0,\"drift\":false},\"a1\":{\"open\":[\"Sana'a\"],\"ended\":0,\"scalar\":\"Sana'a\",\"drift\":false}}"
+  },
+  {
+   "id": "WA-2",
+   "cls": "HEADLESS",
+   "name": "saving without changing rank/fleet/base creates no assignment records",
+   "pass": true,
+   "detail": "3 vs 3"
+  },
+  {
+   "id": "WA-3",
+   "cls": "HEADLESS",
+   "name": "without crew-write permission the assignment history is not changed by syncScalars (reported as failed, never silent)",
+   "pass": true,
+   "detail": "{\"cnt\":3,\"r\":{\"recorded\":[],\"failed\":[\"BASE: Permission required: edit crew records (application-level control only)\"]}}"
+  },
+  {
+   "id": "WA-ERR",
+   "cls": "HEADLESS",
+   "name": "no uncaught page errors",
+   "pass": true,
+   "detail": ""
+  }
+ ]
+}

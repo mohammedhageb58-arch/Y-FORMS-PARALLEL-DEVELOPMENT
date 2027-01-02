@@ -1,0 +1,5 @@
+PASS WA-1 changing Base on the crew form records a new BASE assignment, ends the previous one, and leaves no drift
+PASS WA-2 saving without changing rank/fleet/base creates no assignment records
+PASS WA-3 without crew-write permission the assignment history is not changed by syncScalars (reported as failed, never silent)
+PASS WA-ERR no uncaught page errors
+TOTAL 4 pass 0 fail

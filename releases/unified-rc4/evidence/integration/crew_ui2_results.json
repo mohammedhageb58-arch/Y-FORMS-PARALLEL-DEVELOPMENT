@@ -1,0 +1,254 @@
+[
+ {
+  "id": "UI-ST-1",
+  "cls": "STATIC",
+  "name": "UI module has no key material, no airline names, and no control that sets VERIFIED directly on a training record",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "UI-ST-2",
+  "cls": "STATIC",
+  "name": "button labels avoid the baseline double-submit guard words",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "UI-SET-1",
+  "cls": "HEADLESS",
+  "name": "Settings shows \"Crew and training records\" with an empty aircraft-type list, the fixed ranks with counts and the migration status",
+  "pass": true,
+  "detail": "Crew and training records\nCrew identity stays in the existing crew records. This section configures what the records refer to. Application-level controls only.\nAircraft types\nNo aircraft types are con"
+ },
+ {
+  "id": "UI-SET-2",
+  "cls": "HEADLESS",
+  "name": "the migration button (real click, confirmation accepted) derives records, reports the result, and leaves crew records unchanged",
+  "pass": true,
+  "detail": "{\"migration\":\"APPLIED\",\"assignments\":34,\"trainingRecords\":86}APPLIED (34 assignments, 86 training records)"
+ },
+ {
+  "id": "UI-AT-1",
+  "cls": "HEADLESS",
+  "name": "aircraft type: empty code is refused with a message; a valid type is stored (code upper-cased, fleet association from the registry) and listed",
+  "pass": true,
+  "detail": "[\"Aircraft type code must be 2-12 letters/digits\",[[\"DEMO-T9\",\"A320\",true]]]"
+ },
+ {
+  "id": "UI-AT-2",
+  "cls": "HEADLESS",
+  "name": "editing an aircraft type (real click) sets it inactive without creating a duplicate",
+  "pass": true,
+  "detail": "{\"list\":[[\"DEMO-T9\",false]],\"n\":1}"
+ },
+ {
+  "id": "UI-PR-1",
+  "cls": "HEADLESS",
+  "name": "crew profile has a \"Records & Assignments\" tab showing the identity strip and migrated assignment history with source labels",
+  "pass": true,
+  "detail": "30212 Amal BasurraRank: PURSFleet: A330Aircraft type: not recordedBase: -Status: ActiveAssignments (2)Training (5)Evidence (0)All kindsRankFleetAircraft typeBaseCurrent and endedCurrent onlyEnded only"
+ },
+ {
+  "id": "UI-AS-1",
+  "cls": "HEADLESS",
+  "name": "recording an aircraft-type assignment from the form works (active configured type offered) and appears in the history",
+  "pass": true,
+  "detail": "[[\"DEMO-T9\",\"2026-03-01\",\"\"]]"
+ },
+ {
+  "id": "UI-AS-2",
+  "cls": "HEADLESS",
+  "name": "a new fleet assignment ends the previous one, keeps it in history, and does not alter the crew record",
+  "pass": true,
+  "detail": "{\"f\":[[\"A330\",\"\",\"2026-05-01\",\"LEGACY_CREW\"],[\"A320\",\"2026-05-01\",\"\",\"MANUAL\"]],\"crewFleet\":\"A330\"}"
+ },
+ {
+  "id": "UI-AS-3",
+  "cls": "HEADLESS",
+  "name": "the profile warns when the current assignment differs from the crew record and says records never change it",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "UI-AS-4",
+  "cls": "HEADLESS",
+  "name": "ending an assignment before its start date is refused with a visible message and changes nothing",
+  "pass": true,
+  "detail": "30212 Amal Basurra\nRank: PURS\nFleet: A320\nAircraft type: DEMO-T9\nBase: -\nStatus: Active\nFleet assignment (A320) differs "
+ },
+ {
+  "id": "UI-AS-5",
+  "cls": "HEADLESS",
+  "name": "ending an assignment with a valid date keeps the record (history preserved) and records the end date",
+  "pass": true,
+  "detail": "{\"n\":36,\"ended\":1}"
+ },
+ {
+  "id": "UI-AS-6",
+  "cls": "HEADLESS",
+  "name": "editing an assignment through the form updates the note and shows a confirmation",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "UI-TR-1",
+  "cls": "HEADLESS",
+  "name": "recording training with an empty name is refused with a visible message",
+  "pass": true,
+  "detail": "30212 Amal BasurraRank: PURSFleet: A330Aircraft type: DEMO-T9Base: -Status: ActiveAssignments (4)Tra"
+ },
+ {
+  "id": "UI-TR-2",
+  "cls": "HEADLESS",
+  "name": "a valid training record is stored as MANUAL and RECORDED, and shown with the \"Recorded\" label",
+  "pass": true,
+  "detail": "[[\"MANUAL\",\"RECORDED\",\"RECORDED\"]]"
+ },
+ {
+  "id": "UI-TR-3",
+  "cls": "HEADLESS",
+  "name": "submitting the same training record again does not create a duplicate",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "UI-TR-4",
+  "cls": "HEADLESS",
+  "name": "an expiry date before the completion date is refused",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "UI-TR-5",
+  "cls": "HEADLESS",
+  "name": "the training form has no field to set verification: status cannot be chosen manually",
+  "pass": true,
+  "detail": "ycFq,ycFv,ycFc,ycNn,ycNk,ycNc,ycNx,ycNno,ycNp"
+ },
+ {
+  "id": "UI-TR-6",
+  "cls": "HEADLESS",
+  "name": "editing a training record through the form stores the change",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "UI-EV-1",
+  "cls": "HEADLESS",
+  "name": "recording evidence without a document reference is refused",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "UI-EV-2",
+  "cls": "HEADLESS",
+  "name": "recording evidence links it to the training record and the derived status becomes \"Evidence pending\" (not verified)",
+  "pass": true,
+  "detail": "[1,\"EVIDENCE_PENDING\"]"
+ },
+ {
+  "id": "UI-EV-3",
+  "cls": "HEADLESS",
+  "name": "the Evidence view shows status, dates and traceability to the training record, and the Verify and Reject controls for an administrator",
+  "pass": true,
+  "detail": "30212 Amal BasurraRank: PURSFleet: A330Aircraft type: DEMO-T9Base: -Status: ActiveAssignments (4)Training (6)Evidence (1)Any statusRecorded (unverified)VerifiedRejectedClear filtersShowing 1 of 1SYN-D"
+ },
+ {
+  "id": "UI-EV-4",
+  "cls": "HEADLESS",
+  "name": "administrator verification (confirmation accepted) makes the record Verified and records who verified it",
+  "pass": true,
+  "detail": "{\"status\":\"VERIFIED\",\"by\":\"82900\"}"
+ },
+ {
+  "id": "UI-EV-5",
+  "cls": "HEADLESS",
+  "name": "missing (dangling) evidence is warned about without changing anything; rule-level evidence is labelled as such",
+  "pass": true,
+  "detail": "30212 Amal BasurraRank: PURSFleet: A330Aircraft type: DEMO-T9Base: -Status: ActiveAssignments (4)Training (7)Evidence (2)Any statusRecorded (unverified)VerifiedRejectedClear filtersShowing 2 of 2Missi"
+ },
+ {
+  "id": "UI-LY-1",
+  "cls": "HEADLESS",
+  "name": "no horizontal overflow at 390px on the Records tab",
+  "pass": true,
+  "detail": "{\"w\":390,\"cw\":390,\"pw\":390,\"pcw\":390}"
+ },
+ {
+  "id": "UI-LY-2",
+  "cls": "HEADLESS",
+  "name": "with dir=rtl the Records tab keeps its layout: no horizontal overflow and the form stays inside the viewport (layout check only; Arabic text not reviewed by a native reader)",
+  "pass": true,
+  "detail": "[{\"w\":390,\"cw\":390,\"pw\":390,\"pcw\":390},{\"l\":12,\"r\":378,\"vw\":390}]"
+ },
+ {
+  "id": "UI-LY-3",
+  "cls": "HEADLESS",
+  "name": "no horizontal overflow at 1280px desktop width",
+  "pass": true,
+  "detail": "{\"w\":1280,\"cw\":1280,\"pw\":880,\"pcw\":880}"
+ },
+ {
+  "id": "UI-SID-1",
+  "cls": "HEADLESS",
+  "name": "editing a crew member to another member's Staff ID with different case and spaces is refused (\"Staff ID already in use\") and nothing is stored",
+  "pass": true,
+  "detail": "{\"stored\":\"10122\",\"toast\":\"Staff ID already in use\"}"
+ },
+ {
+  "id": "UI-SID-2",
+  "cls": "HEADLESS",
+  "name": "Staff ID check normalises case and whitespace, ignores the member's own record, and treats empty as not taken",
+  "pass": true,
+  "detail": "[true,null,null,null]"
+ },
+ {
+  "id": "UI-SID-3",
+  "cls": "STATIC",
+  "name": "the import apply path and the edit path both carry the Staff ID hook in the built file",
+  "pass": true,
+  "detail": "2"
+ },
+ {
+  "id": "UI-SID-4",
+  "cls": "HEADLESS",
+  "name": "a duplicate that arrives by a path the form cannot guard (cloud merge, direct write) is reported by the diagnostics, case-insensitively, and nothing is merged or deleted automatically",
+  "pass": true,
+  "detail": "{\"n\":1,\"after\":0}"
+ },
+ {
+  "id": "UI-INT-1",
+  "cls": "HEADLESS",
+  "name": "integrity diagnostics (real click) list orphan assignments and dangling evidence, state that nothing was changed, and leave all records byte-identical",
+  "pass": true,
+  "detail": "2 issue(s) found. Nothing has been changed. Each needs a person to decide.\nORPHAN_ASSIGNMENT · Assignment refers to a missing crew record\nx316jbcqqpplf\nDANGLING"
+ },
+ {
+  "id": "UI-PM-1",
+  "cls": "HEADLESS",
+  "name": "a read-only role sees the records but no add, edit, end or verify controls (application-level control only)",
+  "pass": true,
+  "detail": "[false,false]"
+ },
+ {
+  "id": "UI-PM-2",
+  "cls": "HEADLESS",
+  "name": "a manager (crew permission) can use the forms but cannot verify evidence",
+  "pass": true,
+  "detail": "[true,false]"
+ },
+ {
+  "id": "UI-TG-1",
+  "cls": "HEADLESS",
+  "name": "after all UI operations the Task Generator creates no duplicates and every pre-existing task keeps its id",
+  "pass": true,
+  "detail": "48->48"
+ },
+ {
+  "id": "UI-ER-1",
+  "cls": "HEADLESS",
+  "name": "no page errors during the UI scenarios",
+  "pass": true,
+  "detail": ""
+ }
+]

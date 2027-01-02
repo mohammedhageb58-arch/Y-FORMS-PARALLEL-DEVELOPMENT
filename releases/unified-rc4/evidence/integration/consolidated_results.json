@@ -1,0 +1,26 @@
+{
+ "build": "/tmp/yforms_s4s6_integration.html",
+ "results": [
+  {
+   "id": "CO-1",
+   "cls": "HEADLESS",
+   "name": "no Google Fonts or any font/stylesheet request; the app starts offline without errors. Baseline cloud integrations still attempt requests at startup (recorded in the detail, not a font dependency)",
+   "pass": true,
+   "detail": "startup external requests: [\"https://unpkg.com/@supabase/supabase-js@2\",\"https://openrouter.ai/api/v1/models\"]"
+  },
+  {
+   "id": "CO-2",
+   "cls": "HEADLESS",
+   "name": "page loads and logs in without uncaught errors; S8 module, rules, crew and design-system modules are present",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "CO-9",
+   "cls": "HEADLESS",
+   "name": "no native browser dialog fired",
+   "pass": true,
+   "detail": "0"
+  }
+ ]
+}

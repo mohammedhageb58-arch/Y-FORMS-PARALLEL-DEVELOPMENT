@@ -1,0 +1,27 @@
+PASS CR-ST-1 no key material and no airline/aircraft names in the crew module
+PASS CR-ST-2 module never creates or deletes crew records; the only crew write is archiveCrew setting status Inactive with archive stamps (DEF-003)
+PASS CR-MIG-0 before migration the new collections are absent or empty and the module is loaded
+PASS CR-MIG-1 MIG-0002 derives exactly one assignment per rank/fleet/base value and one training record per credential and course record; crew records byte-identical; ledger and snapshot present
+PASS CR-MIG-2 snapshot taken before migration matches its recorded checksum, holds the pre-migration crew data and none of the derived records
+PASS CR-MIG-3 running the migration again is a no-op (ALREADY_APPLIED, no duplicates)
+PASS CR-MIG-4 derived records are persisted in YPTRMS_V1 (storage read-back equals memory)
+PASS CR-S3-1 eligibility decisions are identical before and after migration (no regression through the new record source)
+PASS CR-TG-1 Task Generator after migration creates no new tasks and no duplicates
+PASS CR-INT-1 integrity check is clean on migrated seed data
+PASS CR-MIG-5 reversal retires (tombstones) only derived records, keeps them for audit, marks the ledger ROLLED_BACK and leaves crew data untouched
+PASS CR-MIG-6 migration can be re-applied after reversal with the same result and no duplicate keys among live records
+PASS CR-AS-1 assignments validate fleet registry, configured aircraft types, ranks and calendar dates; unknown values refused with reasons
+PASS CR-AS-2 a new fleet assignment ends the previous one (history kept, exactly one open), the same assignment twice is a no-op, and the existing crew record is not rewritten
+PASS CR-AS-3 a backdated assignment cannot close an open assignment before its start date; it is refused and no BAD_RANGE history is created
+PASS CR-AS-4 with multiple open assignments, a new assignment whose date is before any open start is rejected before changing any record; all ranges stay valid and no existing record is modified
+PASS CR-TR-1 training records validate names, calendar dates, date order and crew existence; the same record twice is a no-op
+PASS CR-TR-2 verification status is derived from linked evidence only (RECORDED then EVIDENCE_PENDING then VERIFIED after a human verification); evidence of another crew member cannot be linked
+PASS CR-RD-1 unified profile joins identity, assignments (current and history), training with derived verification, evidence and proposals for one crew member
+PASS CR-S3-2 the rules engine reads structured training records: an expired legacy credential becomes current through a newer recorded expiry, without editing the crew record, and without verified evidence it stays flagged as unsupported by evidence
+PASS CR-PM-1 a read-only role cannot assign, record training, configure aircraft types, migrate or reverse (application-level control only)
+PASS CR-INT-2 integrity check reports orphan assignment, duplicate training key, dangling evidence, overlapping open assignments and duplicate Staff ID (reports only, repairs nothing)
+PASS CR-HI-1 hash-chained history still verifies after migration, reversal, re-migration and record changes
+PASS CR-SY-1 the cloud merge function unions the new collections by id and keeps local records (function-level only; no live Firebase test)
+PASS CR-UI-1 no horizontal overflow at 390px
+PASS CR-ER-1 no page errors during the crew scenarios
+TOTAL 26 pass 26 fail 0

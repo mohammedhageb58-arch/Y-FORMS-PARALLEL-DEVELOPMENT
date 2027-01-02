@@ -1,0 +1,6 @@
+PASS AUTH-0 API exposed and admin session is admin
+PASS AUTH-1 non-admin addLocal is refused and adds no crew
+PASS AUTH-2 non-admin mark is refused and the review item stays unresolved
+PASS AUTH-3 admin addLocal adds the crew and mark resolves the item (regression)
+PASS AUTH-4 no page errors
+TOTAL 5 pass 5 fail 0

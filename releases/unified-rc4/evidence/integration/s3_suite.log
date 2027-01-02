@@ -1,0 +1,55 @@
+PASS S3-ST-1 engine logic (outside the labelled synthetic demo rules) has no airline names, fleet codes or numeric requirement defaults
+PASS S3-ST-2 no key material in engine source
+PASS S3-ST-3 fresh install holds zero rules (nothing invented)
+PASS S3-DT-1 expiry arithmetic matches reference vectors (calendar/rolling, early window keeps/resets anchor, leap day) and rejects invalid dates
+PASS S3-RV-1 validation: VERIFIED_YEMENIA needs recorded evidence; bad status and unsourced synthetic rules rejected; good rule accepted
+PASS S3-RV-2 versioning: edit creates version 2 linking supersedes/superseded_by; version 1 content preserved; history chain valid
+PASS S3-PM-1 non-administrator cannot save rules or approve (application-level control only)
+PASS S3-EV-1 current credential -> ELIGIBLE with explanation
+PASS S3-EV-2 expiry inside confirmed warning window -> still ELIGIBLE, flagged EXPIRING, renewal need raised
+PASS S3-EV-3 expired credential -> INELIGIBLE naming expiry date
+PASS S3-EV-4 no record at all -> AWAITING_VERIFICATION (cannot be established), NOT ineligible, with evidence need
+PASS S3-EV-5 fleet outside applicability -> NOT_APPLICABLE with the reason shown
+PASS S3-GT-1 REFERENCE_UNVALIDATED rule is explained but never operational (state REFERENCE_ONLY, no needs)
+PASS S3-GT-2 DRAFT rule: AWAITING_VERIFICATION, provisional, only a rule-verification need (even though the credential is expired)
+PASS S3-GT-3 rule without applicability -> AWAITING_VERIFICATION + obtain-information need (nothing assumed)
+PASS S3-GT-4 open source conflict -> AWAITING_VERIFICATION + resolve-conflict need (engine does not choose)
+PASS S3-GT-5 unverified validity period -> provisional, AWAITING_VERIFICATION with obtain-information need
+PASS S3-EVD-1 evidence required: recorded-but-unverified -> AWAITING (unsupported) with sign-off need; after human verification -> ELIGIBLE
+PASS S3-EVD-2 rejected evidence is ignored and reported; invalid calendar date (2026-02-30) refused
+PASS S3-PRE-1 prerequisite met -> eligible; prerequisite expired -> dependent INELIGIBLE naming it; prerequisite unestablished -> AWAITING
+PASS S3-PRE-2 prerequisite cycle and unknown prerequisite terminate and ask for configuration correction
+PASS S3-REC-1 recency: 3 verified events in window -> eligible; event outside window not counted -> not met
+PASS S3-TK-1 tasks: plan produces department tasks (rule-level) and crew tasks; dry run creates none; second apply creates none (fingerprint dedupe)
+PASS S3-TK-2 titles come only from formatTaskTitle: no ids/rule codes, none starts with the banned vague verbs; carry lifecycle_stage
+PASS S3-TK-3 unverified (DRAFT) rule produces verification work only; reference rule produces none
+PASS S3-TK-4 running the engine never modifies crew records; evaluation is deterministic
+PASS S3-AP-1 status change: engine only PROPOSES; same-admin approval denied by default (DEF-007); non-admin approval refused; admin approval recorded with approver/time; cannot be decided twice; history chain intact
+PASS S3-IM-1 editing a rule does not rewrite stored evaluation snapshots (they keep rule_version) and does not touch evidence; new evaluations use the new version
+PASS S3-PF-1 performance: full evaluation of ~320 crew x all rules under 3 seconds (headless desktop Chromium; not measured on a phone)
+PASS S3-UI-1 Rules card visible to administrator; no horizontal overflow at 390px
+PASS S3-UI-2 real mouse: invalid JSON rejected, IMMEDIATE valid second click stores rule version 1 and lists it
+PASS S3-UI-3 loading demonstration rules stores 3 labelled SYNTHETIC_DEMO rules
+PASS S3-UI-4 Explain eligibility shows each rule, its state and the reasons with fact class
+PASS S3-UI-5 Evaluate all crew reports counts and the number of tasks that would be generated
+PASS S3-SNAP-1 Save evaluation snapshot (real mouse, confirmation accepted) stores exactly one record per evaluation (crew x rule), each with rule id, rule version, state and as-of date, and reports it
+PASS S3-SNAP-2 a snapshot does not change rules, evidence or tasks
+PASS S3-SNAP-3 saving again the same day is idempotent: 0 stored, all reported as already stored, record count unchanged
+PASS S3-SNAP-4 a different as-of date stores a new snapshot alongside the earlier one (history kept, nothing overwritten)
+PASS S3-SNAP-7 after a rule is edited (new version), the same-day snapshot stores the new version alongside the old one: only that rule is re-stored and the earlier version stays unchanged
+PASS S3-SNAP-5 non-administrators get no snapshot button, and the engine itself refuses to store a snapshot for them (DENIED, nothing written); the button returns for the administrator
+PASS S3-SNAP-6 at 390px the snapshot button is at least 40px tall and inside the viewport
+PASS S3-UI-6 Generate tasks creates tasks; pressing it again creates no duplicates
+PASS S3-UI-7 generated tasks are counted in the dashboard Tasks to Do list (badge >= generated open tasks) without overflow at 390px
+PASS S3-UI-8 Rules card removed for a non-administrator role (application-level only)
+PASS S3-BR-1 Task Generator reconcile (Brain9) does not purge or alter engine-generated tasks
+PASS S3-AC-1 approver roles configurable: default Administrator only; Manager denied until configured, then allowed with rationale; Staff still denied; Read-Only/empty rejected; non-admin cannot change settings
+PASS S3-AC-2 optional separation of proposer/approver enforced when configured; denied attempts are written to the hash-chained history; chain valid
+PASS S3-TT-1 formatTaskTitle is deterministic, normalises whitespace, and REJECTS missing components (no "undefined"/partial titles); unknown kinds rejected
+PASS S3-FE-1 form editor: VERIFIED_YEMENIA without recorded evidence is refused with the reason shown, nothing stored
+PASS S3-FE-2 form editor (real mouse, immediately after the refusal): corrected form stores version 1 with interval, selected applicability, prerequisite and source authority
+PASS S3-FE-3 editing an existing rule through the form loads its values and stores version 2 (version 1 retained and linked)
+PASS S3-FE-4 pending proposals are listed in Settings and can be approved with a rationale by an authorised user
+PASS S3-FE-5 form editor and approvals render at 390px with no horizontal overflow
+PASS S3-ER-1 no page errors during the S3 scenarios
+TOTAL 54 pass 0 fail

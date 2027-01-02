@@ -1,0 +1,13 @@
+Combined S4 + S6 candidate:
+releases/unified-rc4/integration/yforms_unified_rc4_s4_s6.html
+size: 1,503,149 bytes
+sha256: bd0cac623ba482eb0752904f89c43dd95af3a48e984470c5886b236b97c93bbf
+
+Baseline RC4 release (unchanged):
+releases/unified-rc4/yforms_unified_rc4.html
+size: 1,502,305 bytes
+sha256: 1be8b1c52678348e5046fe2dbe34efcd25e0ab8caa0d3ab50fa517c5528639c5
+
+SheetJS 0.20.1 (xlsx.full.min.js):
+size: 944,491 bytes
+sha256: 36a42f409fe9b8b8e4d112f0edc826883e40ed88eae071987a427a0389b06c03

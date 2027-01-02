@@ -1,0 +1,69 @@
+{
+ "build": "/tmp/yforms_s4s6_integration.html",
+ "class": "headless with mocked Firebase endpoint",
+ "results": [
+  {
+   "id": "FS-0",
+   "cls": "HEADLESS-MOCK",
+   "name": "device A pushed its crew to the mocked cloud",
+   "pass": true,
+   "detail": "puts=7"
+  },
+  {
+   "id": "FS-1",
+   "cls": "HEADLESS-MOCK",
+   "name": "after the first pull the cloud crew are present and local-only crew are not silently merged",
+   "pass": true,
+   "detail": "[\"Capt. Faisal Al-Hakimi\",\"Capt. Saleh Bamatraf\",\"Capt. Omar Baobaid\",\"F/O Yasser Al-Kaf\",\"F/O Hani Mutahar\",\"F/O Rami Al-Sayed\",\"Capt. Adel Shamsan\",\"F/O Tariq Bin Shaikh\",\"Capt. Murad Al-Kawkabani\",\"F/O Walid Al-Jifri\",\"Huda Al-Attas\",\"Amal Basurra\",\"Samar Al-Yafai\",\"Nadia Bajamal\",\"Rasha Al-Amoudi\",\"Layla Saeed\",\"Mona Al-Habshi\",\"CloudOnlyOne\",\"DupShared\"]"
+  },
+  {
+   "id": "FS-2",
+   "cls": "HEADLESS-MOCK",
+   "name": "no Staff ID duplicates exist after the first pull",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "FS-3",
+   "cls": "HEADLESS-MOCK",
+   "name": "review list holds exactly one LOCAL_ONLY item and the Staff-ID duplicates (incl. DupLocal and the independently seeded demo crew)",
+   "pass": true,
+   "detail": "1/18"
+  },
+  {
+   "id": "FS-4",
+   "cls": "HEADLESS-MOCK",
+   "name": "a recovery copy with the complete pre-pull local data was stored",
+   "pass": true,
+   "detail": "YFORMS_RECOVERY_FIRSTSYNC_1798906938788"
+  },
+  {
+   "id": "FS-5",
+   "cls": "HEADLESS-MOCK",
+   "name": "administrator approval adds the held member with its original id; duplicate is kept as cloud record; nothing pending",
+   "pass": true,
+   "detail": "{\"res\":{\"shown\":2,\"admin\":true},\"zed\":true,\"idKept\":true,\"dupLeft\":false,\"pend\":0,\"items\":[\"KEPT_CLOUD\",\"KEPT_CLOUD\",\"KEPT_CLOUD\",\"KEPT_CLOUD\",\"KEPT_CLOUD\",\"KEPT_CLOUD\",\"KEPT_CLOUD\",\"KEPT_CLOUD\",\"KEPT_CLOUD\",\"KEPT_CLOUD\",\"KEPT_CLOUD\",\"KEPT_CLOUD\",\"KEPT_CLOUD\",\"KEPT_CLOUD\",\"KEPT_CLOUD\",\"KEPT_CLOUD\",\"KEPT_CLOUD\",\"ADDED\",\"KEPT_CLOUD\"]}"
+  },
+  {
+   "id": "FS-6",
+   "cls": "HEADLESS-MOCK",
+   "name": "the approved member is pushed to the (mocked) cloud",
+   "pass": true,
+   "detail": "puts=4"
+  },
+  {
+   "id": "FS-7",
+   "cls": "HEADLESS-MOCK",
+   "name": "a live (non-initial) merge keeps an unpushed local addition",
+   "pass": true,
+   "detail": "true"
+  },
+  {
+   "id": "FS-ERR",
+   "cls": "HEADLESS",
+   "name": "no uncaught page errors",
+   "pass": true,
+   "detail": ""
+  }
+ ]
+}

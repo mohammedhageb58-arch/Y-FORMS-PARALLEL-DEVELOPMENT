@@ -1,0 +1,28 @@
+Artifact: releases/unified-rc4/integration/yforms_unified_rc4_s4_s6.html
+SHA-256: bd0cac623ba482eb0752904f89c43dd95af3a48e984470c5886b236b97c93bbf
+Size: 1,503,149 bytes
+Integration branch: freebuff/s4-s6-integration (base claude/t11-rc4-integration @ de9f70701b7c92a26f2d9cf2c34705425eae31a1)
+Merge commits: 449dfec (S4), 907d4fb (S6)
+
+s3: TOTAL 54 pass 0 fail
+s4: TOTAL 33 pass 0 fail
+crew: TOTAL 26 pass 26 fail 0
+crew_ui: FAIL UI-SET-2 (pre-existing; test aborts on click timeout, 3 PASS logged before abort)
+crew_ui2: TOTAL 36 pass 0 fail
+crew_ui2_new: FAIL UB-1 (asserts old QA source hash; corrected yf-s4-crew.js hash differs by design); aborts at UB-2 because external path /home/claude/y-forms-parallel-development/qa/s4/production/yforms_crew_ui_build.html is absent
+remediation: TOTAL 20 pass 0 fail
+sync: TOTAL 9 pass 0 fail
+ds: TOTAL 15 pass 0 fail
+consolidated: TOTAL 3 pass 0 fail
+wpa: TOTAL 4 pass 0 fail
+firstsync: TOTAL 9 pass 0 fail
+s8: TOTAL 96 pass 0 fail
+wpb_auth: TOTAL 5 pass 5 fail 0
+crew_form_e2e: TOTAL 12 pass 12 fail 0
+comms_e2e: TOTAL 13 pass 13 fail 0
+import_e2e (CSV): TOTAL 14 pass 14 fail 0
+import_e2e_xlsx (real .xlsx): TOTAL 18 pass 18 fail 0
+mobile_smoke: TOTAL 11 pass 11 fail 0
+s2: NOT RUN - requires baseline fixture base/Y-FORMS_v1.0.0.0.html (1,244,842 bytes, official hash) that is not present in the repo or environment
+
+All suites above ran against the same combined artifact path.

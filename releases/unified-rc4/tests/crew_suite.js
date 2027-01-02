@@ -56,6 +56,16 @@ const bd=await E(()=>{const c=Store.add('crew',{name:'S6 Backdate Probe',staffId
  YData.live('assignments').filter(a=>a.crew_id===String(c.id)).forEach(a=>YData.tomb('assignments',a.id,'S6 test cleanup'));Store.remove('crew',c.id);
  return{firstOk:first.ok,secondOk:second.ok,secondErrors:second.errors||[],hist,bad:bad.length,valid}});
 T('CR-AS-3','HEADLESS','a backdated assignment cannot close an open assignment before its start date; it is refused and no BAD_RANGE history is created',bd.firstOk&&!bd.secondOk&&bd.valid&&bd.bad===0&&bd.hist.filter(h=>h.value==='SYN-BASE-A').length===1,JSON.stringify(bd).slice(0,400));
+// ---- multiple open assignments: validate every record that would be closed before changing any
+const md=await E(()=>{const c=Store.add('crew',{name:'S6 Multi Open Probe',staffId:'S6-BD-002',rank:'F/O',group:'Flight',fleet:'A320',status:'Active',creds:[]});
+ const a1=YData.put('assignments',{crew_id:String(c.id),kind:'BASE',value:'SYN-MULTI-A',from:'2026-01-01',to:'',source:'SYNTHETIC'},{allow:true});
+ const a2=YData.put('assignments',{crew_id:String(c.id),kind:'BASE',value:'SYN-MULTI-B',from:'2026-09-01',to:'',source:'SYNTHETIC'},{allow:true});
+ const snap=()=>JSON.stringify(YData.live('assignments').filter(a=>a.crew_id===String(c.id)).map(a=>({id:a.id,value:a.value,from:a.from,to:a.to,rev:a.rev})).sort((x,y)=>x.id<y.id?-1:1));
+ const before=snap();const r=YCrew.assign({crew_id:c.id,kind:'BASE',value:'SYN-MULTI-C',from:'2026-06-01',source:'SYNTHETIC'});const after=snap();const hist=JSON.parse(after);const ids=hist.map(h=>h.id);
+ const bad=YCrew.integrity().issues.filter(i=>i.code==='BAD_RANGE'&&ids.includes(i.ref));
+ YData.live('assignments').filter(a=>a.crew_id===String(c.id)).forEach(a=>YData.tomb('assignments',a.id,'S6 test cleanup'));Store.remove('crew',c.id);
+ return{rejected:!r.ok,errors:r.errors||[],unchanged:before===after,before:JSON.parse(before),after:hist,open:hist.filter(h=>!h.to).length,n:hist.length,bad:bad.length}});
+T('CR-AS-4','HEADLESS','with multiple open assignments, a new assignment whose date is before any open start is rejected before changing any record; all ranges stay valid and no existing record is modified',md.rejected&&md.errors.length===1&&md.errors[0].includes('2026-09-01')&&md.unchanged&&md.open===2&&md.n===2&&md.bad===0,JSON.stringify(md).slice(0,500));
 // ---- training records and evidence
 const tr=await E(()=>{const c=Store.get('crew').find(x=>x.status==='Active'),o={};
  o.noName=YCrew.recordTraining({crew_id:c.id,name:''});o.badDate=YCrew.recordTraining({crew_id:c.id,name:'X',completed:'2026-13-01'});o.order=YCrew.recordTraining({crew_id:c.id,name:'X',completed:'2026-05-01',expiry:'2026-01-01'});o.noCrew=YCrew.recordTraining({crew_id:'nope',name:'X'});

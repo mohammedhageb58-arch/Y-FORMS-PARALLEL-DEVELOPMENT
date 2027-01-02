@@ -13,6 +13,7 @@ PASS CR-MIG-6 migration can be re-applied after reversal with the same result an
 PASS CR-AS-1 assignments validate fleet registry, configured aircraft types, ranks and calendar dates; unknown values refused with reasons
 PASS CR-AS-2 a new fleet assignment ends the previous one (history kept, exactly one open), the same assignment twice is a no-op, and the existing crew record is not rewritten
 PASS CR-AS-3 a backdated assignment cannot close an open assignment before its start date; it is refused and no BAD_RANGE history is created
+PASS CR-AS-4 with multiple open assignments, a new assignment whose date is before any open start is rejected before changing any record; all ranges stay valid and no existing record is modified
 PASS CR-TR-1 training records validate names, calendar dates, date order and crew existence; the same record twice is a no-op
 PASS CR-TR-2 verification status is derived from linked evidence only (RECORDED then EVIDENCE_PENDING then VERIFIED after a human verification); evidence of another crew member cannot be linked
 PASS CR-RD-1 unified profile joins identity, assignments (current and history), training with derived verification, evidence and proposals for one crew member
@@ -23,4 +24,4 @@ PASS CR-HI-1 hash-chained history still verifies after migration, reversal, re-m
 PASS CR-SY-1 the cloud merge function unions the new collections by id and keeps local records (function-level only; no live Firebase test)
 PASS CR-UI-1 no horizontal overflow at 390px
 PASS CR-ER-1 no page errors during the crew scenarios
-TOTAL 25 pass 25 fail 0
+TOTAL 26 pass 26 fail 0

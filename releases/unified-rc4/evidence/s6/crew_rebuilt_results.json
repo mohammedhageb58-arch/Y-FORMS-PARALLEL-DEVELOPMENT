@@ -25,14 +25,14 @@
   "cls": "HEADLESS",
   "name": "MIG-0002 derives exactly one assignment per rank/fleet/base value and one training record per credential and course record; crew records byte-identical; ledger and snapshot present",
   "pass": true,
-  "detail": "{\"m1\":{\"status\":\"APPLIED\",\"assignments\":34,\"trainingRecords\":86,\"skipped\":0,\"snapshot\":\"YFORMS_MIGRATION_SNAPSHOT_S4_20270102145813\"},\"a\":34,\"t\":86,\"exp\":[34,86]}"
+  "detail": "{\"m1\":{\"status\":\"APPLIED\",\"assignments\":34,\"trainingRecords\":86,\"skipped\":0,\"snapshot\":\"YFORMS_MIGRATION_SNAPSHOT_S4_20270102154805\"},\"a\":34,\"t\":86,\"exp\":[34,86]}"
  },
  {
   "id": "CR-MIG-2",
   "cls": "HEADLESS",
   "name": "snapshot taken before migration matches its recorded checksum, holds the pre-migration crew data and none of the derived records",
   "pass": true,
-  "detail": "{\"sha\":\"b01bdcb8b7155ed524e2d845a47c7e4b8e83c8f52309e0a3b0eda9064def986b\",\"led\":\"b01bdcb8b7155ed524e2d845a47c7e4b8e83c8f52309e0a3b0eda9064def986b\",\"same\":true,\"noNew\":true}"
+  "detail": "{\"sha\":\"ad2b525074ed1d28ce8d2c713e780fe34974278b29e17248787faa5400d1e5f2\",\"led\":\"ad2b525074ed1d28ce8d2c713e780fe34974278b29e17248787faa5400d1e5f2\",\"same\":true,\"noNew\":true}"
  },
  {
   "id": "CR-MIG-3",
@@ -81,7 +81,7 @@
   "cls": "HEADLESS",
   "name": "migration can be re-applied after reversal with the same result and no duplicate keys among live records",
   "pass": true,
-  "detail": "{\"r\":{\"status\":\"APPLIED\",\"assignments\":34,\"trainingRecords\":86,\"skipped\":0,\"snapshot\":\"YFORMS_MIGRATION_SNAPSHOT_S4_20270102145815\"},\"a\":34,\"t\":86,\"keys\":86,\"integ\":true}"
+  "detail": "{\"r\":{\"status\":\"APPLIED\",\"assignments\":34,\"trainingRecords\":86,\"skipped\":0,\"snapshot\":\"YFORMS_MIGRATION_SNAPSHOT_S4_20270102154806\"},\"a\":34,\"t\":86,\"keys\":86,\"integ\":true}"
  },
  {
   "id": "CR-AS-1",
@@ -102,7 +102,14 @@
   "cls": "HEADLESS",
   "name": "a backdated assignment cannot close an open assignment before its start date; it is refused and no BAD_RANGE history is created",
   "pass": true,
-  "detail": "{\"firstOk\":true,\"secondOk\":false,\"secondErrors\":[\"Start date is before the current open BASE assignment (2026-06-01)\"],\"hist\":[{\"id\":\"ximnkmodvqs68\",\"value\":\"SYN-BASE-A\",\"from\":\"2026-06-01\",\"to\":\"\"}],\"bad\":0,\"valid\":true}"
+  "detail": "{\"firstOk\":true,\"secondOk\":false,\"secondErrors\":[\"Start date is before the current open BASE assignment (2026-06-01)\"],\"hist\":[{\"id\":\"x8bt5w56liwsq\",\"value\":\"SYN-BASE-A\",\"from\":\"2026-06-01\",\"to\":\"\"}],\"bad\":0,\"valid\":true}"
+ },
+ {
+  "id": "CR-AS-4",
+  "cls": "HEADLESS",
+  "name": "with multiple open assignments, a new assignment whose date is before any open start is rejected before changing any record; all ranges stay valid and no existing record is modified",
+  "pass": true,
+  "detail": "{\"rejected\":true,\"errors\":[\"Start date is before the current open BASE assignment (2026-09-01)\"],\"unchanged\":true,\"before\":[{\"id\":\"xngbsi03liww1\",\"value\":\"SYN-MULTI-B\",\"from\":\"2026-09-01\",\"to\":\"\",\"rev\":1},{\"id\":\"xpm5vobqpiwvw\",\"value\":\"SYN-MULTI-A\",\"from\":\"2026-01-01\",\"to\":\"\",\"rev\":1}],\"after\":[{\"id\":\"xngbsi03liww1\",\"value\":\"SYN-MULTI-B\",\"from\":\"2026-09-01\",\"to\":\"\",\"rev\":1},{\"id\":\"xpm5vobqpiwvw\",\""
  },
  {
   "id": "CR-TR-1",
@@ -151,7 +158,7 @@
   "cls": "HEADLESS",
   "name": "hash-chained history still verifies after migration, reversal, re-migration and record changes",
   "pass": true,
-  "detail": "{\"n\":265,\"bad\":0}"
+  "detail": "{\"n\":267,\"bad\":0}"
  },
  {
   "id": "CR-SY-1",

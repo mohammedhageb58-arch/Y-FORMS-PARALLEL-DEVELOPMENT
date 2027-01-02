@@ -9,7 +9,10 @@ if(await p.$('#yaOk')){await p.fill('#yaCur',''+process.env.YF_TEST_PW+'');await
 const E=(f,a)=>p.evaluate(f,a);
 const src=fs.readFileSync(R+'src/yf-s4-crew.js','utf8');
 T('CR-ST-1','STATIC','no key material and no airline/aircraft names in the crew module',!/AIza|sk-or-|xai-/.test(src)&&!/A3\d\d|B7\d\d|Lion|Jet Airways|airBaltic|Yemenia/.test(src.replace(/^\/\*[\s\S]*?\*\//,'')),'');
-T('CR-ST-2','STATIC','module never writes the crew collection (no Store.add/update/remove on crew)',!/Store\.(add|update|remove)\('crew'|S\(\)\.(add|update|remove)\('crew'/.test(src),'');
+// Source evidence: the only crew write is archiveCrew() setting status Inactive plus archive stamps (S4-FIX DEF-003 soft archive instead of delete).
+const crewWrites=[...src.matchAll(/(?:Store|S\(\))\s*\.\s*(add|update|remove)\s*\(\s*'crew'/g)].map(m=>m[1]);
+const archiveOnly=/S\(\)\.update\('crew',id,\{status:'Inactive',reason:'Archived',archivedAt:NOW\(\),archivedBy:YData\.who\(\)\.id\}\)/.test(src);
+T('CR-ST-2','STATIC','module never creates or deletes crew records; the only crew write is archiveCrew setting status Inactive with archive stamps (DEF-003)',!/(?:Store|S\(\))\s*\.\s*(add|remove)\s*\(\s*'crew'/.test(src)&&crewWrites.length===1&&crewWrites[0]==='update'&&archiveOnly,'scan: '+crewWrites.join('|'));
 const s0=await E(()=>{const d=Store._db();return{crew:JSON.stringify(Store.get('crew')),nCrew:Store.get('crew').length,nCreds:Store.get('crew').reduce((a,c)=>a+(c.creds||[]).filter(x=>x&&x.name).length,0),nCourse:Store.get('crew').reduce((a,c)=>a+(c.courseRecs||[]).filter(r=>d.courses.some(k=>k.id===r.courseId)).length,0),rankFleetBase:Store.get('crew').reduce((a,c)=>a+['rank','fleet','base'].filter(k=>c[k]).length,0),rawBefore:localStorage.getItem('YPTRMS_V1'),hasCols:['assignments','trainingRecords','aircraftTypes'].map(k=>k in d)}});
 T('CR-MIG-0','HEADLESS','before migration the new collections are absent or empty and the module is loaded',!!(await E(()=>window.YCrew))&&(await E(()=>YCrew.status().migration==='NOT_RUN')),JSON.stringify(s0.hasCols));
 const dec0=await E(()=>{YRules.loadDemo();return JSON.stringify(YRules.evaluateAll({}).map(d=>[d.subject.id,d.rule_id,d.state,d.expiry||'']))});

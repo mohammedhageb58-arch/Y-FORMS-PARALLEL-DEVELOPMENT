@@ -1,0 +1,678 @@
+{
+ "build": "/home/claude/wt_uni/releases/unified-rc4-t11/yforms_unified_rc4_t11.html",
+ "class": "headless chromium, synthetic engine data",
+ "results": [
+  {
+   "id": "S8-1",
+   "cls": "HEADLESS",
+   "name": "eleven domain tabs (overview + ten reporting domains) render, each with KPI tiles and at least one table, and no placeholder text",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "S8-2",
+   "cls": "HEADLESS",
+   "name": "at 390px no domain overflows the page or the viewport: the S8 workspace, its cards and KPI tiles stay inside the viewport (tables scroll inside their own container)",
+   "pass": true,
+   "detail": "390/390"
+  },
+  {
+   "id": "S8-3",
+   "cls": "HEADLESS",
+   "name": "every tab, control and button meets the 44px touch target",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "S8-4",
+   "cls": "HEADLESS",
+   "name": "Arabic mode: RTL scoped to S8 (document direction untouched), Arabic tabs and table headers, no overflow",
+   "pass": true,
+   "detail": "{\"dir\":\"rtl\",\"docDir\":\"\",\"tab\":\"نظرة عامة\",\"th\":[\"الرقم الوظيفي\",\"الاسم\",\"الرتبة\",\"الأسطول\",\"المجموعة\",\"العناصر\",\"صالحة\",\"قاربت الانتهاء\",\"منتهية\",\"بلا تاريخ صالح\",\"غير موثّق فقط\",\"أقرب انتهاء\",\"الحالة\"],\"latin\":0,\"ow\":true}"
+  },
+  {
+   "id": "S8-5",
+   "cls": "STATIC",
+   "name": "EN and AR dictionaries have identical keys (parity)",
+   "pass": true,
+   "detail": "{\"miss\":[],\"extra\":[]}"
+  },
+  {
+   "id": "D-1",
+   "cls": "HEADLESS",
+   "name": "a renewal (later expiry, VERIFIED evidence, another record) replaces the older expired entry",
+   "pass": true,
+   "detail": "{\"c_staff\":\"Sc1\",\"c_name\":\"Nc1\",\"c_rank\":\"CAPT\",\"c_fleet\":\"A320\",\"c_group\":\"Flight\",\"c_total\":1,\"c_valid\":1,\"c_expiring\":0,\"c_expired\":0,\"c_gap\":0,\"c_unv\":0,\"c_next\":\"2027-09-01\",\"c_state\":{\"st\":\"COMPLIANT\"}}"
+  },
+  {
+   "id": "D-2",
+   "cls": "HEADLESS",
+   "name": "missing / malformed / whitespace expiry is \"no valid expiry\", never valid and never counted compliant",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "D-3",
+   "cls": "HEADLESS",
+   "name": "soft-deleted records in ALL eleven collections the reports read are excluded and each one is counted exactly once (crew, tasks, sessions, trainingRecords, rules, evidence, programmes, testResults, tests, courses, rooms)",
+   "pass": true,
+   "detail": "{\"c\":{\"crew\":1,\"items\":1,\"tasks\":0,\"sessions\":0},\"dq\":{\"unlinkedSess\":0,\"headcountSess\":0,\"roomBlank\":0,\"inactive\":0,\"deleted\":11,\"dupSess\":0,\"badDate\":0,\"exclTasks\":0,\"noExp\":0,\"unlinked\":0,\"noCode\":0,\"crewInvalid\":0,\"crewDupId\":0,\"crewNoSid\":0,\"crewDupSid\":0,\"orphan\":0,\"badCount\":0,\"roomConflict\":0}}"
+  },
+  {
+   "id": "D-4",
+   "cls": "HEADLESS",
+   "name": "duplicate sessions are counted once and reported",
+   "pass": true,
+   "detail": "{\"unlinkedSess\":0,\"headcountSess\":0,\"roomBlank\":0,\"inactive\":0,\"deleted\":0,\"dupSess\":1,\"badDate\":0,\"exclTasks\":0,\"noExp\":0,\"unlinked\":0,\"noCode\":0,\"crewInvalid\":0,\"crewDupId\":0,\"crewNoSid\":0,\"crewDupSid\":0,\"orphan\":0,\"badCount\":0,\"roomConflict\":0}"
+  },
+  {
+   "id": "D-5",
+   "cls": "HEADLESS",
+   "name": "CSV: every table exports ALL rows (not the 30/100 shown), BOM + CRLF, formula injection neutralised incl. leading whitespace",
+   "pass": true,
+   "detail": "﻿Staff ID,Name,Rank,Fleet,Group,Items,Valid,Expiring,Expired,No valid expiry,Unverified only,Next expiry,State\r\n10110,Capt. Faisal Al-Hakimi,CAPT,A320,Flight,6,3,1,2,0,0,2026-12-08,Expired\r\n10122,Capt. Saleh Bamatraf,CAPT,A330,Flight,7,4,2,1,0,0,2026-12-31,Expired\r\n10135,Capt. Omar Baobaid,CAPT,A320"
+  },
+  {
+   "id": "D-5b",
+   "cls": "HEADLESS",
+   "name": "overdue list is not truncated: 150 overdue tasks produce 150 rows in the data set behind the table and the CSV",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "D-6",
+   "cls": "HEADLESS",
+   "name": "crew-task links use stored ids, not name substrings",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "D-7",
+   "cls": "HEADLESS",
+   "name": "assessments: latest attempt drives current status, pass rate counts attempts, invalid-date results excluded and reported, ended validity flagged",
+   "pass": true,
+   "detail": "{\"lat\":[{\"c_staff\":\"Sc1\",\"c_name\":\"Nc1\",\"c_assess\":\"OPC\",\"c_date\":\"2026-11-01\",\"c_score\":85,\"c_outcome\":{\"st\":\"Pass\"},\"c_attempt\":2,\"c_valid_until\":{\"st\":\"EXPIRED_RESULT\",\"text\":\"2026-12-31\"},\"c_evaluator\":\"\"}],\"k\":[{\"k\":\"k_results\",\"v\":2,\"link\":null},{\"k\":\"k_passrate\",\"v\":\"50%\",\"link\":null},{\"k\":\"k_retakes\",\"v\":1,\"link\":null},{\"k\":\"k_badres\",\"v\":1,\"link\":null}]}"
+  },
+  {
+   "id": "D-8",
+   "cls": "HEADLESS",
+   "name": "overnight session = 4 h; fill uses the room capacity of that session (125% shown as over capacity, not capped); no summed-capacity denominator",
+   "pass": true,
+   "detail": "[[\"100%\",{\"st\":\"OK\"}],[\"125%\",{\"st\":\"OVERCAP\"}]]"
+  },
+  {
+   "id": "D-9",
+   "cls": "HEADLESS",
+   "name": "tasks: superseded excluded (not \"done\"), blank department shown as Unassigned, on-hold past due reported separately, done never overdue",
+   "pass": true,
+   "detail": "[{\"k\":\"k_total_tasks\",\"v\":3,\"link\":null},{\"k\":\"k_open_tasks\",\"v\":1,\"link\":null},{\"k\":\"k_overdue\",\"v\":1,\"link\":null},{\"k\":\"k_hold_past\",\"v\":1,\"link\":null},{\"k\":\"k_done\",\"v\":1,\"link\":null}]"
+  },
+  {
+   "id": "D-10",
+   "cls": "HEADLESS",
+   "name": "no rate above 100% is silently produced: over-capacity is a flag and the average fill is shown unclamped with the flag count",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "D-11",
+   "cls": "HEADLESS",
+   "name": "missing / null fields (name, courseId, rule fields, null records) do not crash any of the 11 domains",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "D-12",
+   "cls": "HEADLESS",
+   "name": "one filter scope drives EVERY domain consistently for fleet, group, search and combined filters (crew, expirations, tasks, evidence gaps, assessments, simulator requests, data-quality counts)",
+   "pass": true,
+   "detail": "{\"base\":{\"crew\":2,\"items\":2,\"tasks\":3,\"over\":3,\"evgap\":2,\"res\":1,\"fss\":2,\"badres\":1,\"inactive\":1,\"overview\":2},\"fB\":{\"crew\":1,\"items\":1,\"tasks\":1,\"over\":1,\"evgap\":1,\"res\":0,\"fss\":1,\"badres\":1,\"inactive\":1,\"overview\":1},\"gF\":{\"crew\":1,\"items\":1,\"tasks\":1,\"over\":1,\"evgap\":1,\"res\":1,\"fss\":1,\"badres\":0,\"inactive\":0,\"overview\":1},\"qS\":{\"crew\":1,\"items\":1,\"tasks\":1,\"over\":1,\"evgap\":1,\"res\":0,\"fss\":1,\"ba"
+  },
+  {
+   "id": "D-13",
+   "cls": "STATIC",
+   "name": "no substring/regex name-matching classification (the \"elp\" pattern): matching is by exact normalised name or id",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "D-14",
+   "cls": "STATIC",
+   "name": "as-of date is not hardcoded: default is the local date and any ISO date can be chosen",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "S8-6",
+   "cls": "HEADLESS",
+   "name": "stored XSS payloads in crew name, staff id and credential name are escaped in all domains",
+   "pass": true,
+   "detail": "{\"xss\":0,\"imgs\":0}"
+  },
+  {
+   "id": "S8-7",
+   "cls": "HEADLESS",
+   "name": "rendering all domains writes nothing to application data (reports are read-only)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "S8-8",
+   "cls": "HEADLESS",
+   "name": "overview KPI tiles drill down to the owning domain",
+   "pass": true,
+   "detail": "expirations"
+  },
+  {
+   "id": "S8-9",
+   "cls": "HEADLESS",
+   "name": "UI: choosing a group in the control re-renders the table and KPI to exactly the independently counted number of active crew in that group, and clearing the filter restores the full list",
+   "pass": true,
+   "detail": "{\"g\":\"Flight\",\"expect\":8,\"total\":14,\"after\":8,\"kpi\":\"8\",\"restored\":14,\"groups\":2,\"rawTotal\":14}"
+  },
+  {
+   "id": "S8-10",
+   "cls": "HEADLESS",
+   "name": "tabs follow the ARIA tab pattern: arrow/Home/End keys move selection and focus (reversed in RTL), the panel is labelled by the active tab, one tab in the tab order",
+   "pass": true,
+   "detail": "{\"a\":\"crew_compliance\",\"f\":\"s8tab-crew_compliance\",\"e\":\"departments\",\"r\":\"crew_compliance\",\"panel\":\"s8tab-crew_compliance\",\"tabs\":1}"
+  },
+  {
+   "id": "S8-11",
+   "cls": "HEADLESS",
+   "name": "\"Show all rows\" expands the table and the expansion is reset when the domain or filters change",
+   "pass": true,
+   "detail": "{\"shown\":130,\"after\":100}"
+  },
+  {
+   "id": "WPC-01a",
+   "cls": "HEADLESS",
+   "name": "expired credential is NOT masked by rejected, pending or unevidenced future-dated training records",
+   "pass": true,
+   "detail": "{\"c_staff\":\"Sc1\",\"c_name\":\"Nc1\",\"c_rank\":\"CAPT\",\"c_fleet\":\"A320\",\"c_group\":\"Flight\",\"c_total\":1,\"c_valid\":0,\"c_expiring\":0,\"c_expired\":1,\"c_gap\":0,\"c_unv\":0,\"c_next\":\"2026-06-01\",\"c_state\":{\"st\":\"EXPIRED\"}}"
+  },
+  {
+   "id": "WPC-01b",
+   "cls": "HEADLESS",
+   "name": "a VERIFIED later record still renews the expired credential",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "WPC-01c",
+   "cls": "HEADLESS",
+   "name": "an item known only from an unverified training record is \"evidence not verified\", never valid, and the crew member is not compliant",
+   "pass": true,
+   "detail": "{\"c_staff\":\"Sc1\",\"c_name\":\"Nc1\",\"c_rank\":\"CAPT\",\"c_fleet\":\"A320\",\"c_group\":\"Flight\",\"c_total\":1,\"c_valid\":0,\"c_expiring\":0,\"c_expired\":0,\"c_gap\":0,\"c_unv\":1,\"c_next\":\"2028-01-01\",\"c_state\":{\"st\":\"DATA_GAP\"}}"
+  },
+  {
+   "id": "WPC-02",
+   "cls": "HEADLESS",
+   "name": "fleet filter reaches tasks, evidence, assessments and simulator requests (previously only crew tables); unlinked tasks hidden and counted",
+   "pass": true,
+   "detail": "{\"c\":{\"crew\":1,\"items\":1,\"tasks\":1,\"sessions\":0},\"dq\":{\"unlinkedSess\":0,\"headcountSess\":0,\"roomBlank\":0,\"inactive\":1,\"deleted\":0,\"dupSess\":0,\"badDate\":1,\"exclTasks\":0,\"noExp\":0,\"unlinked\":2,\"noCode\":0,\"crewInvalid\":0,\"crewDupId\":0,\"crewNoSid\":0,\"crewDupSid\":0,\"orphan\":0,\"badCount\":0,\"roomConflict\":0}}"
+  },
+  {
+   "id": "WPC-03a",
+   "cls": "HEADLESS",
+   "name": "overnight session conflicts with same-night and next-day sessions in the same room; a session starting exactly when another ends is not a conflict",
+   "pass": true,
+   "detail": "[{\"c_room\":\"R\",\"c_date\":\"2027-01-12\",\"c_course\":\"C1\",\"c_with\":\"C2\"},{\"c_room\":\"R\",\"c_date\":\"2027-01-12\",\"c_course\":\"C1\",\"c_with\":\"C4\"}]"
+  },
+  {
+   "id": "WPC-03b",
+   "cls": "HEADLESS",
+   "name": "overnight instructor double-booking across midnight is detected",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "WPC-04",
+   "cls": "HEADLESS",
+   "name": "end-to-end through the live snapshot: soft-deleted records in all 11 collections raise the ignored count by exactly 11 (rules/evidence/programmes/trainingRecords were previously hidden before counting)",
+   "pass": true,
+   "detail": "{\"base\":0,\"added\":11}"
+  },
+  {
+   "id": "WPC-05a",
+   "cls": "HEADLESS",
+   "name": "excluded-result count covers only the selected scope: invalid dates of other fleets or inactive crew do not leak in",
+   "pass": true,
+   "detail": "{\"bk\":[{\"k\":\"k_results\",\"v\":1,\"link\":null},{\"k\":\"k_passrate\",\"v\":\"100%\",\"link\":null},{\"k\":\"k_retakes\",\"v\":0,\"link\":null},{\"k\":\"k_badres\",\"v\":0,\"link\":null}],\"dq\":{\"unlinkedSess\":0,\"headcountSess\":0,\"roomBlank\":0,\"inactive\":1,\"deleted\":0,\"dupSess\":0,\"badDate\":0,\"exclTasks\":0,\"noExp\":0,\"unlinked\":0,\"noCode\":0,\"crewInvalid\":0,\"crewDupId\":0,\"crewNoSid\":0,\"crewDupSid\":0,\"orphan\":0,\"badCount\":0,\"roomCon"
+  },
+  {
+   "id": "WPC-05b",
+   "cls": "HEADLESS",
+   "name": "in-scope invalid date is counted (B737 scope has exactly one)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "WPC-05c",
+   "cls": "HEADLESS",
+   "name": "malformed validUntil (31/12/2027, 2027-02-30) is flagged as an invalid date and counted; valid or empty values are unaffected",
+   "pass": true,
+   "detail": "[{\"st\":\"NODATE\"},{\"st\":\"NODATE\"},\"2027-12-31\",\"\"]"
+  },
+  {
+   "id": "WPC-06",
+   "cls": "HEADLESS",
+   "name": "results with a missing testCode no longer collide: distinct tests (by name, or by record id when nothing identifies the test) each keep their own latest row and the gap is counted",
+   "pass": true,
+   "detail": "{\"n\":4,\"dq\":{\"unlinkedSess\":0,\"headcountSess\":0,\"roomBlank\":0,\"inactive\":0,\"deleted\":0,\"dupSess\":0,\"badDate\":0,\"exclTasks\":0,\"noExp\":0,\"unlinked\":0,\"noCode\":2,\"crewInvalid\":0,\"crewDupId\":0,\"crewNoSid\":0,\"crewDupSid\":0,\"orphan\":0,\"badCount\":0,\"roomConflict\":0}}"
+  },
+  {
+   "id": "WPC-07a",
+   "cls": "HEADLESS",
+   "name": "crew identity diagnostics only (nothing excluded): records without id/name, shared ids, shared and missing Staff IDs are counted; orphan references (training, results, simulator requests) are counted and attributed to nobody; every crew record stays listed",
+   "pass": true,
+   "detail": "{\"dq\":{\"unlinkedSess\":0,\"headcountSess\":0,\"roomBlank\":0,\"inactive\":0,\"deleted\":0,\"dupSess\":0,\"badDate\":0,\"exclTasks\":0,\"noExp\":0,\"unlinked\":0,\"noCode\":0,\"crewInvalid\":2,\"crewDupId\":1,\"crewNoSid\":1,\"crewDupSid\":2,\"orphan\":3,\"badCount\":0,\"roomConflict\":0},\"c\":{\"crew\":7,\"items\":0,\"tasks\":0,\"sessions\":0}}"
+  },
+  {
+   "id": "WPC-07b",
+   "cls": "HEADLESS",
+   "name": "negative: clean data raises no identity warnings and no orphans (a simulator request with no crew link is not an orphan)",
+   "pass": true,
+   "detail": "{\"unlinkedSess\":0,\"headcountSess\":0,\"roomBlank\":0,\"inactive\":0,\"deleted\":0,\"dupSess\":0,\"badDate\":0,\"exclTasks\":0,\"noExp\":0,\"unlinked\":0,\"noCode\":0,\"crewInvalid\":0,\"crewDupId\":0,\"crewNoSid\":0,\"crewDupSid\":0,\"orphan\":0,\"badCount\":0,\"roomConflict\":0}"
+  },
+  {
+   "id": "WPC-08a",
+   "cls": "HEADLESS",
+   "name": "room capacity must be a positive whole number: text, fraction, zero and ambiguous duplicate rooms give \"capacity unknown\" and no fill (never a fabricated percentage); duplicate conflict counted",
+   "pass": true,
+   "detail": "{\"Bad\":[\"NOCAP\",\"\"],\"Dup\":[\"NOCAP\",\"\"],\"Frac\":[\"NOCAP\",\"\"],\"Zero\":[\"NOCAP\",\"\"],\"Txt\":[\"NOCAP\",\"\"],\"Good\":[\"OK\",\"50%\"]}"
+  },
+  {
+   "id": "WPC-08b",
+   "cls": "HEADLESS",
+   "name": "invalid-time precedence: zero-length, impossible or missing times are flagged \"invalid time\" even when also over capacity; an invalid trainee count is flagged; over capacity only when the time is valid; invalid-time sessions add no booked hours",
+   "pass": true,
+   "detail": "[[\"C1\",\"BADTIME\"],[\"C3\",\"BADTIME\"],[\"C4\",\"BADCOUNT\"],[\"C5\",\"OVERCAP\"],[\"C6\",\"BADCOUNT\"],[\"C2\",\"BADTIME\"]]"
+  },
+  {
+   "id": "WPC-08c",
+   "cls": "HEADLESS",
+   "name": "negative: normal sessions are flagged OK (no false BADTIME / NOCAP / OVERCAP)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "WPC-09a",
+   "cls": "HEADLESS",
+   "name": "department grouping is case- and whitespace-insensitive: Training/training/\" TRAINING \" are one row (master-list spelling), Ops/OPS one row (first spelling), no unmapped duplicates",
+   "pass": true,
+   "detail": "{\"dr9\":[{\"c_dept\":\"Training\",\"c_open\":3,\"c_overdue\":3,\"c_hold\":0,\"c_done\":0,\"c_oldest\":40,\"c_avg\":40},{\"c_dept\":\"Ops\",\"c_open\":2,\"c_overdue\":2,\"c_hold\":0,\"c_done\":0,\"c_oldest\":40,\"c_avg\":40}],\"dp9\":[\"Training\",\"Ops\"]}"
+  },
+  {
+   "id": "WPC-09b",
+   "cls": "HEADLESS",
+   "name": "negative: genuinely different department names are not merged",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "WPC-11a",
+   "cls": "HEADLESS",
+   "name": "status styling: UNVERIFIED, pending, rejected, recorded, legacy, gap and every invalid state are never green; only genuinely good states are green",
+   "pass": true,
+   "detail": "{\"UNVERIFIED\":\"warn\",\"EVIDENCE_PENDING\":\"warn\",\"REJECTED\":\"bad\",\"RECORDED\":\"warn\",\"LEGACY\":\"warn\",\"NO_EXPIRY\":\"bad\",\"DATA_GAP\":\"bad\",\"EXPIRED\":\"bad\",\"EXPIRED_RESULT\":\"bad\",\"EXPIRING_30\":\"warn\",\"BADTIME\":\"bad\",\"BADCOUNT\":\"bad\",\"NOCAP\":\"warn\",\"OVERCAP\":\"bad\",\"NODATE\":\"bad\",\"NOT_SENT\":\"warn\",\"HOLD\":\"warn\",\"EXCL\":\"warn\",\"VERIFIED\":\"ok\",\"VALID\":\"ok\",\"COMPLIANT\":\"ok\",\"OK\":\"ok\",\"Pass\":\"ok\",\"DONE\":\"ok\",\"U"
+  },
+  {
+   "id": "WPC-11b",
+   "cls": "HEADLESS",
+   "name": "rendered \"Evidence not verified\" pill (English and Arabic) has the warning style, not the verified style",
+   "pass": true,
+   "detail": "{\"o\":[\"s8p warn\"],\"oa\":[\"s8p warn\"]}"
+  },
+  {
+   "id": "WPC-07c",
+   "cls": "HEADLESS",
+   "name": "subject_ref.kind is honoured: a DEPARTMENT task with id D1 never links to crew member D1 (shows no crew name); a CREW task with the same id does",
+   "pass": true,
+   "detail": "[[\"Dept task\",\"\"],[\"Crew task\",\"Dee One\"]]"
+  },
+  {
+   "id": "WPC-07d",
+   "cls": "HEADLESS",
+   "name": "negative/filters: under a crew filter the DEPARTMENT task is not pulled into crew D1's scope (hidden and counted as unlinked), and valid links with memberIds/crewId/parent still work",
+   "pass": true,
+   "detail": "{\"unlinkedSess\":0,\"headcountSess\":0,\"roomBlank\":0,\"inactive\":0,\"deleted\":0,\"dupSess\":0,\"badDate\":0,\"exclTasks\":0,\"noExp\":0,\"unlinked\":1,\"noCode\":0,\"crewInvalid\":0,\"crewDupId\":0,\"crewNoSid\":0,\"crewDupSid\":0,\"orphan\":0,\"badCount\":0,\"roomConflict\":0}"
+  },
+  {
+   "id": "WPC-07e",
+   "cls": "HEADLESS",
+   "name": "negative: memberIds, crewId and parentType=crew links still resolve",
+   "pass": true,
+   "detail": "{\"unlinkedSess\":0,\"headcountSess\":0,\"roomBlank\":0,\"inactive\":0,\"deleted\":0,\"dupSess\":0,\"badDate\":0,\"exclTasks\":0,\"noExp\":0,\"unlinked\":0,\"noCode\":0,\"crewInvalid\":0,\"crewDupId\":0,\"crewNoSid\":0,\"crewDupSid\":0,\"orphan\":0,\"badCount\":0,\"roomConflict\":0}"
+  },
+  {
+   "id": "WPC-08d",
+   "cls": "HEADLESS",
+   "name": "room capacity 0, blank or missing produces NOCAP (never OK) in both the sessions table and the rooms table; a valid capacity stays OK",
+   "pass": true,
+   "detail": "{\"s8d\":{\"Zero\":\"NOCAP\",\"Blank\":\"NOCAP\",\"Good\":\"OK\",\"Missing\":\"NOCAP\"},\"r8d\":{\"Zero\":\"NOCAP\",\"Blank\":\"NOCAP\",\"Good\":\"OK\",\"Missing\":\"NOCAP\"}}"
+  },
+  {
+   "id": "WPC-08e",
+   "cls": "HEADLESS",
+   "name": "invalid time (99:00, 99:99) is BADTIME for every capacity case; NOCAP no longer masks it; a valid time with blank capacity is still NOCAP",
+   "pass": true,
+   "detail": "{\"C2\":\"BADTIME\",\"C4\":\"NOCAP\",\"C1\":\"BADTIME\",\"C3\":\"BADTIME\"}"
+  },
+  {
+   "id": "WPC-09c",
+   "cls": "HEADLESS",
+   "name": "Training / training / \" TRAINING \" (tasks, contacts, master list) are ONE department row with summed open, overdue, hold, done and contact counts; Ops stays separate",
+   "pass": true,
+   "detail": "[{\"c_dept\":\"Training\",\"c_active_d\":{\"st\":\"YES\"},\"c_open\":2,\"c_overdue\":1,\"c_hold\":1,\"c_done\":1,\"c_contacts\":3,\"c_in_list\":{\"st\":\"YES\"}},{\"c_dept\":\"Ops\",\"c_active_d\":{\"st\":\"YES\"},\"c_open\":0,\"c_overdue\":0,\"c_hold\":0,\"c_done\":0,\"c_contacts\":1,\"c_in_list\":{\"st\":\"YES\"}}]"
+  },
+  {
+   "id": "WPC-09d",
+   "cls": "HEADLESS",
+   "name": "task-by-department table: Training/training/\" TRAINING \" are one row displayed with the master-list (first) spelling \"Training\" and summed counts",
+   "pass": true,
+   "detail": "[\"Training\"]"
+  },
+  {
+   "id": "WPC-10a",
+   "cls": "HEADLESS",
+   "name": "CSV: a leading | (also after whitespace) is neutralised with a prefix; a pipe inside text, numbers and plain text are unchanged; = is still neutralised",
+   "pass": true,
+   "detail": "{\"pipe\":\"'|cmd\",\"pipe2\":\"'  |x\",\"mid\":\"A|B\",\"num\":\"-5\",\"eq\":\"'=1+1\",\"plain\":\"hello\"}"
+  },
+  {
+   "id": "WPC-10b",
+   "cls": "HEADLESS",
+   "name": "CSV: an ended result validity exports its status (\"2020-12-31 (Result validity ended)\"); a still-valid date exports as the plain date",
+   "pass": true,
+   "detail": "\"﻿Staff ID,Name,Assessment,Date,Score %,Outcome,Attempt,Valid until,Evaluator\\r\\nRS1,Res Test,Ended,2020-01-01,,Pass,,2020-12-31 (Result validity ended),\\r\\nRS1,Res Test,Current,2020-01-01,,Pass,,2099-12-31,\""
+  },
+  {
+   "id": "WPC-10c",
+   "cls": "HEADLESS",
+   "name": "n/a is localised: English \"n/a\", Arabic \"غير متاح\" in KPI tiles when there is nothing to divide (no Latin \"n/a\" in Arabic)",
+   "pass": true,
+   "detail": "{\"en\":[\"0\",\"n/a\",\"0\",\"0\",\"0\",\"0\",\"0\",\"7\",\"0\",\"0\"],\"ar\":[\"0\",\"غير متاح\",\"0\",\"0\",\"0\",\"0\",\"0\",\"7\",\"0\",\"0\"]}"
+  },
+  {
+   "id": "WPC-10d",
+   "cls": "HEADLESS",
+   "name": "at 390px every \"How this is calculated\" summary is at least 44px high in English and Arabic",
+   "pass": true,
+   "detail": "{\"en\":{\"n\":1,\"min\":44},\"ar\":{\"n\":1,\"min\":44}}"
+  },
+  {
+   "id": "WPC-10e",
+   "cls": "HEADLESS",
+   "name": "fleet and group lists come from active, non-deleted crew only: inactive-only B777-INACT (and deleted-only) are absent, active A320 is present",
+   "pass": true,
+   "detail": "{\"f\":[\"All\",\"A320\",\"A330\"],\"g\":[\"All\",\"Cabin\",\"Flight\"]}"
+  },
+  {
+   "id": "WPC-10f",
+   "cls": "HEADLESS",
+   "name": "crew.courseRecs appear in the legacy-credentials evidence-gap table (source crew.courseRecs) and in the KPI; a course that already has a training record, an unknown course id and null entries do not",
+   "pass": true,
+   "detail": "[{\"c_staff\":\"Sc1\",\"c_name\":\"Nc1\",\"c_item\":\"Dangerous Goods\",\"c_expiry\":\"2027-06-01\",\"c_evidence\":{\"st\":\"LEGACY\"},\"c_source\":\"crew.courseRecs\"}]"
+  },
+  {
+   "id": "WPC-02a",
+   "cls": "HEADLESS",
+   "name": "sessions follow the crew filters: unfiltered 4; fleet B737 keeps sessions with an enrolled B737 member (s2, s4) and the headcount-only session s3 (cannot be attributed, so kept and counted separately); the A320-only session s1 is hidden and counted",
+   "pass": true,
+   "detail": "{\"n\":[\"CD\",\"CB\",\"CC\"],\"dq\":{\"unlinkedSess\":1,\"headcountSess\":1,\"roomBlank\":0,\"inactive\":0,\"deleted\":0,\"dupSess\":0,\"badDate\":0,\"exclTasks\":1,\"noExp\":0,\"unlinked\":1,\"noCode\":0,\"crewInvalid\":0,\"crewDupId\":0,\"crewNoSid\":0,\"crewDupSid\":0,\"orphan\":0,\"badCount\":0,\"roomConflict\":0}}"
+  },
+  {
+   "id": "WPC-02b",
+   "cls": "HEADLESS",
+   "name": "instructors follow the filters: unfiltered 3 instructors; fleet B737 lists Inst A (s4), Inst B (s2) and Inst C (headcount-only s3), not s1",
+   "pass": true,
+   "detail": "[{\"c_instr\":\"Inst A\",\"c_sessions\":1,\"c_hours\":1,\"c_courses\":1,\"c_upcoming\":1,\"c_next_s\":\"2027-01-12\",\"c_trainees\":5},{\"c_instr\":\"Inst B\",\"c_sessions\":1,\"c_hours\":2,\"c_courses\":1,\"c_upcoming\":1,\"c_next_s\":\"2027-01-12\",\"c_trainees\":5},{\"c_instr\":\"Inst C\",\"c_sessions\":1,\"c_hours\":1,\"c_courses\":1,\"c_upcoming\":1,\"c_next_s\":\"2027-01-12\",\"c_trainees\":5}]"
+  },
+  {
+   "id": "WPC-02c",
+   "cls": "HEADLESS",
+   "name": "rooms follow the filters: RA has 3 sessions unfiltered, 2 for B737 (s3 headcount-only, s4), 3 for A320 (s1, s3, s4); double-booking count is computed on the filtered sessions",
+   "pass": true,
+   "detail": "{\"all\":3,\"b\":2,\"dbl\":[3,1]}"
+  },
+  {
+   "id": "WPC-02d",
+   "cls": "HEADLESS",
+   "name": "overview k_sessions14 and k_overcap follow the filters (s1 is the only over-capacity session: 30 in a room of 10)",
+   "pass": true,
+   "detail": "{\"o\":[[4,1],[3,0],[3,1]]}"
+  },
+  {
+   "id": "WPC-02e",
+   "cls": "HEADLESS",
+   "name": "departments follow the filters: unfiltered lists both departments with contacts (Ops:1, Cabin Ops:2); fleet B737 lists only Cabin Ops (in-scope task) with its 2 contacts",
+   "pass": true,
+   "detail": "Ops:1,Cabin Ops:2 | Cabin Ops:2 | Ops:1"
+  },
+  {
+   "id": "WPC-02f",
+   "cls": "HEADLESS",
+   "name": "superseded tasks outside the selection are not counted as \"unlinked\" (and not as excluded); superseded tasks inside it are counted as excluded; unfiltered counts every superseded task as excluded",
+   "pass": true,
+   "detail": "[[0,2],[1,1],[1,1]]"
+  },
+  {
+   "id": "WPC-02g",
+   "cls": "HEADLESS",
+   "name": "negative: with no crew filter sessions without an enrolment list are kept and nothing is counted as hidden",
+   "pass": true,
+   "detail": "{\"unlinkedSess\":0,\"headcountSess\":0,\"roomBlank\":0,\"inactive\":0,\"deleted\":0,\"dupSess\":0,\"badDate\":0,\"exclTasks\":0,\"noExp\":0,\"unlinked\":0,\"noCode\":0,\"crewInvalid\":0,\"crewDupId\":0,\"crewNoSid\":0,\"crewDupSid\":0,\"orphan\":0,\"badCount\":0,\"roomConflict\":0}"
+  },
+  {
+   "id": "F-1a",
+   "cls": "HEADLESS",
+   "name": "finding 1: a headcount-only session stays visible under a crew/fleet filter (is not dropped) and is counted separately; an enrolled session with nobody in the selection is hidden",
+   "pass": true,
+   "detail": "{\"unlinkedSess\":1,\"headcountSess\":1,\"roomBlank\":0,\"inactive\":0,\"deleted\":0,\"dupSess\":0,\"badDate\":0,\"exclTasks\":0,\"noExp\":0,\"unlinked\":0,\"noCode\":0,\"crewInvalid\":0,\"crewDupId\":0,\"crewNoSid\":0,\"crewDupSid\":0,\"orphan\":0,\"badCount\":0,\"roomConflict\":0}"
+  },
+  {
+   "id": "F-1b",
+   "cls": "HEADLESS",
+   "name": "finding 1 (instructor, room, overview follow): the kept headcount-only session feeds instructors, rooms and k_sessions14 under the filter",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "F-1c",
+   "cls": "HEADLESS",
+   "name": "finding 1 negative: sessions with enrolment lists are still filtered normally (none in a non-matching search is hidden; matching selection keeps its own sessions only)",
+   "pass": true,
+   "detail": "{\"unlinkedSess\":2,\"headcountSess\":0,\"roomBlank\":0,\"inactive\":0,\"deleted\":0,\"dupSess\":0,\"badDate\":0,\"exclTasks\":0,\"noExp\":0,\"unlinked\":0,\"noCode\":0,\"crewInvalid\":0,\"crewDupId\":0,\"crewNoSid\":0,\"crewDupSid\":0,\"orphan\":0,\"badCount\":0,\"roomConflict\":0}"
+  },
+  {
+   "id": "F-2a",
+   "cls": "HEADLESS",
+   "name": "finding 2: the Departments KPI equals the number of master-list departments in the table, filtered and unfiltered (unfiltered 3; fleet A320 shows Ops only = 1)",
+   "pass": true,
+   "detail": "[3,3,1,1]"
+  },
+  {
+   "id": "F-2b",
+   "cls": "HEADLESS",
+   "name": "finding 2 negative: a task-only department (not in the master list) still appears as a table row but is not counted in the KPI; open-task KPI unchanged",
+   "pass": true,
+   "detail": "[\"Ops\",\"Cabin Ops\",\"Idle\",\"Field Team\"]"
+  },
+  {
+   "id": "F-3a",
+   "cls": "HEADLESS",
+   "name": "finding 3: blank ids never match a blank-ID crew record: a task with blank crewId/memberIds shows no crew name; the task with a real id still links to Real Two",
+   "pass": true,
+   "detail": "[[\"blank link\",\"\"],[\"real link\",\"Real Two\"]]"
+  },
+  {
+   "id": "F-3c",
+   "cls": "HEADLESS",
+   "name": "finding 3 under a filter: a blank-ID crew record cannot pull blank-linked tasks or blank-enrolment sessions into scope (blank-linked task hidden as unlinked while the real-id task stays; blank traineeIds session treated as headcount-only; a blank-crew-id test result is not pulled into the filtered assessments)",
+   "pass": true,
+   "detail": "{\"unlinkedSess\":0,\"headcountSess\":1,\"roomBlank\":0,\"inactive\":0,\"deleted\":0,\"dupSess\":0,\"badDate\":0,\"exclTasks\":0,\"noExp\":0,\"unlinked\":1,\"noCode\":0,\"crewInvalid\":1,\"crewDupId\":0,\"crewNoSid\":0,\"crewDupSid\":0,\"orphan\":2,\"badCount\":0,\"roomConflict\":0}"
+  },
+  {
+   "id": "F-4a",
+   "cls": "HEADLESS",
+   "name": "finding 4: room records with blank, whitespace or missing names create no table row (no empty NOCAP rows) and are counted in the data-quality notes; the named room keeps its row and status",
+   "pass": true,
+   "detail": "{\"rows\":[[\"RA\",\"OK\"]],\"dq\":3}"
+  },
+  {
+   "id": "T01",
+   "cls": "HEADLESS",
+   "name": "empty string ID: a crew record with this ID gets no crew attribution from a training record carrying the same blank reference (own credential keeps its own expiry 2027-03-01 and source crew.creds; no renewal, no evidence-gap row, k_recorded 0, orphan counted)",
+   "pass": false,
+   "detail": "{\"ex3\":[],\"dq\":1}"
+  },
+  {
+   "id": "T02",
+   "cls": "HEADLESS",
+   "name": "whitespace ID: a crew record with this ID gets no crew attribution from a training record carrying the same blank reference (own credential keeps its own expiry 2027-03-01 and source crew.creds; no renewal, no evidence-gap row, k_recorded 0, orphan counted)",
+   "pass": false,
+   "detail": "{\"ex3\":[],\"dq\":1}"
+  },
+  {
+   "id": "T03",
+   "cls": "HEADLESS",
+   "name": "missing ID property: a crew record with this ID gets no crew attribution from a training record carrying the same blank reference (own credential keeps its own expiry 2027-03-01 and source crew.creds; no renewal, no evidence-gap row, k_recorded 0, orphan counted)",
+   "pass": false,
+   "detail": "{\"ex3\":[],\"dq\":1}"
+  },
+  {
+   "id": "T04",
+   "cls": "HEADLESS",
+   "name": "training record with crew_id \"\" is an orphan and is attributed to nobody (valid crew keep only their own records)",
+   "pass": true,
+   "detail": "4"
+  },
+  {
+   "id": "T05",
+   "cls": "HEADLESS",
+   "name": "training records with crew_id \" \", null and missing are orphans too, and create no expiration or evidence-gap row for any crew",
+   "pass": true,
+   "detail": "[[\"Val One\",\"SEP\"]]"
+  },
+  {
+   "id": "T06",
+   "cls": "HEADLESS",
+   "name": "two crew with ID \"\": both stay separate; the second does not overwrite the first or inherit its credential",
+   "pass": false,
+   "detail": "{\"b1\":0,\"b2\":0}"
+  },
+  {
+   "id": "T06-order",
+   "cls": "HEADLESS",
+   "name": "two crew with ID \"\": the result does not depend on record order (credential still belongs to Blank1 only)",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "T07a",
+   "cls": "HEADLESS",
+   "name": "two crew with whitespace IDs: both stay separate; the second does not overwrite the first or inherit its credential",
+   "pass": false,
+   "detail": "{\"b1\":0,\"b2\":0}"
+  },
+  {
+   "id": "T07a-order",
+   "cls": "HEADLESS",
+   "name": "two crew with whitespace IDs: the result does not depend on record order (credential still belongs to Blank1 only)",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "T07",
+   "cls": "HEADLESS",
+   "name": "two crew with missing IDs: both stay separate; the second does not overwrite the first or inherit its credential",
+   "pass": false,
+   "detail": "{\"b1\":0,\"b2\":0}"
+  },
+  {
+   "id": "T07-order",
+   "cls": "HEADLESS",
+   "name": "two crew with missing IDs: the result does not depend on record order (credential still belongs to Blank1 only)",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "T08",
+   "cls": "HEADLESS",
+   "name": "two valid distinct crew IDs: each gets its own records (v1: 1 verified; v2: 2 records) and the unverified record of v2 is the only evidence gap",
+   "pass": true,
+   "detail": "0"
+  },
+  {
+   "id": "T09",
+   "cls": "HEADLESS",
+   "name": "mixed fixture, crew_compliance: six crew records stay distinct; invalid-ID crew carry only their own credentials (Blank1 1, Blank2 0, White 1, Missing 1); valid crew get only their own (Val One 2, Val Two 2); states as expected",
+   "pass": false,
+   "detail": "[[\"Blank1\",0,\"NO_RECORDS\"],[\"Blank2\",0,\"NO_RECORDS\"],[\"White\",0,\"NO_RECORDS\"],[\"Missing\",0,\"NO_RECORDS\"],[\"Val One\",2,\"EXPIRED\"],[\"Val Two\",2,\"COMPLIANT\"]]"
+  },
+  {
+   "id": "T10",
+   "cls": "HEADLESS",
+   "name": "mixed fixture, expirations: no orphan record produces an expiration for an invalid-ID crew: Blank1 keeps 2027-03-01 (not 2029), White 2026-11-01, Missing 2027-02-01, all from crew.creds; Val One and Val Two rows come from trainingRecords",
+   "pass": false,
+   "detail": "[[\"Val One\",\"SEP\",\"2026-12-20\",\"trainingRecords\"],[\"Val One\",\"DG\",\"2027-06-01\",\"trainingRecords\"],[\"Val Two\",\"CRM\",\"2027-09-01\",\"trainingRecords\"],[\"Val Two\",\"SEP\",\"2027-12-01\",\"trainingRecords\"]]"
+  },
+  {
+   "id": "T11",
+   "cls": "HEADLESS",
+   "name": "mixed fixture, evidence_gaps: exactly one genuine gap (Val One DG, recorded not verified); no gap row has a blank or invalid crew name; legacy list holds only the three own credentials of Blank1, White, Missing",
+   "pass": false,
+   "detail": "{\"egp\":[[\"Val One\",\"DG\"]],\"lgc\":[]}"
+  },
+  {
+   "id": "T12",
+   "cls": "HEADLESS",
+   "name": "mixed fixture, KPIs: orphan 6; k_recorded 1 (not inflated by orphans); k_pending 0; k_legacy 3; overview k_unverified 4 (1 gap + 3 legacy); crew counts 6; items per KPI consistent with the tables",
+   "pass": false,
+   "detail": "{\"dq\":6,\"rec\":1,\"unv\":1,\"items\":4}"
+  },
+  {
+   "id": "F-3b",
+   "cls": "HEADLESS",
+   "name": "finding 3 expanded: orphans counted (6, none lost); crew_compliance, expirations and evidence_gaps attribute nothing through blank keys; k_recorded and overview KPIs not inflated; all six crew records and the valid crew attribution preserved",
+   "pass": false,
+   "detail": ""
+  },
+  {
+   "id": "T12b",
+   "cls": "HEADLESS",
+   "name": "mixed fixture under a name filter (\"blank\"): only Blank1 and Blank2 are in scope, still distinct, Blank1 keeps its own credential; no orphan records become evidence for them",
+   "pass": false,
+   "detail": "[[\"Blank1\",0],[\"Blank2\",0]]"
+  },
+  {
+   "id": "T13",
+   "cls": "HEADLESS",
+   "name": "assessments follow the same identity rule: results with blank, whitespace or missing crew references are orphans and never shown against a blank-ID crew record",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "T14",
+   "cls": "HEADLESS",
+   "name": "a training record with a missing crew_id or crew_id null is an orphan and is never attributed to crew whose real ID is the text \"undefined\" or \"null\"; the record that really references \"undefined\" still belongs to that crew",
+   "pass": false,
+   "detail": "{\"o\":3,\"u\":0,\"n\":0}"
+  },
+  {
+   "id": "T15",
+   "cls": "HEADLESS",
+   "name": "a crew record with a missing ID does not read the records of the crew whose ID is the text \"undefined\"",
+   "pass": true,
+   "detail": "{\"c_staff\":\"SNI\",\"c_name\":\"NoId\",\"c_rank\":\"CAPT\",\"c_fleet\":\"A320\",\"c_group\":\"Flight\",\"c_total\":0,\"c_valid\":0,\"c_expiring\":0,\"c_expired\":0,\"c_gap\":0,\"c_unv\":0,\"c_next\":\"\",\"c_state\":{\"st\":\"NO_RECORDS\"}}"
+  },
+  {
+   "id": "S8-ERR",
+   "cls": "HEADLESS",
+   "name": "no uncaught page errors",
+   "pass": true,
+   "detail": ""
+  }
+ ]
+}

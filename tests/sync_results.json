@@ -1,0 +1,69 @@
+{
+ "build": "/home/claude/wt_uni/releases/unified-rc4-t11/yforms_unified_rc4_t11.html",
+ "class": "headless with mocked Firebase endpoint; not live cloud",
+ "results": [
+  {
+   "id": "SY-1",
+   "cls": "HEADLESS-MOCK",
+   "name": "a visible sync status chip exists and reports a state",
+   "pass": true,
+   "detail": "{\"s\":\"synced\",\"pend\":false,\"chip\":\"Synced\",\"f\":0}"
+  },
+  {
+   "id": "SY-2",
+   "cls": "HEADLESS-MOCK",
+   "name": "a normal change is pushed to the (mocked) cloud and the pending flag clears",
+   "pass": true,
+   "detail": "{\"s\":\"synced\",\"pend\":false,\"chip\":\"Synced\",\"f\":0} puts+2"
+  },
+  {
+   "id": "SY-3",
+   "cls": "HEADLESS-MOCK",
+   "name": "a background (formerly skip-sync) write is no longer dropped: it shows as pending, then is pushed",
+   "pass": true,
+   "detail": "{\"sb\":{\"s\":\"pending\",\"pend\":true,\"chip\":\"Changes waiting to sync\",\"f\":0},\"s2\":{\"s\":\"synced\",\"pend\":false,\"chip\":\"Synced\",\"f\":0}}"
+  },
+  {
+   "id": "SY-4",
+   "cls": "HEADLESS-MOCK",
+   "name": "when the cloud rejects the write the status says retrying, the pending flag stays and local data is intact",
+   "pass": true,
+   "detail": "{\"s\":\"retrying\",\"pend\":true,\"chip\":\"Sync failed, retrying (HTTP 500)\",\"f\":1}"
+  },
+  {
+   "id": "SY-5",
+   "cls": "HEADLESS-MOCK",
+   "name": "after the cloud recovers the retry delivers the queued change and clears the pending flag",
+   "pass": true,
+   "detail": "{\"s\":\"synced\",\"pend\":false,\"chip\":\"Synced\",\"f\":0}"
+  },
+  {
+   "id": "SY-6",
+   "cls": "HEADLESS-MOCK",
+   "name": "offline: the change is kept locally, the chip says it will sync when connected, nothing is lost",
+   "pass": true,
+   "detail": "{\"s\":\"offline-pending\",\"pend\":true,\"chip\":\"Offline: changes saved on this device, will sync when connected\",\"f\":0}"
+  },
+  {
+   "id": "SY-7",
+   "cls": "HEADLESS-MOCK",
+   "name": "back online the queued offline change is pushed automatically",
+   "pass": true,
+   "detail": "{\"s\":\"synced\",\"pend\":false,\"chip\":\"Synced\",\"f\":0}"
+  },
+  {
+   "id": "SY-8",
+   "cls": "HEADLESS-MOCK",
+   "name": "the pending marker is persisted in localStorage so it survives a reload",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "id": "SY-ERR",
+   "cls": "HEADLESS",
+   "name": "no uncaught page errors",
+   "pass": true,
+   "detail": ""
+  }
+ ]
+}

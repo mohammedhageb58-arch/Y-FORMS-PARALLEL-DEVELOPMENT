@@ -1,0 +1,7 @@
+rebuilt /tmp/yforms_s6_rebuilt.html
+rebuilt_size 1502398
+rebuilt_sha256 d5a179d5a9d5ef5256f33b1fa59c82b456aa77278456a0440b31e540e7d05f15
+baseline releases/unified-rc4/yforms_unified_rc4.html
+baseline_sha256 1be8b1c52678348e5046fe2dbe34efcd25e0ab8caa0d3ab50fa517c5528639c5
+sheetjs_url https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js
+sheetjs_sha256 36a42f409fe9b8b8e4d112f0edc826883e40ed88eae071987a427a0389b06c03

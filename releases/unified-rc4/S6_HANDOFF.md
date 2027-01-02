@@ -103,11 +103,13 @@ Import E2E suite (14 tests):
 - Rebuilt S6 artifact: `TOTAL 14 pass 14 fail 0`
 - Baseline RC4 artifact: `TOTAL 14 pass 14 fail 0`
 
-Full logs:
-- Crew rebuilt: `/tmp/s6_crew_rebuilt.log`
-- Crew baseline: `/tmp/s6_crew_baseline.log`
-- Import rebuilt: `/tmp/import_rebuilt.log`
-- Import baseline: `/tmp/import_baseline.log`
+Full logs (committed in the repository, not /tmp):
+- Crew rebuilt: `releases/unified-rc4/evidence/s6/crew_rebuilt.log` and `crew_rebuilt_results.json`
+- Crew baseline: `releases/unified-rc4/evidence/s6/crew_baseline.log` and `crew_baseline_results.json`
+- Import CSV rebuilt: `releases/unified-rc4/evidence/s6/import_csv_rebuilt.log` and `import_csv_rebuilt_results.json`
+- Import CSV baseline: `releases/unified-rc4/evidence/s6/import_csv_baseline.log` and `import_csv_baseline_results.json`
+- Import real .xlsx rebuilt: `releases/unified-rc4/evidence/s6/import_xlsx_rebuilt.log` and `import_xlsx_rebuilt_results.json`
+- Import real .xlsx baseline: `releases/unified-rc4/evidence/s6/import_xlsx_baseline.log` and `import_xlsx_baseline_results.json`
 
 Additional checks from the fix commit:
 - `npm test`: 49/49 pass
@@ -144,11 +146,11 @@ Conclusion: the RC3 evidence, the earlier failing-build log and the fresh RC4/S6
 
 Recommended ledger correction (owner/supervisor decision):
 - S6-05 `implemented`: `0.0` -> `1.0`
-- S6-05 `verified_dev`: `0.0` -> `1.0` (synthetic headless run, CSV shim limitation recorded)
+- S6-05 `verified_dev`: `0.0` -> `1.0` (synthetic headless run; real .xlsx suite now included)
 - S6-05 `verified_independent`: keep `0.0` until independent verification
 - S6-05 `accepted`: keep `0.0` until formal acceptance
-- Evidence: `evidence/t08/import_e2e_on_rc3.log`, `evidence/t08/import_e2e_on_previous_build.log`, `/tmp/import_baseline.log`, `/tmp/import_rebuilt.log`
-- Remaining: independent verification, formal acceptance, and an owner decision on whether real `.xlsx` parsing is required for acceptance.
+- Evidence: `evidence/t08/import_e2e_on_rc3.log`, `evidence/t08/import_e2e_on_previous_build.log`, and committed `releases/unified-rc4/evidence/s6/import_csv_*.log`, `import_csv_*_results.json`, `import_xlsx_*.log`, `import_xlsx_*_results.json`
+- Remaining: owner decision on the ledger correction, independent verification, and formal acceptance.
 
 ## Check against actual S6 acceptance criteria
 
@@ -175,7 +177,8 @@ Source of criteria: `GEMINI_PROGRESS_LEDGER.json` on base commit `de9f707` (stag
 - Rebuilt integrated artifact SHA-256: `d5a179d5a9d5ef5256f33b1fa59c82b456aa77278456a0440b31e540e7d05f15`.
 - Rebuilt crew suite: `TOTAL 25 pass 25 fail 0`; `CR-AS-3` PASS; `CR-ST-2` PASS.
 - Baseline crew suite: `TOTAL 25 pass 24 fail 1`; `CR-AS-3` FAIL with `BAD_RANGE`; `CR-ST-2` PASS.
-- Import suite: 14 pass, 0 fail on both baseline RC4 and rebuilt S6 artifact.
+- Import CSV-shim suite: 14 pass, 0 fail on both baseline RC4 and rebuilt S6 artifact.
+- Import real `.xlsx` suite (new, `import_e2e_xlsx_suite.js`): 18 pass, 0 fail on both baseline RC4 and rebuilt S6 artifact.
 - The rebuilt artifact's `<script id="yf-s4-crew">` block contains the fix. No production release HTML changed.
 
 ### Outstanding work and blockers (S6 stage)
@@ -185,7 +188,7 @@ Source of criteria: `GEMINI_PROGRESS_LEDGER.json` on base commit `de9f707` (stag
 - S6-02 still needs live Firebase sync, multi-tab contention and real two-device verification.
 - S6-03 still needs WP-B/WP-C REM2 merge, `DEF-WPB-AUTH-01` fix and live multi-device sync.
 - S6-04 still needs formal acceptance; existing corrupt history is not repaired.
-- S6-05 needs ledger correction, independent verification and formal acceptance; real `.xlsx` parsing is not tested.
+- S6-05 needs the owner ledger decision, independent verification and formal acceptance. Real `.xlsx` parsing is now tested (18/18 on both artifacts).
 - The untracked `work/yforms_s2_ported.html` build input was reconstructed from the published RC4 artifact; only the sanitized exposed-key hash list differs in the temporary rebuilt artifact.
 - All browser tests use synthetic data with blocked network; no live cloud or Firebase sync was tested.
 - The PR body still describes an earlier temporary patched copy because the available GitHub integration cannot edit PR metadata; this handoff file is the current evidence record.
@@ -195,5 +198,5 @@ Source of criteria: `GEMINI_PROGRESS_LEDGER.json` on base commit `de9f707` (stag
 - No production release HTML was modified. `releases/unified-rc4/yforms_unified_rc4.html` is unchanged.
 - The untracked `work/yforms_s2_ported.html` input was reconstructed from the published RC4 artifact; only the sanitized exposed-key hash list differs in the temporary rebuilt artifact.
 - Browser tests use synthetic data with local `file://` Chromium and blocked network; no live cloud/Firebase sync was tested.
-- Import E2E uses a CSV shim instead of real SheetJS; real `.xlsx` parsing is not tested.
+- The CSV-shim import suite still uses a shim; real `.xlsx` parsing is covered by `import_e2e_xlsx_suite.js` (real SheetJS 0.20.1, real workbooks). That suite needs one download of SheetJS from the app's CDN URL unless `YF_SHEETJS` is set.
 - Existing historical corrupt assignments are not repaired automatically; the fix only prevents new invalid ranges.

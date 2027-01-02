@@ -1,0 +1,177 @@
+[
+ {
+  "id": "CR-ST-1",
+  "cls": "STATIC",
+  "name": "no key material and no airline/aircraft names in the crew module",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "CR-ST-2",
+  "cls": "STATIC",
+  "name": "module never creates or deletes crew records; the only crew write is archiveCrew setting status Inactive with archive stamps (DEF-003)",
+  "pass": true,
+  "detail": "scan: update"
+ },
+ {
+  "id": "CR-MIG-0",
+  "cls": "HEADLESS",
+  "name": "before migration the new collections are absent or empty and the module is loaded",
+  "pass": true,
+  "detail": "[true,true,true]"
+ },
+ {
+  "id": "CR-MIG-1",
+  "cls": "HEADLESS",
+  "name": "MIG-0002 derives exactly one assignment per rank/fleet/base value and one training record per credential and course record; crew records byte-identical; ledger and snapshot present",
+  "pass": true,
+  "detail": "{\"m1\":{\"status\":\"APPLIED\",\"assignments\":34,\"trainingRecords\":86,\"skipped\":0,\"snapshot\":\"YFORMS_MIGRATION_SNAPSHOT_S4_20270102145813\"},\"a\":34,\"t\":86,\"exp\":[34,86]}"
+ },
+ {
+  "id": "CR-MIG-2",
+  "cls": "HEADLESS",
+  "name": "snapshot taken before migration matches its recorded checksum, holds the pre-migration crew data and none of the derived records",
+  "pass": true,
+  "detail": "{\"sha\":\"b01bdcb8b7155ed524e2d845a47c7e4b8e83c8f52309e0a3b0eda9064def986b\",\"led\":\"b01bdcb8b7155ed524e2d845a47c7e4b8e83c8f52309e0a3b0eda9064def986b\",\"same\":true,\"noNew\":true}"
+ },
+ {
+  "id": "CR-MIG-3",
+  "cls": "HEADLESS",
+  "name": "running the migration again is a no-op (ALREADY_APPLIED, no duplicates)",
+  "pass": true,
+  "detail": "{\"r\":{\"status\":\"ALREADY_APPLIED\"},\"a\":34,\"t\":86}"
+ },
+ {
+  "id": "CR-MIG-4",
+  "cls": "HEADLESS",
+  "name": "derived records are persisted in YPTRMS_V1 (storage read-back equals memory)",
+  "pass": true,
+  "detail": "{\"a\":34,\"t\":86}"
+ },
+ {
+  "id": "CR-S3-1",
+  "cls": "HEADLESS",
+  "name": "eligibility decisions are identical before and after migration (no regression through the new record source)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "CR-TG-1",
+  "cls": "HEADLESS",
+  "name": "Task Generator after migration creates no new tasks and no duplicates",
+  "pass": true,
+  "detail": "48->48"
+ },
+ {
+  "id": "CR-INT-1",
+  "cls": "HEADLESS",
+  "name": "integrity check is clean on migrated seed data",
+  "pass": true,
+  "detail": "{\"ok\":true,\"count\":0,\"issues\":[]}"
+ },
+ {
+  "id": "CR-MIG-5",
+  "cls": "HEADLESS",
+  "name": "reversal retires (tombstones) only derived records, keeps them for audit, marks the ledger ROLLED_BACK and leaves crew data untouched",
+  "pass": true,
+  "detail": "{\"u\":{\"status\":\"REVERSED\",\"retired\":120},\"live\":0,\"tomb\":120,\"led\":\"ROLLED_BACK\"}"
+ },
+ {
+  "id": "CR-MIG-6",
+  "cls": "HEADLESS",
+  "name": "migration can be re-applied after reversal with the same result and no duplicate keys among live records",
+  "pass": true,
+  "detail": "{\"r\":{\"status\":\"APPLIED\",\"assignments\":34,\"trainingRecords\":86,\"skipped\":0,\"snapshot\":\"YFORMS_MIGRATION_SNAPSHOT_S4_20270102145815\"},\"a\":34,\"t\":86,\"keys\":86,\"integ\":true}"
+ },
+ {
+  "id": "CR-AS-1",
+  "cls": "HEADLESS",
+  "name": "assignments validate fleet registry, configured aircraft types, ranks and calendar dates; unknown values refused with reasons",
+  "pass": true,
+  "detail": "{\"a\":false,\"b\":false,\"c\":false,\"d\":true,\"e\":false,\"f\":false,\"g\":false}"
+ },
+ {
+  "id": "CR-AS-2",
+  "cls": "HEADLESS",
+  "name": "a new fleet assignment ends the previous one (history kept, exactly one open), the same assignment twice is a no-op, and the existing crew record is not rewritten",
+  "pass": true,
+  "detail": "[[\"A320\",\"\",\"2026-06-01\"],[\"A330\",\"2026-06-01\",\"\"]]A320A320"
+ },
+ {
+  "id": "CR-AS-3",
+  "cls": "HEADLESS",
+  "name": "a backdated assignment cannot close an open assignment before its start date; it is refused and no BAD_RANGE history is created",
+  "pass": true,
+  "detail": "{\"firstOk\":true,\"secondOk\":false,\"secondErrors\":[\"Start date is before the current open BASE assignment (2026-06-01)\"],\"hist\":[{\"id\":\"ximnkmodvqs68\",\"value\":\"SYN-BASE-A\",\"from\":\"2026-06-01\",\"to\":\"\"}],\"bad\":0,\"valid\":true}"
+ },
+ {
+  "id": "CR-TR-1",
+  "cls": "HEADLESS",
+  "name": "training records validate names, calendar dates, date order and crew existence; the same record twice is a no-op",
+  "pass": true,
+  "detail": "[false,false,false,false,true,true]"
+ },
+ {
+  "id": "CR-TR-2",
+  "cls": "HEADLESS",
+  "name": "verification status is derived from linked evidence only (RECORDED then EVIDENCE_PENDING then VERIFIED after a human verification); evidence of another crew member cannot be linked",
+  "pass": true,
+  "detail": "[\"RECORDED\",false,\"EVIDENCE_PENDING\",true,\"VERIFIED\",{\"ok\":true}]"
+ },
+ {
+  "id": "CR-RD-1",
+  "cls": "HEADLESS",
+  "name": "unified profile joins identity, assignments (current and history), training with derived verification, evidence and proposals for one crew member",
+  "pass": true,
+  "detail": "[\"identity\",\"assignments\",\"training\",\"evidence\",\"proposals\"]"
+ },
+ {
+  "id": "CR-S3-2",
+  "cls": "HEADLESS",
+  "name": "the rules engine reads structured training records: an expired legacy credential becomes current through a newer recorded expiry, without editing the crew record, and without verified evidence it stays flagged as unsupported by evidence",
+  "pass": true,
+  "detail": "{\"d1\":[\"INELIGIBLE\",\"2026-01-10\"],\"d2\":[\"ELIGIBLE\",\"2028-12-01\"],\"crewSame\":true}"
+ },
+ {
+  "id": "CR-PM-1",
+  "cls": "HEADLESS",
+  "name": "a read-only role cannot assign, record training, configure aircraft types, migrate or reverse (application-level control only)",
+  "pass": true,
+  "detail": "{\"assign\":{\"ok\":false,\"errors\":[\"Permission required: edit crew records (application-level control only)\"]},\"rec\":{\"ok\":false,\"errors\":[\"Permission required: edit crew records (application-level control only)\"]},\"type\":{\"ok\":false,\"errors\":[\"Permission required: edit crew records (application-level "
+ },
+ {
+  "id": "CR-INT-2",
+  "cls": "HEADLESS",
+  "name": "integrity check reports orphan assignment, duplicate training key, dangling evidence, overlapping open assignments and duplicate Staff ID (reports only, repairs nothing)",
+  "pass": true,
+  "detail": "{\"codes\":[\"DANGLING_EVIDENCE\",\"DUP_STAFF_ID\",\"DUP_TRAINING_KEY\",\"ORPHAN_ASSIGNMENT\",\"OVERLAP\"],\"after\":[]}"
+ },
+ {
+  "id": "CR-HI-1",
+  "cls": "HEADLESS",
+  "name": "hash-chained history still verifies after migration, reversal, re-migration and record changes",
+  "pass": true,
+  "detail": "{\"n\":265,\"bad\":0}"
+ },
+ {
+  "id": "CR-SY-1",
+  "cls": "HEADLESS",
+  "name": "the cloud merge function unions the new collections by id and keeps local records (function-level only; no live Firebase test)",
+  "pass": true,
+  "detail": "{\"has\":true,\"keep\":true}"
+ },
+ {
+  "id": "CR-UI-1",
+  "cls": "HEADLESS",
+  "name": "no horizontal overflow at 390px",
+  "pass": true,
+  "detail": "{\"w\":390,\"cw\":390}"
+ },
+ {
+  "id": "CR-ER-1",
+  "cls": "HEADLESS",
+  "name": "no page errors during the crew scenarios",
+  "pass": true,
+  "detail": ""
+ }
+]

@@ -46,7 +46,12 @@ UI=os.environ.get('UI')=='1' or UI2
 if CREW and UI:
     sub("['Certificates & Forms','award']].map((t,i)=>","['Certificates & Forms','award'],['Records & Assignments','layers']].map((t,i)=>")
     sub("()=>window.YDocs?YDocs.crewTab(M):''][TAB]();","()=>window.YDocs?YDocs.crewTab(M):'',()=>window.YCrewUI?YCrewUI.tab(M):''][TAB]();")
-    sub("if(S.get('crew').some(c=>c.staffId===d.staffId.trim()&&c.id!==d.id))return Y.toast('Staff ID already in use');","/* S4C-HOOK: normalised Staff ID uniqueness */ if(window.YCrew?YCrew.staffIdTaken(d.staffId,d.id):S.get('crew').some(c=>c.staffId===d.staffId.trim()&&c.id!==d.id))return Y.toast('Staff ID already in use');")
+    sub("if(S.get('crew').some(c=>c.staffId===d.staffId.trim()&&c.id!==d.id))return Y.toast('Staff ID already in use');","/* S4C-HOOK: normalised Staff ID and email uniqueness */ if(window.YCrew?YCrew.staffIdTaken(d.staffId,d.id):S.get('crew').some(c=>c.staffId===d.staffId.trim()&&c.id!==d.id))return Y.toast('Staff ID already in use');if(window.YCrewFull&&YCrewFull.emailTaken(d.email,d.id))return Y.toast('Email address already in use');")
+    # S4: rank choices follow the configurable rank list in Settings (generic defaults remain until changed)
+    sub("const GR=r=>r==='F/D DISP'||r==='G/E ENG'||r==='OTHR',FL=r=>r==='CAPT'||r==='F/O',","const GR=r=>window.YRank&&YRank.ground?YRank.ground(r):(r==='F/D DISP'||r==='G/E ENG'||r==='OTHR'),FL=r=>window.YRank&&YRank.flight?YRank.flight(r):(r==='CAPT'||r==='F/O'),")
+    sub("${sel('Rank','rank',['CAPT','F/O','F/A','PURS','F/D DISP','G/E ENG','OTHR'],M.rank)}","${sel('Rank','rank',(window.YRank&&YRank.rankOptions?YRank.rankOptions(M.rank):['CAPT','F/O','F/A','PURS','F/D DISP','G/E ENG','OTHR']),M.rank)}")
+    # S6: execution button on the session detail sheet (opens the S6 attendance/completion dialog)
+    sub("${opt.planner?'<button class=\"ios-b p\" data-e>Edit</button><button class=\"ios-b\" data-at>Attendance / OCR</button>':''}${opt.planner?'<button class=\"ios-b dg\" data-d>Cancel Session</button>':''}","${opt.planner?'<button class=\"ios-b p\" data-e>Edit</button><button class=\"ios-b\" data-at>Attendance / OCR</button><button class=\"ios-b\" data-yfexec data-id=\"${id}\">Execution</button>':''}${opt.planner?'<button class=\"ios-b dg\" data-d>Cancel Session</button>':''}")
     sub("if(r.a==='New'){S.add('crew',r.P);n++;nn.push(r.name+' ('+r.sid+')')}","if(r.a==='New'){/* S4C-HOOK: never import a second crew record with an existing Staff ID */ if(window.YCrew&&YCrew.staffIdTaken(r.P.staffId)){r.a='Skip';r.note='Staff ID already in use';return}S.add('crew',r.P);n++;nn.push(r.name+' ('+r.sid+')')}")
     # T08: the import PREVIEW must already show rows whose Staff ID is taken (normalised) or repeated in the file as Skipped, not as New
     sub("seenK=new Set();","seenK=new Set(),seenN=new Set();/* T08-HOOK */")
@@ -105,7 +110,7 @@ blk="<script id=\"yf-s2-exposed\">window.YExposed={hashes:%s};</script>\n<script
 if ui: blk+="<script id=\"yf-s2-ui\">\n%s\n</script>\n"%ui
 S3=os.environ.get('S3')=='1' or S4
 if S3:
-    for nm in (['yf-ds'] if REM else [])+['yf-s3-rules','yf-s3-ui']+(['yf-s4-crew']+(['yf-s4-syncreview'] if REM else [])+(['yf-s4-crew-ui'] if UI else []) if CREW else [])+(['yf-s4-tasks'] if S4 else []):
+    for nm in (['yf-ds'] if REM else [])+['yf-s3-rules','yf-s3-ui']+(['yf-s4-crew']+(['yf-s4-syncreview'] if REM else [])+(['yf-s4-crew-ui'] if UI else []) if CREW else [])+(['yf-s4-tasks'] if S4 else [])+(['yf-s4-full','yf-s6-exec'] if CREW else []):
         f=R+('src_v3/' if REM else 'src_v2/' if (UI2 and nm=='yf-s4-crew-ui') else 'src/')+'%s.js'%nm
         if os.path.exists(f): blk+="<script id=\"%s\">\n%s\n</script>\n"%(nm,open(f,encoding='utf-8').read())
 if CAN:
